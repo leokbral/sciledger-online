@@ -1,26 +1,27 @@
-import Stripe from 'stripe';
+import type Stripe from 'stripe';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { env } from '$env/dynamic/private';
+import { getStripeClient, getStripeKeyMode } from '$lib/server/payments/stripeClient';
 
+/**
+ * Developer tool for checking Stripe test keys with a hosted Checkout page.
+ * It is not part of the paper payment flow (see paperPaymentService), is
+ * disabled in production unless ENABLE_STRIPE_TEST_CHECKOUT=true, and never
+ * runs with a live key.
+ */
 function getStripe() {
-  const stripeSecretKey = env.STRIPE_SECRET_KEY;
-  if (!stripeSecretKey) {
-    return null;
-  }
-  if (stripeSecretKey.includes('_live_')) {
+  if (getStripeKeyMode(env.STRIPE_SECRET_KEY) === 'live') {
     return 'live_key_not_allowed' as const;
   }
-  return new Stripe(stripeSecretKey, {
-    apiVersion: '2026-02-25.clover'
-  });
+  return getStripeClient();
 }
 
 function isTestCheckoutEnabled() {
   return process.env.NODE_ENV !== 'production' || env.ENABLE_STRIPE_TEST_CHECKOUT === 'true';
 }
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, url }) => {
   if (!isTestCheckoutEnabled()) {
     return json({ error: 'Stripe checkout test route is disabled' }, { status: 404 });
   }
@@ -59,12 +60,15 @@ export const POST: RequestHandler = async ({ request }) => {
         quantity
       };
 
+  const siteBase = env.SITE_URL || url.origin;
   const session = await stripe.checkout.sessions.create({
     mode: 'payment',
     payment_method_types: ['card'],
     line_items: [lineItem],
-    success_url: `${process.env.SITE_URL ?? ''}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${process.env.SITE_URL ?? ''}/payment-cancelled`
+    // There are no dedicated result pages for this developer tool; Stripe
+    // returns to the site root with the outcome in the query string.
+    success_url: `${siteBase}/?stripe_test_checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${siteBase}/?stripe_test_checkout=cancelled`
   });
 
   return json({ url: session.url });

@@ -66,6 +66,12 @@ export type Paper = {
             assignedAt?: Date;
             completedAt?: Date;
             reviewId?: string;
+            payoutStatus?: 'pending' | 'processing' | 'pending_connect' | 'paid' | 'failed';
+            payoutClaimedAt?: Date;
+            payoutAmount?: number;
+            payoutTransferId?: string;
+            payoutAt?: Date;
+            payoutFailureReason?: string | null;
         }>;
         // Review-related fields
         reviews: Review[]; // List of associated reviews
@@ -141,14 +147,20 @@ export type Paper = {
         paymentMethodId?: string;
         customerId?: string;
         captureMethod?: 'automatic' | 'manual';
-        status?: 'pending' | 'authorized' | 'captured' | 'released' | 'failed' | 'cancelled' | 'expired';
+        status?:
+            | 'pending'
+            | 'authorized'
+            | 'captured'
+            | 'released'
+            | 'failed'
+            | 'cancelled'
+            | 'expired'
+            | 'refunded';
         amount?: number;
         currency?: string;
         authorizedAt?: Date;
         capturedAt?: Date;
         releasedAt?: Date;
-        authorizationExpiresAt?: Date;
-        renewalCount?: number;
         failureReason?: string;
         receiptUrl?: string;
     };

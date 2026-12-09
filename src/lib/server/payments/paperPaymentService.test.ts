@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-	assertUserCanManageStandalonePaperPayment,
+	assertUserCanManagePaperPayment,
 	mapStripePaymentIntentStatus,
 	paymentPurposeForPolicy,
+	resolveNextAttemptStatus,
 	resolvePaperPaymentPolicy,
 	resolvePaperPaymentState
 } from './paperPaymentService';
@@ -35,9 +36,7 @@ describe('paper payment service', () => {
 		expect(paymentPurposeForPolicy({ isStandalone: false, policy: 'submission' })).toBe(
 			'hub_submission'
 		);
-		expect(paymentPurposeForPolicy({ isStandalone: false, policy: 'review' })).toBe(
-			'hub_review'
-		);
+		expect(paymentPurposeForPolicy({ isStandalone: false, policy: 'review' })).toBe('hub_review');
 		expect(paymentPurposeForPolicy({ isStandalone: false, policy: 'publication' })).toBe(
 			'hub_publication'
 		);
@@ -62,9 +61,9 @@ describe('paper payment service', () => {
 	});
 
 	it('maps Stripe PaymentIntent statuses into local attempt states', () => {
-		expect(mapStripePaymentIntentStatus({ status: 'succeeded', last_payment_error: null } as any)).toBe(
-			'captured'
-		);
+		expect(
+			mapStripePaymentIntentStatus({ status: 'succeeded', last_payment_error: null } as any)
+		).toBe('captured');
 		expect(
 			mapStripePaymentIntentStatus({ status: 'requires_capture', last_payment_error: null } as any)
 		).toBe('authorized');
@@ -72,7 +71,10 @@ describe('paper payment service', () => {
 			mapStripePaymentIntentStatus({ status: 'requires_action', last_payment_error: null } as any)
 		).toBe('requires_action');
 		expect(
-			mapStripePaymentIntentStatus({ status: 'requires_payment_method', last_payment_error: null } as any)
+			mapStripePaymentIntentStatus({
+				status: 'requires_payment_method',
+				last_payment_error: null
+			} as any)
 		).toBe('pending');
 		expect(
 			mapStripePaymentIntentStatus({
@@ -82,11 +84,38 @@ describe('paper payment service', () => {
 		).toBe('failed');
 	});
 
-	it('allows only the submitting user to manage standalone paper payment', () => {
+	it('maps a fully refunded charge to the refunded state', () => {
+		expect(
+			mapStripePaymentIntentStatus({
+				status: 'succeeded',
+				last_payment_error: null,
+				latest_charge: { refunded: true, amount_refunded: 40000 }
+			} as any)
+		).toBe('refunded');
+		expect(
+			mapStripePaymentIntentStatus({
+				status: 'succeeded',
+				last_payment_error: null,
+				latest_charge: { refunded: false, amount_refunded: 1000 }
+			} as any)
+		).toBe('captured');
+		expect(resolvePaperPaymentState({ id: 'paper-1' }, { status: 'refunded' })).toBe('refunded');
+	});
+
+	it('never moves a captured payment back to an earlier state', () => {
+		expect(resolveNextAttemptStatus('captured', 'processing')).toBe('captured');
+		expect(resolveNextAttemptStatus('captured', 'pending')).toBe('captured');
+		expect(resolveNextAttemptStatus('captured', 'refunded')).toBe('refunded');
+		expect(resolveNextAttemptStatus('refunded', 'captured')).toBe('refunded');
+		expect(resolveNextAttemptStatus('pending', 'captured')).toBe('captured');
+		expect(resolveNextAttemptStatus('failed', 'pending')).toBe('pending');
+	});
+
+	it('allows only the paper authors to manage paper payment', () => {
 		const paper = { id: 'paper-1', submittedBy: 'user-1', status: 'draft' };
 
-		expect(() => assertUserCanManageStandalonePaperPayment({ id: 'user-1' }, paper)).not.toThrow();
-		expect(() => assertUserCanManageStandalonePaperPayment({ id: 'user-2' }, paper)).toThrow(
+		expect(() => assertUserCanManagePaperPayment({ id: 'user-1' }, paper)).not.toThrow();
+		expect(() => assertUserCanManagePaperPayment({ id: 'user-2' }, paper)).toThrow(
 			/You cannot manage payment/
 		);
 	});

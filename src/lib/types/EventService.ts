@@ -34,10 +34,8 @@ export const platformEventTypes = [
 	'hub.invitation.created',
 	'hub.invitation.accepted',
 	'hub.invitation.declined',
-	'payment.hold.authorized',
-	'payment.hold.captured',
-	'payment.hold.failed',
-	'payment.hold.released',
+	'payment.captured',
+	'payment.failed',
 	'payment.refunded',
 	'reviewer.payout.paid'
 ] as const;

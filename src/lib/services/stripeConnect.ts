@@ -1,4 +1,4 @@
-import Stripe from 'stripe';
+import type Stripe from 'stripe';
 import { env } from '$env/dynamic/private';
 
 export type ConnectedAccountStatus = {
@@ -10,14 +10,6 @@ export type ConnectedAccountStatus = {
 	defaultCurrency: string;
 };
 
-export function getStripeClient(): Stripe | null {
-	const stripeSecretKey = env.STRIPE_SECRET_KEY;
-	if (!stripeSecretKey) {
-		return null;
-	}
-	return new Stripe(stripeSecretKey);
-}
-
 export function getReviewerPayoutAmountCents(): number {
 	const rawValue = env.REVIEWER_PAYOUT_BRL_CENTS;
 	const parsed = rawValue ? Number.parseInt(rawValue, 10) : Number.NaN;
@@ -27,24 +19,17 @@ export function getReviewerPayoutAmountCents(): number {
 	return 8000;
 }
 
+export function getReviewerPayoutCurrency(): string {
+	const normalized = String(env.REVIEWER_PAYOUT_CURRENCY ?? '').trim().toLowerCase();
+	return /^[a-z]{3}$/.test(normalized) ? normalized : 'brl';
+}
+
 export async function getConnectedAccountStatus(
 	stripe: Stripe,
 	accountId: string
 ): Promise<ConnectedAccountStatus> {
 	const account = await stripe.accounts.retrieve(accountId);
-	const detailsSubmitted = !!account.details_submitted;
-	const chargesEnabled = !!account.charges_enabled;
-	const payoutsEnabled = !!account.payouts_enabled;
-	const onboardingComplete = detailsSubmitted && chargesEnabled && payoutsEnabled;
-
-	return {
-		accountId,
-		detailsSubmitted,
-		chargesEnabled,
-		payoutsEnabled,
-		onboardingComplete,
-		defaultCurrency: account.default_currency ?? 'brl'
-	};
+	return connectedAccountStatusFromAccount(account);
 }
 
 export async function createExpressConnectedAccount(
@@ -102,18 +87,58 @@ export async function createReviewerTransfer(
 		reviewerId: string;
 		reviewId: string;
 		reviewRound: number;
+		idempotencyKey: string;
 	}
 ): Promise<Stripe.Transfer> {
-	return stripe.transfers.create({
-		amount: input.amount,
-		currency: input.currency ?? 'brl',
-		destination: input.destinationAccountId,
-		metadata: {
-			paperId: input.paperId,
-			reviewerId: input.reviewerId,
-			reviewId: input.reviewId,
-			reviewRound: String(input.reviewRound),
-			type: 'reviewer_payout'
-		}
-	});
+	return stripe.transfers.create(
+		{
+			amount: input.amount,
+			currency: input.currency ?? getReviewerPayoutCurrency(),
+			destination: input.destinationAccountId,
+			metadata: {
+				paperId: input.paperId,
+				reviewerId: input.reviewerId,
+				reviewId: input.reviewId,
+				reviewRound: String(input.reviewRound),
+				type: 'reviewer_payout'
+			}
+		},
+		{ idempotencyKey: input.idempotencyKey }
+	);
+}
+
+/**
+ * Fields of User.reviewerPayments that mirror the Stripe Connect account
+ * status. Shared by the status route, the payout service and the webhook so
+ * the same rule decides when onboarding counts as complete.
+ */
+export function reviewerPaymentsStatusFields(
+	status: ConnectedAccountStatus,
+	existing: { onboardingCompletedAt?: Date | null } | null | undefined
+) {
+	return {
+		onboardingComplete: status.onboardingComplete,
+		detailsSubmitted: status.detailsSubmitted,
+		chargesEnabled: status.chargesEnabled,
+		payoutsEnabled: status.payoutsEnabled,
+		defaultCurrency: status.defaultCurrency,
+		onboardingCompletedAt: status.onboardingComplete
+			? (existing?.onboardingCompletedAt ?? new Date())
+			: (existing?.onboardingCompletedAt ?? undefined)
+	};
+}
+
+export function connectedAccountStatusFromAccount(account: Stripe.Account): ConnectedAccountStatus {
+	const detailsSubmitted = !!account.details_submitted;
+	const chargesEnabled = !!account.charges_enabled;
+	const payoutsEnabled = !!account.payouts_enabled;
+
+	return {
+		accountId: account.id,
+		detailsSubmitted,
+		chargesEnabled,
+		payoutsEnabled,
+		onboardingComplete: detailsSubmitted && chargesEnabled && payoutsEnabled,
+		defaultCurrency: account.default_currency ?? 'brl'
+	};
 }
