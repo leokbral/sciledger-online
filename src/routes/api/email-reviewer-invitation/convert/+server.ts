@@ -15,8 +15,6 @@ import Hubs from '$lib/db/models/Hub';
 import Users from '$lib/db/models/User';
 import { MAX_ACTIVE_REVIEW_ASSIGNMENTS } from '$lib/constants/reviewerLimits';
 import { checkReviewerEligibility } from '$lib/helpers/reviewerEligibility';
-import Stripe from 'stripe';
-import { env } from '$env/dynamic/private';
 import { assignHighestHubRole } from '$lib/server/authorization/roleAssignmentService';
 import { resolveEffectiveHubRoles } from '$lib/server/authorization/effectiveHubRoles';
 import { emitPaperReviewInvitationEvent } from '$lib/server/reviewInvitationLifecycle';
@@ -51,14 +49,6 @@ try {
 }
 
 const REQUIRED_REVIEWERS = 3;
-
-function getStripe() {
-	const stripeSecretKey = env.STRIPE_SECRET_KEY;
-	if (!stripeSecretKey) {
-		return null;
-	}
-	return new Stripe(stripeSecretKey);
-}
 
 async function findUserByAnyId(userId: string | null | undefined) {
 	if (!userId) return null;
@@ -374,80 +364,8 @@ async function acceptPaperReviewInvite(options: {
 
 		const shouldSendToReview =
 			acceptedCount >= REQUIRED_REVIEWERS && paperDoc.status === 'reviewer assignment';
-		let paymentCaptured = false;
-		let capturedPaymentIntentId: string | null = null;
-		let capturedPaymentAmount: number | null = null;
-		let capturedPaymentCurrency: string | null = null;
-
-		if (
-			acceptedCount >= REQUIRED_REVIEWERS &&
-			paperDoc.paymentHold?.stripePaymentIntentId &&
-			paperDoc.paymentHold?.status === 'authorized' &&
-			(paperDoc.paymentHold as any)?.purpose === 'reviewer_work_hold'
-		) {
-			const stripe = getStripe();
-			if (stripe) {
-				try {
-					const paymentIntent = await stripe.paymentIntents.capture(
-						paperDoc.paymentHold.stripePaymentIntentId
-					);
-					paperDoc.paymentHold.status = 'captured';
-					paperDoc.paymentHold.capturedAt = new Date();
-					paperDoc.paymentHold.receiptUrl = null;
-					paymentCaptured = true;
-					capturedPaymentIntentId = paymentIntent.id;
-					capturedPaymentAmount = paymentIntent.amount;
-					capturedPaymentCurrency = paymentIntent.currency;
-				} catch (captureError) {
-					console.error('Failed to capture payment after 3 acceptances:', captureError);
-				}
-			} else {
-				console.error('STRIPE_SECRET_KEY not configured. Could not capture payment.');
-			}
-		}
 
 		await paperDoc.save();
-
-		if (paymentCaptured) {
-			const paperIdForEvent = String(paperDoc.id || paperDoc._id);
-			const authorId =
-				typeof paperDoc.submittedBy === 'object'
-					? String((paperDoc.submittedBy as any)?._id || (paperDoc.submittedBy as any)?.id)
-					: paperDoc.submittedBy
-						? String(paperDoc.submittedBy)
-						: '';
-			const recipients = [...new Set([authorId, inviterId || ''].filter(Boolean).map(String))];
-
-			if (recipients.length > 0) {
-				try {
-					await emitEvent({
-						type: 'payment.hold.captured',
-						actorId: null,
-						recipients,
-						entityType: 'paper',
-						entityId: paperIdForEvent,
-						metadata: {
-							paperId: paperIdForEvent,
-							paperTitle: paperDoc.title,
-							amount: capturedPaymentAmount ?? paperDoc.paymentHold?.amount,
-							currency: capturedPaymentCurrency ?? paperDoc.paymentHold?.currency ?? 'brl',
-							paymentStatus: 'captured',
-							stripePaymentIntentId: capturedPaymentIntentId,
-							reviewersAccepted: REQUIRED_REVIEWERS,
-							trigger: 'required_email_reviewers_accepted',
-							recipientRoles: Object.fromEntries(
-								recipients.map((recipientId) => [
-									recipientId,
-									recipientId === authorId ? 'author' : 'editor'
-								])
-							)
-						}
-					});
-				} catch (eventError) {
-					console.error('Failed to emit payment hold captured event:', eventError);
-				}
-			}
-		}
 
 		if (shouldSendToReview) {
 			try {

@@ -18,7 +18,8 @@ export type PaymentAttemptStatus =
 	| 'captured'
 	| 'failed'
 	| 'cancelled'
-	| 'expired';
+	| 'expired'
+	| 'refunded';
 
 export type PaymentAttempt = {
 	_id: string;
@@ -41,14 +42,6 @@ export type PaymentAttempt = {
 	receiptUrl?: string;
 	stripeEventIds?: string[];
 	metadata?: Record<string, unknown>;
-	paymentMethodSaved?: boolean;
-	authorizationDurationDays?: number;
-	renewalBeforeExpirationDays?: number;
-	authorizationExpiresAt?: Date;
-	renewalCount?: number;
-	renewedFromAttemptId?: string;
-	renewalStoppedAt?: Date;
-	renewalStoppedReason?: string;
 	statusHistory?: Array<{
 		status: PaymentAttemptStatus;
 		providerStatus?: string;
@@ -62,5 +55,6 @@ export type PaymentAttempt = {
 	capturedAt?: Date;
 	failedAt?: Date;
 	cancelledAt?: Date;
+	refundedAt?: Date;
 	expiresAt?: Date;
 };

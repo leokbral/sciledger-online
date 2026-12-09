@@ -3,40 +3,20 @@ import type { PageServerLoad } from './$types';
 import { env } from '$env/dynamic/private';
 import { getStandaloneSubmissionPaymentConfig } from '$lib/server/payments/paymentConfig';
 import { loadPaperPaymentState } from '$lib/server/payments/paperPaymentService';
-
-function getStripeKeyMode(key: string | undefined | null) {
-	if (!key) return null;
-	if (key.startsWith('pk_test_') || key.startsWith('sk_test_')) return 'test';
-	if (key.startsWith('pk_live_') || key.startsWith('sk_live_')) return 'live';
-	return 'unknown';
-}
+import { getStripeKeyMode, getStripePublishableKey } from '$lib/server/payments/stripeClient';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	if (!locals.user) {
 		throw redirect(302, '/login');
 	}
 
-	// Procurar pela chave pública do Stripe em várias locais
-	// Suporta múltiplas convenções de nomes
-	const stripePublicKey =
-		env.VITE_STRIPE_PUBLIC_KEY ||
-		env.STRIPE_PUBLIC_KEY ||
-		env.VITE_STRIPE_PUBLISHABLE_KEY ||
-		env.STRIPE_PUBLISHABLE_KEY ||
-		process.env.VITE_STRIPE_PUBLIC_KEY ||
-		process.env.STRIPE_PUBLIC_KEY ||
-		process.env.VITE_STRIPE_PUBLISHABLE_KEY ||
-		process.env.STRIPE_PUBLISHABLE_KEY;
-	const stripeSecretKey = env.STRIPE_SECRET_KEY || process.env.STRIPE_SECRET_KEY;
+	const stripePublicKey = getStripePublishableKey();
+	const stripeSecretKey = env.STRIPE_SECRET_KEY;
 	const publicMode = getStripeKeyMode(stripePublicKey);
 	const secretMode = getStripeKeyMode(stripeSecretKey);
 
 	if (!stripePublicKey) {
-		console.error('Stripe public key is not configured. Expected one of:');
-		console.error('  - VITE_STRIPE_PUBLIC_KEY');
-		console.error('  - STRIPE_PUBLIC_KEY');
-		console.error('  - VITE_STRIPE_PUBLISHABLE_KEY');
-		console.error('  - STRIPE_PUBLISHABLE_KEY');
+		console.error('Stripe publishable key is not configured (STRIPE_PUBLISHABLE_KEY).');
 		return {
 			user: locals.user,
 			stripePublicKey: null,

@@ -11,7 +11,8 @@ import type {
 	PaymentAttemptPurpose,
 	PaymentAttemptStatus
 } from '$lib/types/PaymentAttempt';
-import { getPaperPaymentConfig, getStandaloneSubmissionPaymentConfig } from './paymentConfig';
+import { emitEvent } from '$lib/services/EventService';
+import { getPaperPaymentConfig } from './paymentConfig';
 import { getStripeClient } from './stripeClient';
 
 export const STANDALONE_SUBMISSION_PURPOSE: PaymentAttemptPurpose = 'standalone_submission';
@@ -28,6 +29,7 @@ export type PaperPaymentState =
 	| 'captured'
 	| 'failed'
 	| 'cancelled'
+	| 'refunded'
 	| 'retry_required';
 
 export type QueryOptions = {
@@ -99,12 +101,13 @@ function stateRequiresRetry(status: string | undefined) {
 	return status === 'failed' || status === 'cancelled' || status === 'expired';
 }
 
-function chargeReceiptUrl(paymentIntent: Stripe.PaymentIntent) {
+function expandedLatestCharge(paymentIntent: Stripe.PaymentIntent): Stripe.Charge | null {
 	const latestCharge = paymentIntent.latest_charge as Stripe.Charge | string | null | undefined;
-	if (latestCharge && typeof latestCharge === 'object' && 'receipt_url' in latestCharge) {
-		return latestCharge.receipt_url ?? undefined;
-	}
-	return undefined;
+	return latestCharge && typeof latestCharge === 'object' ? latestCharge : null;
+}
+
+function chargeReceiptUrl(paymentIntent: Stripe.PaymentIntent) {
+	return expandedLatestCharge(paymentIntent)?.receipt_url ?? undefined;
 }
 
 function paymentMethodId(paymentIntent: Stripe.PaymentIntent) {
@@ -127,6 +130,7 @@ function currentTimestampFields(status: PaymentAttemptStatus, now: Date) {
 	if (status === 'captured') return { capturedAt: now };
 	if (status === 'authorized') return { authorizedAt: now };
 	if (status === 'failed') return { failedAt: now };
+	if (status === 'refunded') return { refundedAt: now };
 	if (status === 'cancelled' || status === 'expired') return { cancelledAt: now };
 	return {};
 }
@@ -137,8 +141,29 @@ function getPaymentHoldStatus(status: PaymentAttemptStatus) {
 	if (status === 'failed') return 'failed';
 	if (status === 'cancelled') return 'cancelled';
 	if (status === 'expired') return 'expired';
+	if (status === 'refunded') return 'refunded';
 	return 'pending';
 }
+
+/**
+ * Stripe can deliver webhooks out of order, and a reconcile call can race a
+ * webhook. A captured payment may only move forward to "refunded"; any other
+ * transition away from a final state is ignored.
+ */
+export function resolveNextAttemptStatus(
+	previous: PaymentAttemptStatus | undefined,
+	next: PaymentAttemptStatus
+): PaymentAttemptStatus {
+	if (previous === 'refunded') return 'refunded';
+	if (previous === 'captured' && next !== 'refunded') return 'captured';
+	return next;
+}
+
+const PAYMENT_EVENT_BY_STATUS: Partial<Record<PaymentAttemptStatus, string>> = {
+	captured: 'payment.captured',
+	failed: 'payment.failed',
+	refunded: 'payment.refunded'
+};
 
 function ensureStripeConfigured(stripe: Stripe | null): Stripe {
 	if (!stripe) {
@@ -218,7 +243,9 @@ export async function resolvePaperPaymentPolicy(
 export function mapStripePaymentIntentStatus(
 	paymentIntent: Stripe.PaymentIntent
 ): PaymentAttemptStatus {
-	if (paymentIntent.status === 'succeeded') return 'captured';
+	if (paymentIntent.status === 'succeeded') {
+		return expandedLatestCharge(paymentIntent)?.refunded ? 'refunded' : 'captured';
+	}
 	if (paymentIntent.status === 'requires_capture') return 'authorized';
 	if (paymentIntent.status === 'processing') return 'processing';
 	if (paymentIntent.status === 'requires_action') return 'requires_action';
@@ -233,6 +260,7 @@ export function resolvePaperPaymentState(paper: any, attempt: any | null): Paper
 	if (!paper) return 'not_required';
 	if (!attempt) return 'unpaid';
 	if (attempt.status === 'captured') return 'captured';
+	if (attempt.status === 'refunded') return 'refunded';
 	if (attempt.status === 'authorized') return 'authorized';
 	if (attempt.status === 'requires_action') return 'requires_action';
 	if (attempt.status === 'processing' || attempt.status === 'pending') return 'processing';
@@ -251,17 +279,6 @@ export function assertUserCanManagePaperPayment(user: any, paper: any) {
 	}
 }
 
-export function assertUserCanManageStandalonePaperPayment(user: any, paper: any) {
-	if (!isStandalonePaper(paper)) {
-		throw new PaymentDomainError(
-			'This payment operation is only valid for standalone papers.',
-			400,
-			'not_standalone_paper'
-		);
-	}
-	assertUserCanManagePaperPayment(user, paper);
-}
-
 function actionRequiresPayment(
 	action: string | undefined,
 	resolved: Awaited<ReturnType<typeof resolvePaperPaymentPolicy>>
@@ -269,7 +286,9 @@ function actionRequiresPayment(
 	if (!action) return true;
 	if (action === 'paper.submit') return resolved.isStandalone || resolved.policy === 'submission';
 	if (action === 'paper.sendToReview') {
-		return resolved.isStandalone || resolved.policy === 'submission' || resolved.policy === 'review';
+		return (
+			resolved.isStandalone || resolved.policy === 'submission' || resolved.policy === 'review'
+		);
 	}
 	if (action === 'paper.publish' || action === 'paper.publishStandalone') return true;
 	return false;
@@ -436,6 +455,44 @@ async function markOtherAttemptsNotCurrent(input: {
 	);
 }
 
+async function emitPaymentStatusEvent(attempt: any, paymentIntent: Stripe.PaymentIntent) {
+	const eventType = PAYMENT_EVENT_BY_STATUS[attempt.status as PaymentAttemptStatus];
+	if (!eventType || !attempt.userId) return;
+
+	try {
+		const paper: any = await Papers.findOne(paperLookup(String(attempt.paperId)))
+			.select('id title')
+			.lean();
+		await emitEvent({
+			type: eventType,
+			actorId: null,
+			recipients: [String(attempt.userId)],
+			entityType: 'paper',
+			entityId: String(attempt.paperId),
+			metadata: {
+				paperId: String(attempt.paperId),
+				paperTitle: paper?.title,
+				hubId: attempt.hubId ?? null,
+				purpose: attempt.purpose,
+				amount: paymentIntent.amount,
+				currency: paymentIntent.currency,
+				paymentStatus: attempt.status,
+				stripePaymentIntentId: paymentIntent.id,
+				failureReason: attempt.status === 'failed' ? attempt.failureReason : undefined,
+				receiptUrl: attempt.receiptUrl,
+				recipientRoles: { [String(attempt.userId)]: 'author' }
+			}
+		});
+	} catch (error) {
+		console.error(`Failed to emit ${eventType} event:`, error);
+	}
+}
+
+/**
+ * Applies the latest PaymentIntent state to the attempt with one atomic
+ * update (so concurrent webhooks and reconciles never drop each other's
+ * event ids) and mirrors the current attempt onto Paper.paymentHold.
+ */
 async function syncAttemptFromPaymentIntent(input: {
 	attempt: any;
 	paymentIntent: Stripe.PaymentIntent;
@@ -444,79 +501,97 @@ async function syncAttemptFromPaymentIntent(input: {
 }) {
 	const { attempt, paymentIntent, stripeEventId, eventType } = input;
 	const now = new Date();
-	const nextStatus = mapStripePaymentIntentStatus(paymentIntent);
-	const previousStatus = attempt.status;
-	const nextReceiptUrl = chargeReceiptUrl(paymentIntent);
-	const nextFailureReason = paymentIntent.last_payment_error?.message;
+	const previousStatus = attempt.status as PaymentAttemptStatus | undefined;
+	const nextStatus = resolveNextAttemptStatus(
+		previousStatus,
+		mapStripePaymentIntentStatus(paymentIntent)
+	);
+	const statusChanged = previousStatus !== nextStatus;
 	const captureMethod = captureMethodFromIntent(paymentIntent);
+	const latestCharge = expandedLatestCharge(paymentIntent);
+
+	const set: Record<string, unknown> = {
+		providerStatus: paymentIntent.status,
+		status: nextStatus,
+		amountCents: paymentIntent.amount,
+		currency: paymentIntent.currency,
+		captureMethod,
+		updatedAt: now
+	};
+	const failureReason = paymentIntent.last_payment_error?.message;
+	if (failureReason) set.failureReason = failureReason;
+	const receiptUrl = chargeReceiptUrl(paymentIntent);
+	if (receiptUrl) set.receiptUrl = receiptUrl;
 	const nextPaymentMethodId = paymentMethodId(paymentIntent);
+	if (nextPaymentMethodId) set.providerPaymentMethodId = nextPaymentMethodId;
 	const nextCustomerId = customerId(paymentIntent);
-
-	attempt.providerStatus = paymentIntent.status;
-	attempt.status = nextStatus;
-	attempt.amountCents = paymentIntent.amount;
-	attempt.currency = paymentIntent.currency;
-	attempt.captureMethod = captureMethod;
-	attempt.failureReason = nextFailureReason ?? attempt.failureReason;
-	attempt.receiptUrl = nextReceiptUrl ?? attempt.receiptUrl;
-	attempt.providerPaymentMethodId = nextPaymentMethodId ?? attempt.providerPaymentMethodId;
-	attempt.providerCustomerId = nextCustomerId ?? attempt.providerCustomerId;
-	attempt.updatedAt = now;
-	Object.assign(attempt, currentTimestampFields(nextStatus, now));
-
-	if (nextStatus === 'authorized' && !attempt.authorizationExpiresAt) {
-		attempt.authorizationExpiresAt = attempt.expiresAt;
+	if (nextCustomerId) set.providerCustomerId = nextCustomerId;
+	if (statusChanged) Object.assign(set, currentTimestampFields(nextStatus, now));
+	if (latestCharge && latestCharge.amount_refunded > 0) {
+		set['metadata.lastRefund'] = {
+			chargeId: latestCharge.id,
+			amountRefunded: latestCharge.amount_refunded,
+			refunded: latestCharge.refunded,
+			recordedAt: now.toISOString()
+		};
 	}
-	if (stripeEventId && !attempt.stripeEventIds?.includes(stripeEventId)) {
-		attempt.stripeEventIds = [...(attempt.stripeEventIds ?? []), stripeEventId];
-	}
-	if (previousStatus !== nextStatus || stripeEventId) {
-		attempt.statusHistory = [
-			...(attempt.statusHistory ?? []),
-			{
+	if (nextStatus === 'captured' && statusChanged) set.isCurrent = true;
+
+	const update: Record<string, unknown> = { $set: set };
+	if (statusChanged || stripeEventId) {
+		update.$push = {
+			statusHistory: {
 				status: nextStatus,
 				providerStatus: paymentIntent.status,
 				message: eventType,
 				stripeEventId,
 				createdAt: now
 			}
-		];
+		};
 	}
+	if (stripeEventId) update.$addToSet = { stripeEventIds: stripeEventId };
 
-	if (nextStatus === 'captured') {
-		attempt.isCurrent = true;
+	const attemptId = String(attempt.id || attempt._id);
+	const synced: any =
+		(await PaymentAttempts.findOneAndUpdate({ id: attemptId }, update, { new: true })) ?? attempt;
+
+	if (nextStatus === 'captured' && statusChanged) {
 		await markOtherAttemptsNotCurrent({
-			paperId: attempt.paperId,
-			purpose: attempt.purpose,
-			exceptAttemptId: attempt.id
+			paperId: String(synced.paperId),
+			purpose: synced.purpose,
+			exceptAttemptId: attemptId
 		});
 	}
 
-	await attempt.save();
-
-	await Papers.updateOne(paperLookup(String(attempt.paperId)), {
-		$set: {
-			paymentHold: {
-				stripePaymentIntentId: paymentIntent.id,
-				purpose: attempt.purpose,
-				paymentMethodId: attempt.providerPaymentMethodId,
-				customerId: attempt.providerCustomerId,
-				captureMethod,
-				status: getPaymentHoldStatus(nextStatus),
-				amount: paymentIntent.amount,
-				currency: paymentIntent.currency,
-				authorizedAt: attempt.authorizedAt,
-				capturedAt: attempt.capturedAt,
-				releasedAt: nextStatus === 'cancelled' ? now : undefined,
-				authorizationExpiresAt: attempt.authorizationExpiresAt ?? attempt.expiresAt,
-				renewalCount: attempt.renewalCount ?? 0,
-				failureReason: attempt.failureReason,
-				receiptUrl: attempt.receiptUrl
+	// Only the current attempt describes the paper's payment: a late webhook
+	// for a superseded PaymentIntent must not overwrite it.
+	if (synced.isCurrent) {
+		await Papers.updateOne(paperLookup(String(synced.paperId)), {
+			$set: {
+				paymentHold: {
+					stripePaymentIntentId: paymentIntent.id,
+					purpose: synced.purpose,
+					paymentMethodId: synced.providerPaymentMethodId,
+					customerId: synced.providerCustomerId,
+					captureMethod,
+					status: getPaymentHoldStatus(nextStatus),
+					amount: paymentIntent.amount,
+					currency: paymentIntent.currency,
+					authorizedAt: synced.authorizedAt,
+					capturedAt: synced.capturedAt,
+					releasedAt: nextStatus === 'cancelled' ? (synced.cancelledAt ?? now) : undefined,
+					failureReason: synced.failureReason,
+					receiptUrl: synced.receiptUrl
+				}
 			}
-		}
-	});
+		});
+	}
 
-	return attempt;
+	if (statusChanged) {
+		await emitPaymentStatusEvent(synced, paymentIntent);
+	}
+
+	return synced;
 }
 
 export async function getPaperPaymentRequirement(
@@ -543,21 +618,6 @@ export async function getPaperPaymentRequirement(
 		state,
 		attempt
 	};
-}
-
-export async function getStandaloneSubmissionPaymentRequirement(
-	paper: any,
-	options: QueryOptions = {}
-) {
-	if (!isStandalonePaper(paper)) {
-		return {
-			required: false,
-			state: 'not_required' as PaperPaymentState,
-			attempt: null,
-			...getStandaloneSubmissionPaymentConfig()
-		};
-	}
-	return getPaperPaymentRequirement(paper, options);
 }
 
 export async function getPaperPaymentGate(
@@ -589,22 +649,6 @@ export async function getPaperPaymentGate(
 	};
 }
 
-export async function getStandaloneSubmissionPaymentGate(
-	paper: any,
-	options: QueryOptions = {}
-) {
-	if (!isStandalonePaper(paper)) {
-		return {
-			required: false,
-			allowed: true,
-			state: 'not_required' as PaperPaymentState,
-			attempt: null,
-			...getStandaloneSubmissionPaymentConfig()
-		};
-	}
-	return getPaperPaymentGate(paper, options);
-}
-
 export async function getReviewerInvitationPaymentGate(paper: any, options: QueryOptions = {}) {
 	return getPaperPaymentGate(paper, { ...options, reviewerInvitation: true });
 }
@@ -616,40 +660,143 @@ export async function loadPaperPaymentState(paperId: string, user: any) {
 	return getPaperPaymentRequirement(paper);
 }
 
-export async function loadStandalonePaperPaymentState(paperId: string, user: any) {
-	const state = await loadPaperPaymentState(paperId, user);
-	if (state.purpose !== STANDALONE_SUBMISSION_PURPOSE) {
-		return { ...state, required: false, state: 'not_required' as PaperPaymentState };
+const REUSABLE_INTENT_STATUSES = new Set<Stripe.PaymentIntent.Status>([
+	'requires_payment_method',
+	'requires_confirmation',
+	'requires_action'
+]);
+
+const OPEN_ATTEMPT_STATUSES = new Set<PaymentAttemptStatus>([
+	'pending',
+	'processing',
+	'requires_action',
+	'failed'
+]);
+
+type PaymentIntentResponse = {
+	alreadyPaid: boolean;
+	paymentIntentId: string | undefined;
+	clientSecret: string | null;
+	amountCents: number;
+	currency: string;
+	status: string;
+	paymentState: PaperPaymentState;
+	attempt: any;
+	policy: PaperPaymentPolicy;
+	purpose: PaymentAttemptPurpose;
+	policyVersion: string;
+};
+
+type OpenAttemptResolution =
+	| { kind: 'reuse'; attempt: any; paymentIntent: Stripe.PaymentIntent }
+	| { kind: 'captured'; attempt: any }
+	| null;
+
+/**
+ * Looks at the paper's current open attempt. Reusing its PaymentIntent is what
+ * stops a page reload or a second browser tab from creating a second charge.
+ * Returns the attempt to reuse, a captured attempt, or null when a new
+ * PaymentIntent is needed (an outdated open one is cancelled first).
+ */
+async function resolveOpenAttempt(input: {
+	stripe: Stripe;
+	paperId: string;
+	purpose: PaymentAttemptPurpose;
+	amount: { amountCents: number; currency: string };
+}): Promise<OpenAttemptResolution> {
+	const current = await findCurrentAttemptForPaper(input.paperId, input.purpose);
+	if (!current?.providerPaymentIntentId || !OPEN_ATTEMPT_STATUSES.has(current.status)) {
+		return null;
 	}
-	return state;
+
+	const paymentIntent = await input.stripe.paymentIntents.retrieve(
+		String(current.providerPaymentIntentId),
+		{ expand: ['latest_charge'] }
+	);
+
+	if (paymentIntent.status === 'succeeded') {
+		const synced = await syncAttemptFromPaymentIntent({ attempt: current, paymentIntent });
+		return { kind: 'captured', attempt: synced };
+	}
+
+	if (paymentIntent.status === 'processing') {
+		await syncAttemptFromPaymentIntent({ attempt: current, paymentIntent });
+		throw new PaymentDomainError(
+			'A payment for this paper is already being processed. Please wait for it to finish.',
+			409,
+			'payment_processing'
+		);
+	}
+
+	const matchesCurrentPrice =
+		paymentIntent.amount === input.amount.amountCents &&
+		paymentIntent.currency === input.amount.currency;
+
+	if (
+		REUSABLE_INTENT_STATUSES.has(paymentIntent.status) &&
+		matchesCurrentPrice &&
+		paymentIntent.client_secret
+	) {
+		const synced = await syncAttemptFromPaymentIntent({ attempt: current, paymentIntent });
+		return { kind: 'reuse', attempt: synced, paymentIntent };
+	}
+
+	if (REUSABLE_INTENT_STATUSES.has(paymentIntent.status)) {
+		// The configured price changed: close the old intent so it can never be paid.
+		const cancelled = await input.stripe.paymentIntents.cancel(paymentIntent.id, undefined, {
+			idempotencyKey: `paper-payment-supersede:${current.id}`
+		});
+		await syncAttemptFromPaymentIntent({ attempt: current, paymentIntent: cancelled });
+	} else {
+		await syncAttemptFromPaymentIntent({ attempt: current, paymentIntent });
+	}
+
+	return null;
+}
+
+function deterministicAttemptId(seed: string) {
+	const hex = crypto.createHash('sha256').update(seed).digest('hex');
+	return [
+		hex.slice(0, 8),
+		hex.slice(8, 12),
+		`4${hex.slice(13, 16)}`,
+		`a${hex.slice(17, 20)}`,
+		hex.slice(20, 32)
+	].join('-');
+}
+
+function isDuplicateKeyError(error: unknown) {
+	return Boolean(error && typeof error === 'object' && (error as { code?: number }).code === 11000);
 }
 
 export async function createPaperPaymentIntent(input: {
 	paperId: string;
 	user: any;
 	acceptPaymentPolicy?: boolean;
-}) {
+}): Promise<PaymentIntentResponse> {
 	await start_mongo();
 	const paper = await loadPaperById(input.paperId);
 	assertUserCanManagePaperPayment(input.user, paper);
 	const resolved = await resolvePaperPaymentPolicy(paper);
 	const paperId = normalizeId(paper.id) || normalizeId(paper._id);
 
+	const alreadyPaidResponse = (attempt: any): PaymentIntentResponse => ({
+		alreadyPaid: true,
+		paymentIntentId: attempt.providerPaymentIntentId,
+		clientSecret: null,
+		amountCents: attempt.amountCents,
+		currency: attempt.currency,
+		status: attempt.providerStatus ?? attempt.status,
+		paymentState: 'captured',
+		attempt,
+		policy: resolved.policy,
+		purpose: resolved.purpose,
+		policyVersion: resolved.policyVersion
+	});
+
 	const capturedAttempt = await findLatestCapturedAttemptForPaper(paperId, resolved.purpose);
 	if (capturedAttempt) {
-		return {
-			alreadyPaid: true,
-			paymentIntentId: capturedAttempt.providerPaymentIntentId,
-			clientSecret: null,
-			amountCents: capturedAttempt.amountCents,
-			currency: capturedAttempt.currency,
-			status: capturedAttempt.providerStatus ?? capturedAttempt.status,
-			paymentState: 'captured' as PaperPaymentState,
-			attempt: capturedAttempt,
-			policy: resolved.policy,
-			purpose: resolved.purpose,
-			policyVersion: resolved.policyVersion
-		};
+		return alreadyPaidResponse(capturedAttempt);
 	}
 
 	assertPaperStatusAllowsPayment(paper, resolved);
@@ -662,56 +809,101 @@ export async function createPaperPaymentIntent(input: {
 
 	const stripe = ensureStripeConfigured(getStripeClient());
 	const amount = getPaperPaymentConfig(resolved.purpose);
-	const attemptId = crypto.randomUUID();
-	await markOtherAttemptsNotCurrent({ paperId, purpose: resolved.purpose });
+	const userId = normalizeId(input.user);
 
-	const paymentIntent = await stripe.paymentIntents.create({
-		amount: amount.amountCents,
-		currency: amount.currency,
-		automatic_payment_methods: { enabled: true },
-		metadata: {
-			paperId,
-			userId: normalizeId(input.user),
-			hubId: resolved.hubId ?? '',
-			purpose: resolved.purpose,
-			paymentPolicy: resolved.policy,
-			policyVersion: resolved.policyVersion,
-			paymentAttemptId: attemptId
+	const open = await resolveOpenAttempt({ stripe, paperId, purpose: resolved.purpose, amount });
+	if (open?.kind === 'captured') {
+		return alreadyPaidResponse(open.attempt);
+	}
+	if (open?.kind === 'reuse') {
+		if (String(open.attempt.userId) !== userId) {
+			throw new PaymentDomainError(
+				'Another author has already started the payment for this paper.',
+				409,
+				'payment_started_by_another_author'
+			);
 		}
-	});
-
-	const attempt = new PaymentAttempts({
-		_id: attemptId,
-		id: attemptId,
-		paperId,
-		userId: normalizeId(input.user),
-		hubId: resolved.hubId,
-		purpose: resolved.purpose,
-		provider: 'stripe',
-		providerPaymentIntentId: paymentIntent.id,
-		providerStatus: paymentIntent.status,
-		captureMethod: captureMethodFromIntent(paymentIntent),
-		amountCents: paymentIntent.amount,
-		currency: paymentIntent.currency,
-		status: mapStripePaymentIntentStatus(paymentIntent),
-		isCurrent: true,
-		metadata: {
-			paymentPolicy: resolved.policy,
+		return {
+			alreadyPaid: false,
+			paymentIntentId: open.paymentIntent.id,
+			clientSecret: open.paymentIntent.client_secret,
+			amountCents: open.paymentIntent.amount,
+			currency: open.paymentIntent.currency,
+			status: open.paymentIntent.status,
+			paymentState: resolvePaperPaymentState(paper, open.attempt),
+			attempt: open.attempt,
+			policy: resolved.policy,
+			purpose: resolved.purpose,
 			policyVersion: resolved.policyVersion
-		},
-		statusHistory: [
-			{
-				status: mapStripePaymentIntentStatus(paymentIntent),
-				providerStatus: paymentIntent.status,
-				message: 'PaymentIntent created.',
-				createdAt: new Date()
+		};
+	}
+
+	// Two concurrent requests compute the same generation, so they share the
+	// Stripe idempotency key (one PaymentIntent) and the same attempt id.
+	const generation = await PaymentAttempts.countDocuments({ paperId, purpose: resolved.purpose });
+	const idempotencySeed = `paper-payment:${paperId}:${resolved.purpose}:${generation}`;
+	const attemptId = deterministicAttemptId(idempotencySeed);
+
+	const paymentIntent = await stripe.paymentIntents.create(
+		{
+			amount: amount.amountCents,
+			currency: amount.currency,
+			capture_method: 'automatic',
+			automatic_payment_methods: { enabled: true },
+			metadata: {
+				paperId,
+				userId,
+				hubId: resolved.hubId ?? '',
+				purpose: resolved.purpose,
+				paymentPolicy: resolved.policy,
+				policyVersion: resolved.policyVersion,
+				paymentAttemptId: attemptId
 			}
-		],
-		createdAt: new Date(),
-		updatedAt: new Date()
+		},
+		{ idempotencyKey: idempotencySeed }
+	);
+
+	const initialStatus = mapStripePaymentIntentStatus(paymentIntent);
+	let attempt: any;
+	try {
+		attempt = await new PaymentAttempts({
+			_id: attemptId,
+			id: attemptId,
+			paperId,
+			userId,
+			hubId: resolved.hubId,
+			purpose: resolved.purpose,
+			provider: 'stripe',
+			providerPaymentIntentId: paymentIntent.id,
+			providerStatus: paymentIntent.status,
+			captureMethod: captureMethodFromIntent(paymentIntent),
+			amountCents: paymentIntent.amount,
+			currency: paymentIntent.currency,
+			status: initialStatus,
+			isCurrent: true,
+			metadata: {
+				paymentPolicy: resolved.policy,
+				policyVersion: resolved.policyVersion
+			},
+			statusHistory: [
+				{
+					status: initialStatus,
+					providerStatus: paymentIntent.status,
+					message: 'PaymentIntent created.',
+					createdAt: new Date()
+				}
+			]
+		}).save();
+	} catch (error) {
+		if (!isDuplicateKeyError(error)) throw error;
+		attempt = await PaymentAttempts.findOne({ id: attemptId });
+	}
+	await markOtherAttemptsNotCurrent({
+		paperId,
+		purpose: resolved.purpose,
+		exceptAttemptId: attemptId
 	});
-	await attempt.save();
-	await syncAttemptFromPaymentIntent({ attempt, paymentIntent });
+	attempt = await syncAttemptFromPaymentIntent({ attempt, paymentIntent });
 
 	return {
 		alreadyPaid: false,
@@ -726,17 +918,6 @@ export async function createPaperPaymentIntent(input: {
 		purpose: resolved.purpose,
 		policyVersion: resolved.policyVersion
 	};
-}
-
-export async function createStandaloneSubmissionPaymentIntent(input: {
-	paperId: string;
-	user: any;
-	acceptPaymentPolicy?: boolean;
-}) {
-	await start_mongo();
-	const paper = await loadPaperById(input.paperId);
-	assertUserCanManageStandalonePaperPayment(input.user, paper);
-	return createPaperPaymentIntent(input);
 }
 
 async function getAttemptForPaymentIntent(input: {
@@ -802,9 +983,12 @@ export async function reconcilePaperPayment(input: {
 		resolved
 	});
 	const stripe = ensureStripeConfigured(getStripeClient());
-	const paymentIntent = await stripe.paymentIntents.retrieve(String(attempt.providerPaymentIntentId), {
-		expand: ['latest_charge']
-	});
+	const paymentIntent = await stripe.paymentIntents.retrieve(
+		String(attempt.providerPaymentIntentId),
+		{
+			expand: ['latest_charge']
+		}
+	);
 	const syncedAttempt = await syncAttemptFromPaymentIntent({ attempt, paymentIntent });
 	return {
 		paymentIntent,
@@ -813,17 +997,6 @@ export async function reconcilePaperPayment(input: {
 		policy: resolved.policy,
 		purpose: resolved.purpose
 	};
-}
-
-export async function reconcileStandaloneSubmissionPayment(input: {
-	paperId: string;
-	user: any;
-	paymentIntentId?: string;
-}) {
-	await start_mongo();
-	const paper = await loadPaperById(input.paperId);
-	assertUserCanManageStandalonePaperPayment(input.user, paper);
-	return reconcilePaperPayment(input);
 }
 
 export async function confirmPaperPayment(input: {
@@ -843,9 +1016,12 @@ export async function confirmPaperPayment(input: {
 		resolved
 	});
 	const stripe = ensureStripeConfigured(getStripeClient());
-	let paymentIntent = await stripe.paymentIntents.retrieve(String(attempt.providerPaymentIntentId), {
-		expand: ['latest_charge']
-	});
+	let paymentIntent = await stripe.paymentIntents.retrieve(
+		String(attempt.providerPaymentIntentId),
+		{
+			expand: ['latest_charge']
+		}
+	);
 
 	if (
 		input.paymentMethodId &&
@@ -869,63 +1045,17 @@ export async function confirmPaperPayment(input: {
 	};
 }
 
-export async function confirmStandaloneSubmissionPayment(input: {
-	paperId: string;
-	user: any;
-	paymentIntentId?: string;
-	paymentMethodId?: string;
-}) {
-	await start_mongo();
-	const paper = await loadPaperById(input.paperId);
-	assertUserCanManageStandalonePaperPayment(input.user, paper);
-	return confirmPaperPayment(input);
-}
+const CANCELLABLE_ATTEMPT_STATUSES = new Set<PaymentAttemptStatus>([
+	'pending',
+	'requires_action',
+	'failed'
+]);
 
-export async function capturePaperPayment(input: { paperId: string; user: any }) {
-	await start_mongo();
-	const paper = await loadPaperById(input.paperId);
-	assertUserCanManagePaperPayment(input.user, paper);
-	const resolved = await resolvePaperPaymentPolicy(paper);
-	const paperId = normalizeId(paper.id) || normalizeId(paper._id);
-	const attempt = await findCurrentAttemptForPaper(paperId, resolved.purpose);
-	if (!attempt) {
-		throw new PaymentDomainError(
-			'No current payment attempt found for this paper.',
-			404,
-			'payment_attempt_not_found'
-		);
-	}
-	if (attempt.status !== 'authorized') {
-		throw new PaymentDomainError(
-			'Only authorized manual payments can be captured.',
-			409,
-			'payment_not_authorized'
-		);
-	}
-
-	const stripe = ensureStripeConfigured(getStripeClient());
-	const paymentIntent = await stripe.paymentIntents.capture(
-		String(attempt.providerPaymentIntentId),
-		undefined,
-		{ idempotencyKey: `paper-payment-capture:${attempt.id}` }
-	);
-	const syncedAttempt = await syncAttemptFromPaymentIntent({ attempt, paymentIntent });
-	return {
-		paymentIntent,
-		attempt: syncedAttempt,
-		paymentState: resolvePaperPaymentState(paper, syncedAttempt),
-		policy: resolved.policy,
-		purpose: resolved.purpose
-	};
-}
-
-export async function captureStandaloneSubmissionPayment(input: { paperId: string; user: any }) {
-	await start_mongo();
-	const paper = await loadPaperById(input.paperId);
-	assertUserCanManageStandalonePaperPayment(input.user, paper);
-	return capturePaperPayment(input);
-}
-
+/**
+ * Lets the author abandon a payment that has not been completed. Completed
+ * payments are never cancelled here; refunds are issued from Stripe and
+ * arrive through the webhook.
+ */
 export async function cancelPaperPayment(input: { paperId: string; user: any; reason?: string }) {
 	await start_mongo();
 	const paper = await loadPaperById(input.paperId);
@@ -947,14 +1077,24 @@ export async function cancelPaperPayment(input: { paperId: string; user: any; re
 			'payment_intent_missing'
 		);
 	}
+	if (!CANCELLABLE_ATTEMPT_STATUSES.has(attempt.status)) {
+		throw new PaymentDomainError(
+			'Only payments that have not been completed can be cancelled.',
+			409,
+			'payment_not_cancellable',
+			{ status: attempt.status }
+		);
+	}
 
 	const stripe = ensureStripeConfigured(getStripeClient());
 	const paymentIntent = await stripe.paymentIntents.cancel(
 		String(attempt.providerPaymentIntentId),
-		input.reason ? { cancellation_reason: 'requested_by_customer' } : undefined,
+		{ cancellation_reason: 'requested_by_customer' },
 		{ idempotencyKey: `paper-payment-cancel:${attempt.id}` }
 	);
-	attempt.failureReason = input.reason ?? attempt.failureReason;
+	if (input.reason) {
+		await PaymentAttempts.updateOne({ id: attempt.id }, { $set: { failureReason: input.reason } });
+	}
 	const syncedAttempt = await syncAttemptFromPaymentIntent({ attempt, paymentIntent });
 	return {
 		paymentIntent,
@@ -965,82 +1105,64 @@ export async function cancelPaperPayment(input: { paperId: string; user: any; re
 	};
 }
 
-export async function cancelStandaloneSubmissionPayment(input: {
-	paperId: string;
-	user: any;
-	reason?: string;
-}) {
-	await start_mongo();
-	const paper = await loadPaperById(input.paperId);
-	assertUserCanManageStandalonePaperPayment(input.user, paper);
-	return cancelPaperPayment(input);
-}
+export type StripeWebhookRecordResult = {
+	processed: boolean;
+	reason?: 'attempt_not_found' | 'duplicate_event' | 'payment_intent_missing';
+	attempt?: any;
+};
 
-export async function recordStripePaymentIntentWebhook(input: {
-	paymentIntent: Stripe.PaymentIntent;
+/**
+ * Records a Stripe event for one of our PaymentIntents exactly once.
+ * The event id is claimed atomically before processing and released when
+ * processing fails, so Stripe's retry is handled instead of being skipped as
+ * a duplicate. The PaymentIntent is re-fetched (with its latest charge) so an
+ * out-of-order or partial event payload can never move the local state back.
+ */
+export async function recordStripePaymentIntentEvent(input: {
+	paymentIntentId: string | null | undefined;
 	stripeEventId: string;
 	eventType: string;
-}) {
+}): Promise<StripeWebhookRecordResult> {
+	if (!input.paymentIntentId) return { processed: false, reason: 'payment_intent_missing' };
 	await start_mongo();
-	const attempt = await PaymentAttempts.findOne({
-		provider: 'stripe',
-		providerPaymentIntentId: input.paymentIntent.id
-	});
-	if (!attempt) return { processed: false, reason: 'attempt_not_found' };
-	if (attempt.stripeEventIds?.includes(input.stripeEventId)) {
-		return { processed: false, reason: 'duplicate_event', attempt };
+
+	const attemptQuery = { provider: 'stripe', providerPaymentIntentId: input.paymentIntentId };
+	const claimed: any = await PaymentAttempts.findOneAndUpdate(
+		{ ...attemptQuery, stripeEventIds: { $ne: input.stripeEventId } },
+		{ $addToSet: { stripeEventIds: input.stripeEventId } },
+		{ new: true }
+	);
+
+	if (!claimed) {
+		const existing = await PaymentAttempts.exists(attemptQuery);
+		return existing
+			? { processed: false, reason: 'duplicate_event' }
+			: { processed: false, reason: 'attempt_not_found' };
 	}
 
-	const syncedAttempt = await syncAttemptFromPaymentIntent({
-		attempt,
-		paymentIntent: input.paymentIntent,
-		stripeEventId: input.stripeEventId,
-		eventType: input.eventType
-	});
-	return { processed: true, attempt: syncedAttempt };
+	try {
+		const stripe = ensureStripeConfigured(getStripeClient());
+		const paymentIntent = await stripe.paymentIntents.retrieve(input.paymentIntentId, {
+			expand: ['latest_charge']
+		});
+		const attempt = await syncAttemptFromPaymentIntent({
+			attempt: claimed,
+			paymentIntent,
+			stripeEventId: input.stripeEventId,
+			eventType: input.eventType
+		});
+		return { processed: true, attempt };
+	} catch (error) {
+		await PaymentAttempts.updateOne(
+			{ id: claimed.id },
+			{ $pull: { stripeEventIds: input.stripeEventId } }
+		);
+		throw error;
+	}
 }
 
-export async function recordStripeChargeRefundedWebhook(input: {
-	charge: Stripe.Charge;
-	stripeEventId: string;
-}) {
-	await start_mongo();
-	const paymentIntentId =
-		typeof input.charge.payment_intent === 'string'
-			? input.charge.payment_intent
-			: input.charge.payment_intent?.id;
-	if (!paymentIntentId) return { processed: false, reason: 'payment_intent_missing' };
-
-	const attempt = await PaymentAttempts.findOne({
-		provider: 'stripe',
-		providerPaymentIntentId: paymentIntentId
-	});
-	if (!attempt) return { processed: false, reason: 'attempt_not_found' };
-	if (attempt.stripeEventIds?.includes(input.stripeEventId)) {
-		return { processed: false, reason: 'duplicate_event', attempt };
-	}
-
-	attempt.stripeEventIds = [...(attempt.stripeEventIds ?? []), input.stripeEventId];
-	attempt.metadata = {
-		...(attempt.metadata ?? {}),
-		lastRefund: {
-			chargeId: input.charge.id,
-			amountRefunded: input.charge.amount_refunded,
-			refunded: input.charge.refunded,
-			recordedAt: new Date().toISOString()
-		}
-	};
-	attempt.statusHistory = [
-		...(attempt.statusHistory ?? []),
-		{
-			status: attempt.status,
-			providerStatus: 'charge.refunded',
-			message: 'Stripe charge refund recorded.',
-			stripeEventId: input.stripeEventId,
-			createdAt: new Date()
-		}
-	];
-	attempt.updatedAt = new Date();
-	await attempt.save();
-	return { processed: true, attempt };
+export function paymentIntentIdFromCharge(charge: Stripe.Charge) {
+	return typeof charge.payment_intent === 'string'
+		? charge.payment_intent
+		: (charge.payment_intent?.id ?? null);
 }

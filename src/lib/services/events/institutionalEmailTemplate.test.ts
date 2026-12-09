@@ -83,7 +83,7 @@ describe('institutional event email layout', () => {
 		['review.invitation.created', 'INV'],
 		['hub.created', 'HUB'],
 		['role.created', 'ROLE'],
-		['payment.hold.authorized', 'PAY']
+		['payment.captured', 'PAY']
 	] as const)('uses the expected event badge for %s', async (type, badge) => {
 		const template = getEventEmailTemplate(type);
 		const payload = await template?.(contextFor(type));

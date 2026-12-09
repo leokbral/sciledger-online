@@ -3,13 +3,11 @@ import { json } from '@sveltejs/kit';
 import { start_mongo } from '$lib/db/mongooseConnection';
 import PaperReviewInvitation from '$lib/db/models/PaperReviewInvitation';
 import Papers from '$lib/db/models/Paper';
-import Users from '$lib/db/models/User';
 import ReviewQueue from '$lib/db/models/ReviewQueue';
 import ReviewAssignment from '$lib/db/models/ReviewAssignment';
 import { MAX_ACTIVE_REVIEW_ASSIGNMENTS } from '$lib/constants/reviewerLimits';
 import { checkReviewerEligibility } from '$lib/helpers/reviewerEligibility';
 import { resolveUserIdentifiers } from '$lib/helpers/userIdentifiers';
-import { emitEvent } from '$lib/services/EventService';
 import { authorize } from '$lib/server/authorization/authorizationService';
 import { resolveEffectiveHubRoles } from '$lib/server/authorization/effectiveHubRoles';
 import { emitPaperReviewInvitationEvent } from '$lib/server/reviewInvitationLifecycle';
@@ -29,18 +27,8 @@ import {
 } from '$lib/server/authorization/editorialTransitionService';
 import { getReviewerInvitationPaymentGate } from '$lib/server/payments/paperPaymentService';
 import type { RequestHandler } from './$types';
-import Stripe from 'stripe';
-import { env } from '$env/dynamic/private';
 
 const REQUIRED_REVIEWERS = 3;
-
-function getStripe() {
-	const stripeSecretKey = env.STRIPE_SECRET_KEY;
-	if (!stripeSecretKey) {
-		return null;
-	}
-	return new Stripe(stripeSecretKey);
-}
 
 export const POST: RequestHandler = async ({ params, request, locals }) => {
 	await start_mongo();
@@ -92,9 +80,6 @@ export const POST: RequestHandler = async ({ params, request, locals }) => {
 				? invitation.paper
 				: await Papers.findOne({ id: invitation.paper });
 		const inviterId = getInvitationInviterId(invitation);
-		const invitedBy = inviterId
-			? await Users.findOne({ $or: [{ id: inviterId }, { _id: inviterId }] })
-			: null;
 
 		invitation.paperId = invitation.paperId || getInvitationPaperId(invitation);
 		invitation.reviewerId = invitation.reviewerId || actingReviewerId;
@@ -122,11 +107,6 @@ export const POST: RequestHandler = async ({ params, request, locals }) => {
 			if (!conflictValidation.allowed) {
 				return json({ error: REVIEW_CONFLICT_OF_INTEREST_MESSAGE }, { status: 403 });
 			}
-
-			let paymentCaptured = false;
-			let capturedPaymentIntentId: string | null = null;
-			let capturedPaymentAmount: number | null = null;
-			let capturedPaymentCurrency: string | null = null;
 
 			let effectiveReviewerIds: string[] = [];
 			const isHubPaper = !!invitation.hubId && !!paper.hubId;
@@ -308,33 +288,6 @@ export const POST: RequestHandler = async ({ params, request, locals }) => {
 				const shouldSendToReview =
 					acceptedCount >= REQUIRED_REVIEWERS && paperDoc.status === 'reviewer assignment';
 
-				if (
-					acceptedCount >= REQUIRED_REVIEWERS &&
-					paperDoc.paymentHold?.stripePaymentIntentId &&
-					paperDoc.paymentHold?.status === 'authorized' &&
-					(paperDoc.paymentHold as any)?.purpose === 'reviewer_work_hold'
-				) {
-					const stripe = getStripe();
-					if (stripe) {
-						try {
-							const paymentIntent = await stripe.paymentIntents.capture(
-								paperDoc.paymentHold.stripePaymentIntentId
-							);
-							paperDoc.paymentHold.status = 'captured';
-							paperDoc.paymentHold.capturedAt = new Date();
-							paperDoc.paymentHold.receiptUrl = null;
-							paymentCaptured = true;
-							capturedPaymentIntentId = paymentIntent.id;
-							capturedPaymentAmount = paymentIntent.amount;
-							capturedPaymentCurrency = paymentIntent.currency;
-						} catch (captureError) {
-							console.error('Failed to capture payment after 3 acceptances:', captureError);
-						}
-					} else {
-						console.error('STRIPE_SECRET_KEY not configured. Could not capture payment.');
-					}
-				}
-
 				await paperDoc.save();
 
 				if (shouldSendToReview) {
@@ -363,49 +316,6 @@ export const POST: RequestHandler = async ({ params, request, locals }) => {
 				}
 			} else {
 				console.error('Paper not found for ID:', typeof paper === 'object' ? paper.id : paper);
-			}
-
-			if (paymentCaptured) {
-				const paperId = typeof paper === 'object' ? paper.id : String(paper);
-				const paperTitle = paper?.title || 'your paper';
-				const authorId =
-					typeof paper?.submittedBy === 'object'
-						? String((paper.submittedBy as any)?._id || (paper.submittedBy as any)?.id)
-						: paper?.submittedBy
-							? String(paper.submittedBy)
-							: null;
-				const editorId = invitedBy ? String(invitedBy._id || invitedBy.id) : null;
-				const recipients = [...new Set([authorId, editorId].filter(Boolean).map(String))];
-
-				if (recipients.length > 0) {
-					try {
-						await emitEvent({
-							type: 'payment.hold.captured',
-							actorId: null,
-							recipients,
-							entityType: 'paper',
-							entityId: paperId,
-							metadata: {
-								paperId,
-								paperTitle,
-								amount: capturedPaymentAmount ?? paper?.paymentHold?.amount,
-								currency: capturedPaymentCurrency ?? paper?.paymentHold?.currency ?? 'brl',
-								paymentStatus: 'captured',
-								stripePaymentIntentId: capturedPaymentIntentId,
-								reviewersAccepted: REQUIRED_REVIEWERS,
-								trigger: 'required_reviewers_accepted',
-								recipientRoles: Object.fromEntries(
-									recipients.map((recipientId) => [
-										recipientId,
-										recipientId === authorId ? 'author' : 'editor'
-									])
-								)
-							}
-						});
-					} catch (eventError) {
-						console.error('Failed to emit payment hold captured event:', eventError);
-					}
-				}
 			}
 		} else {
 			invitation.status = 'declined';

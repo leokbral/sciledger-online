@@ -2,7 +2,8 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import Users from '$lib/db/models/User';
 import { start_mongo } from '$lib/db/mongooseConnection';
-import { createConnectDashboardLink, getStripeClient } from '$lib/services/stripeConnect';
+import { createConnectDashboardLink } from '$lib/services/stripeConnect';
+import { getStripeClient } from '$lib/server/payments/stripeClient';
 
 export const POST: RequestHandler = async ({ locals }) => {
 	try {

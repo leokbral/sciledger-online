@@ -43,7 +43,8 @@ export const PaymentAttemptSchema: Schema = new Schema(
 				'captured',
 				'failed',
 				'cancelled',
-				'expired'
+				'expired',
+				'refunded'
 			],
 			default: 'pending',
 			index: true
@@ -53,14 +54,6 @@ export const PaymentAttemptSchema: Schema = new Schema(
 		receiptUrl: { type: String },
 		stripeEventIds: [{ type: String }],
 		metadata: { type: Schema.Types.Mixed, default: {} },
-		paymentMethodSaved: { type: Boolean, default: false },
-		authorizationDurationDays: { type: Number },
-		renewalBeforeExpirationDays: { type: Number },
-		authorizationExpiresAt: { type: Date },
-		renewalCount: { type: Number, default: 0 },
-		renewedFromAttemptId: { type: String },
-		renewalStoppedAt: { type: Date },
-		renewalStoppedReason: { type: String },
 		statusHistory: [
 			{
 				_id: false,
@@ -75,7 +68,8 @@ export const PaymentAttemptSchema: Schema = new Schema(
 						'captured',
 						'failed',
 						'cancelled',
-						'expired'
+						'expired',
+						'refunded'
 					]
 				},
 				providerStatus: { type: String },
@@ -88,6 +82,7 @@ export const PaymentAttemptSchema: Schema = new Schema(
 		capturedAt: { type: Date },
 		failedAt: { type: Date },
 		cancelledAt: { type: Date },
+		refundedAt: { type: Date },
 		expiresAt: { type: Date }
 	},
 	{ collection: 'payment_attempts', timestamps: true }

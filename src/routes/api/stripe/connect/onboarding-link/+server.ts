@@ -6,8 +6,9 @@ import {
 	createConnectOnboardingLink,
 	createExpressConnectedAccount,
 	getConnectedAccountStatus,
-	getStripeClient
+	reviewerPaymentsStatusFields
 } from '$lib/services/stripeConnect';
+import { getStripeClient } from '$lib/server/payments/stripeClient';
 import { env } from '$env/dynamic/private';
 import { hasReviewerCapability } from '$lib/server/authorization/reviewerCapability';
 
@@ -58,8 +59,8 @@ export const POST: RequestHandler = async ({ locals, url }) => {
 		}
 
 		const siteBase = env.SITE_URL || `${url.protocol}//${url.host}`;
-		const refreshUrl = `${siteBase}/settings?connect=refresh`;
-		const returnUrl = `${siteBase}/settings?connect=return`;
+		const refreshUrl = `${siteBase}/settings/payments?connect=refresh`;
+		const returnUrl = `${siteBase}/settings/payments?connect=return`;
 		const onboardingUrl = await createConnectOnboardingLink(stripe, accountId, {
 			returnUrl,
 			refreshUrl
@@ -69,15 +70,8 @@ export const POST: RequestHandler = async ({ locals, url }) => {
 		userDoc.reviewerPayments = {
 			...(userDoc.reviewerPayments?.toObject?.() ?? userDoc.reviewerPayments ?? {}),
 			stripeConnectAccountId: accountId,
-			onboardingComplete: accountStatus.onboardingComplete,
-			detailsSubmitted: accountStatus.detailsSubmitted,
-			chargesEnabled: accountStatus.chargesEnabled,
-			payoutsEnabled: accountStatus.payoutsEnabled,
-			defaultCurrency: accountStatus.defaultCurrency,
-			onboardingStartedAt: userDoc.reviewerPayments?.onboardingStartedAt ?? new Date(),
-			onboardingCompletedAt: accountStatus.onboardingComplete
-				? userDoc.reviewerPayments?.onboardingCompletedAt ?? new Date()
-				: userDoc.reviewerPayments?.onboardingCompletedAt
+			...reviewerPaymentsStatusFields(accountStatus, userDoc.reviewerPayments),
+			onboardingStartedAt: userDoc.reviewerPayments?.onboardingStartedAt ?? new Date()
 		};
 
 		await userDoc.save();

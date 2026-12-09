@@ -2,6 +2,8 @@
 	import SettingsCard from '$lib/components/Settings/SettingsCard.svelte';
 	import SettingsField from '$lib/components/Settings/SettingsField.svelte';
 	import StatusBadge from '$lib/components/Settings/StatusBadge.svelte';
+	import { onMount } from 'svelte';
+	import { page } from '$app/stores';
 	import type { PageData } from './$types';
 
 	interface Props {
@@ -134,6 +136,18 @@
 			isLoading = false;
 		}
 	}
+
+	// Stripe sends the reviewer back here after onboarding (connect=return) or
+	// when the onboarding link expired (connect=refresh, needs a fresh link).
+	onMount(() => {
+		if (!isReviewer) return;
+		const connectParam = $page.url.searchParams.get('connect');
+		if (connectParam === 'return') {
+			void refreshStatus();
+		} else if (connectParam === 'refresh') {
+			void startOnboarding();
+		}
+	});
 </script>
 
 {#if feedback}

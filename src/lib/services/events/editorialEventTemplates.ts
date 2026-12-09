@@ -836,81 +836,43 @@ registerEventEmailTemplate('hub.invitation.declined', (context) => {
 	);
 });
 
-registerEventNotificationTemplate('payment.hold.authorized', (context) =>
-	notificationPayload(
-		context,
-		'Payment Hold Authorized',
-		`Payment hold for "${paperTitle(context)}" was authorized.`,
-		'medium',
-		'system'
-	)
-);
-
-registerEventEmailTemplate('payment.hold.authorized', (context) =>
-	emailPayload(
-		context,
-		'Payment Hold Authorized',
-		`Payment hold for "${paperTitle(context)}" was authorized.`
-	)
-);
-
-registerEventNotificationTemplate('payment.hold.captured', (context) => {
+registerEventNotificationTemplate('payment.captured', (context) => {
 	const data = metadata(context);
 	return notificationPayload(
 		context,
-		'Payment Hold Captured',
-		`Payment hold for "${paperTitle(context)}" was captured (${amountLabel(data)}).`,
+		'Payment Confirmed',
+		`Payment for "${paperTitle(context)}" was confirmed (${amountLabel(data)}).`,
 		'high',
 		'system'
 	);
 });
 
-registerEventEmailTemplate('payment.hold.captured', (context) => {
+registerEventEmailTemplate('payment.captured', (context) => {
 	const data = metadata(context);
 	return emailPayload(
 		context,
-		'Payment Hold Captured',
-		`Payment hold for "${paperTitle(context)}" was captured (${amountLabel(data)}).`
+		'Payment Confirmed',
+		`Payment for "${paperTitle(context)}" was confirmed (${amountLabel(data)}).`
 	);
 });
 
-registerEventNotificationTemplate('payment.hold.failed', (context) => {
+registerEventNotificationTemplate('payment.failed', (context) => {
 	const data = metadata(context);
 	return notificationPayload(
 		context,
-		'Payment Hold Failed',
-		`Payment hold for "${paperTitle(context)}" failed${data.failureReason ? `: ${data.failureReason}` : ''}.`,
+		'Payment Failed',
+		`Payment for "${paperTitle(context)}" failed${data.failureReason ? `: ${data.failureReason}` : ''}.`,
 		'high',
 		'system'
 	);
 });
 
-registerEventEmailTemplate('payment.hold.failed', (context) => {
+registerEventEmailTemplate('payment.failed', (context) => {
 	const data = metadata(context);
 	return emailPayload(
 		context,
-		'Payment Hold Failed',
-		`Payment hold for "${paperTitle(context)}" failed${data.failureReason ? `: ${data.failureReason}` : ''}.`
-	);
-});
-
-registerEventNotificationTemplate('payment.hold.released', (context) => {
-	const data = metadata(context);
-	return notificationPayload(
-		context,
-		'Payment Hold Released',
-		`Payment hold for "${paperTitle(context)}" was released${data.reason ? `: ${data.reason}` : ''}.`,
-		'medium',
-		'system'
-	);
-});
-
-registerEventEmailTemplate('payment.hold.released', (context) => {
-	const data = metadata(context);
-	return emailPayload(
-		context,
-		'Payment Hold Released',
-		`Payment hold for "${paperTitle(context)}" was released${data.reason ? `: ${data.reason}` : ''}.`
+		'Payment Failed',
+		`Payment for "${paperTitle(context)}" failed${data.failureReason ? `: ${data.failureReason}` : ''}.`
 	);
 });
 

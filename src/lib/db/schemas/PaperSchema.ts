@@ -163,9 +163,10 @@ export const PaperSchema: Schema = new Schema({
                 reviewId: { type: String, ref: 'Review' },  // ID of the connected review
                 payoutStatus: {
                     type: String,
-                    enum: ['pending', 'pending_connect', 'paid', 'failed'],
+                    enum: ['pending', 'processing', 'pending_connect', 'paid', 'failed'],
                     default: 'pending'
                 },
+                payoutClaimedAt: { type: Date },      // Lock taken while a payout is being processed
                 payoutAmount: { type: Number },
                 payoutTransferId: { type: String },
                 payoutAt: { type: Date },
@@ -262,7 +263,8 @@ export const PaperSchema: Schema = new Schema({
     rejectedAt: { type: Date },
     rejectedBy: { type: String, ref: 'User' },
     
-    // Payment Hold System (autorização de fundos similar a aluguel de carro)
+    // Mirror of the paper's current PaymentAttempt (source of truth: payment_attempts).
+    // Keeps its historical "paymentHold" name for data compatibility.
     paymentHold: {
         stripePaymentIntentId: { type: String }, // Stripe Payment Intent ID
         purpose: { type: String },
@@ -271,7 +273,7 @@ export const PaperSchema: Schema = new Schema({
         captureMethod: { type: String, enum: ['automatic', 'manual'] },
         status: { 
             type: String, 
-            enum: ['pending', 'authorized', 'captured', 'released', 'failed', 'cancelled', 'expired'],
+            enum: ['pending', 'authorized', 'captured', 'released', 'failed', 'cancelled', 'expired', 'refunded'],
             default: 'pending' 
         }, // Status do bloqueio
         amount: { type: Number }, // Valor bloqueado em centavos
@@ -279,8 +281,6 @@ export const PaperSchema: Schema = new Schema({
         authorizedAt: { type: Date }, // Data/hora de autorização
         capturedAt: { type: Date }, // Data/hora de captura do valor
         releasedAt: { type: Date }, // Data/hora de liberação (se não cobrado)
-        authorizationExpiresAt: { type: Date },
-        renewalCount: { type: Number, default: 0 },
         failureReason: { type: String }, // Motivo da falha se houver
         receiptUrl: { type: String } // URL do recebimento do Stripe
     },

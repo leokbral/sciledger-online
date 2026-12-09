@@ -2,7 +2,8 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import Users from '$lib/db/models/User';
 import { start_mongo } from '$lib/db/mongooseConnection';
-import { getConnectedAccountStatus, getStripeClient } from '$lib/services/stripeConnect';
+import { getConnectedAccountStatus, reviewerPaymentsStatusFields } from '$lib/services/stripeConnect';
+import { getStripeClient } from '$lib/server/payments/stripeClient';
 
 export const GET: RequestHandler = async ({ locals }) => {
 	try {
@@ -54,14 +55,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 
 		const updated = {
 			...reviewerPayments,
-			onboardingComplete: liveStatus.onboardingComplete,
-			detailsSubmitted: liveStatus.detailsSubmitted,
-			chargesEnabled: liveStatus.chargesEnabled,
-			payoutsEnabled: liveStatus.payoutsEnabled,
-			defaultCurrency: liveStatus.defaultCurrency,
-			onboardingCompletedAt: liveStatus.onboardingComplete
-				? reviewerPayments.onboardingCompletedAt ?? new Date()
-				: reviewerPayments.onboardingCompletedAt
+			...reviewerPaymentsStatusFields(liveStatus, reviewerPayments)
 		};
 
 		await Users.updateOne({ id: user.id }, { $set: { reviewerPayments: updated } });
