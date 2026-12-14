@@ -420,8 +420,9 @@ async function findLatestAttemptForPaper(
 	purpose: PaymentAttemptPurpose,
 	options: QueryOptions = {}
 ) {
+	// Read-only lookup: a plain object, so callers can return it in page data.
 	return maybeSession(
-		PaymentAttempts.findOne({ paperId, purpose }).sort({ createdAt: -1 }),
+		PaymentAttempts.findOne({ paperId, purpose }).sort({ createdAt: -1 }).lean(),
 		options.session
 	);
 }
@@ -432,10 +433,9 @@ async function findLatestCapturedAttemptForPaper(
 	options: QueryOptions = {}
 ) {
 	return maybeSession(
-		PaymentAttempts.findOne({ paperId, purpose, status: 'captured' }).sort({
-			capturedAt: -1,
-			createdAt: -1
-		}),
+		PaymentAttempts.findOne({ paperId, purpose, status: 'captured' })
+			.sort({ capturedAt: -1, createdAt: -1 })
+			.lean(),
 		options.session
 	);
 }

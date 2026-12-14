@@ -168,6 +168,23 @@ describe('createPaperPaymentIntent', () => {
 	});
 });
 
+describe('getPaperPaymentGate', () => {
+	it('returns the attempt as a plain object so pages can serialize it', async () => {
+		const plainAttempt = openAttempt({ status: 'captured' });
+		const lean = vi.fn(() => query(plainAttempt));
+		mocks.PaymentAttempts.findOne.mockImplementation(() => ({ sort: () => ({ lean }) }));
+		const { getPaperPaymentGate } = await import('./paperPaymentService');
+
+		const gate = await getPaperPaymentGate(structuredClone(draftPaper), {
+			action: 'paper.submit'
+		});
+
+		expect(lean).toHaveBeenCalled();
+		expect(gate.attempt).toBe(plainAttempt);
+		expect(gate.allowed).toBe(true);
+	});
+});
+
 describe('cancelPaperPayment', () => {
 	it('does not cancel a payment that was already captured', async () => {
 		attemptsLookup({ current: openAttempt({ status: 'captured' }) });
