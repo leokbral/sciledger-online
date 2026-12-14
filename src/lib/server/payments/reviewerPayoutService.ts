@@ -421,7 +421,8 @@ export async function listRetryablePayoutsForReviewer(
 /**
  * Handles Stripe Connect `account.updated`: mirrors the account status onto
  * the reviewer and, once onboarding is complete, retries every payout that
- * was waiting for it.
+ * was waiting for it. v2 accounts send this v1 event in the v1 shape, so the
+ * status is re-read from Stripe with the shared rule instead of the payload.
  */
 export async function syncConnectedAccountFromStripe(account: Stripe.Account) {
 	await start_mongo();
@@ -432,7 +433,10 @@ export async function syncConnectedAccountFromStripe(account: Stripe.Account) {
 		.lean();
 	if (!reviewer) return { updated: false, retried: 0 };
 
-	const status = connectedAccountStatusFromAccount(account);
+	const stripe = getStripeClient();
+	const status = stripe
+		? await getConnectedAccountStatus(stripe, account.id)
+		: connectedAccountStatusFromAccount(account);
 	const fields = reviewerPaymentsStatusFields(status, reviewer.reviewerPayments);
 	await Users.updateOne(
 		{ id: reviewer.id },

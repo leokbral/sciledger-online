@@ -16,6 +16,7 @@
 		onboardingComplete: boolean;
 		detailsSubmitted: boolean;
 		chargesEnabled: boolean;
+		transfersEnabled: boolean;
 		payoutsEnabled: boolean;
 		defaultCurrency: string;
 		totalEarnedCents: number;
@@ -34,6 +35,7 @@
 			onboardingComplete: !!input?.onboardingComplete,
 			detailsSubmitted: !!input?.detailsSubmitted,
 			chargesEnabled: !!input?.chargesEnabled,
+			transfersEnabled: !!input?.transfersEnabled,
 			payoutsEnabled: !!input?.payoutsEnabled,
 			defaultCurrency: input?.defaultCurrency ?? 'brl',
 			totalEarnedCents: Number(input?.totalEarnedCents ?? 0),
@@ -107,6 +109,7 @@
 						onboardingComplete: payload.accountStatus.onboardingComplete,
 						detailsSubmitted: payload.accountStatus.detailsSubmitted,
 						chargesEnabled: payload.accountStatus.chargesEnabled,
+						transfersEnabled: payload.accountStatus.transfersEnabled,
 						payoutsEnabled: payload.accountStatus.payoutsEnabled,
 						defaultCurrency: payload.accountStatus.defaultCurrency
 					}
@@ -194,10 +197,10 @@
 				</SettingsField>
 			</div>
 			<div class="rounded-md border p-3">
-				<SettingsField label="Charges enabled">
+				<SettingsField label="Transfers enabled">
 					<StatusBadge
-						label={reviewerPayments?.chargesEnabled ? 'Yes' : 'No'}
-						tone={reviewerPayments?.chargesEnabled ? 'success' : 'neutral'}
+						label={reviewerPayments?.transfersEnabled ? 'Yes' : 'No'}
+						tone={reviewerPayments?.transfersEnabled ? 'success' : 'neutral'}
 					/>
 				</SettingsField>
 			</div>

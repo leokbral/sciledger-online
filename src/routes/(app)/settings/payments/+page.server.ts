@@ -21,6 +21,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 				onboardingComplete: !!userDoc.reviewerPayments.onboardingComplete,
 				detailsSubmitted: !!userDoc.reviewerPayments.detailsSubmitted,
 				chargesEnabled: !!userDoc.reviewerPayments.chargesEnabled,
+				transfersEnabled: !!userDoc.reviewerPayments.transfersEnabled,
 				payoutsEnabled: !!userDoc.reviewerPayments.payoutsEnabled,
 				defaultCurrency: userDoc.reviewerPayments.defaultCurrency ?? 'brl',
 				totalEarnedCents: Number(userDoc.reviewerPayments.totalEarnedCents ?? 0),

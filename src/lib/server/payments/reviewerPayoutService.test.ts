@@ -20,7 +20,8 @@ const mocks = vi.hoisted(() => ({
 	stripe: {
 		accounts: { retrieve: vi.fn() },
 		transfers: { create: vi.fn(), list: vi.fn() },
-		paymentIntents: { retrieve: vi.fn() }
+		paymentIntents: { retrieve: vi.fn() },
+		v2: { core: { accounts: { retrieve: vi.fn() } } }
 	},
 	env: {} as Record<string, string>
 }));
@@ -47,8 +48,30 @@ const completeAccount = {
 	details_submitted: true,
 	charges_enabled: true,
 	payouts_enabled: true,
+	capabilities: { transfers: 'active' },
 	default_currency: 'brl'
 };
+
+/** The same reviewer account read through Accounts v2 (recipient configuration). */
+function recipientAccount(transfersStatus: string) {
+	return {
+		id: 'acct_1',
+		applied_configurations: ['recipient'],
+		configuration: {
+			recipient: {
+				applied: true,
+				capabilities: {
+					stripe_balance: {
+						stripe_transfers: { status: transfersStatus },
+						payouts: { status: 'active' }
+					}
+				}
+			}
+		},
+		requirements: { summary: {} },
+		defaults: { currency: 'brl' }
+	};
+}
 
 beforeEach(() => {
 	vi.clearAllMocks();
@@ -58,6 +81,7 @@ beforeEach(() => {
 		query({ id: 'reviewer-1', reviewerPayments: { stripeConnectAccountId: 'acct_1' } })
 	);
 	mocks.stripe.accounts.retrieve.mockResolvedValue(completeAccount);
+	mocks.stripe.v2.core.accounts.retrieve.mockResolvedValue(recipientAccount('active'));
 	mocks.stripe.transfers.create.mockResolvedValue({ id: 'tr_1' });
 	mocks.PaymentAttempts.findOne.mockImplementation(() =>
 		query({ paperId: 'paper-1', status: 'captured', providerPaymentIntentId: 'pi_1' })
@@ -159,10 +183,7 @@ describe('processReviewerPayout', () => {
 		mocks.Papers.findOne.mockImplementation(() =>
 			query(paperWithResponse({ payoutStatus: 'pending_connect' }))
 		);
-		mocks.stripe.accounts.retrieve.mockResolvedValue({
-			...completeAccount,
-			payouts_enabled: false
-		});
+		mocks.stripe.v2.core.accounts.retrieve.mockResolvedValue(recipientAccount('pending'));
 		const { processReviewerPayout } = await import('./reviewerPayoutService');
 
 		const outcome = await processReviewerPayout({ paperId: 'paper-1', reviewerId: 'reviewer-1' });
@@ -206,9 +227,14 @@ describe('syncConnectedAccountFromStripe', () => {
 		);
 		const { syncConnectedAccountFromStripe } = await import('./reviewerPayoutService');
 
-		const result = await syncConnectedAccountFromStripe(completeAccount as any);
+		const result = await syncConnectedAccountFromStripe({ id: 'acct_1' } as any);
 
 		expect(result).toEqual({ updated: true, retried: 1 });
+		// The event payload is not trusted: the status is re-read with the shared rule.
+		expect(mocks.stripe.v2.core.accounts.retrieve).toHaveBeenCalledWith(
+			'acct_1',
+			expect.anything()
+		);
 		expect(mocks.stripe.transfers.create).toHaveBeenCalledTimes(1);
 	});
 
@@ -325,5 +351,23 @@ describe('listRetryablePayoutsForReviewer', () => {
 
 		expect(await listRetryablePayoutsForReviewer('')).toEqual([]);
 		expect(mocks.Papers.find).not.toHaveBeenCalled();
+	});
+});
+
+describe('syncConnectedAccountFromStripe — not ready', () => {
+	it('does not retry payouts while transfers are not active yet', async () => {
+		mocks.Users.findOne.mockImplementation(() =>
+			query({ id: 'reviewer-1', reviewerPayments: { stripeConnectAccountId: 'acct_1' } })
+		);
+		mocks.stripe.v2.core.accounts.retrieve.mockResolvedValue(recipientAccount('pending'));
+		const { syncConnectedAccountFromStripe } = await import('./reviewerPayoutService');
+
+		const result = await syncConnectedAccountFromStripe({ id: 'acct_1' } as any);
+
+		expect(result).toEqual({ updated: true, retried: 0 });
+		const update = mocks.Users.updateOne.mock.calls[0][1].$set;
+		expect(update['reviewerPayments.transfersEnabled']).toBe(false);
+		expect(update['reviewerPayments.onboardingComplete']).toBe(false);
+		expect(mocks.stripe.transfers.create).not.toHaveBeenCalled();
 	});
 });
