@@ -211,7 +211,7 @@
 								</div>
 								<div class="my-4">
 									<div
-										class="bg-gray-300 w-full h-48 rounded-sm flex items-center justify-center text-gray-500 mb-4 overflow-hidden dark:text-surface-400 dark:bg-surface-700"
+										class="bg-surface-200 w-full h-48 rounded-sm flex items-center justify-center text-surface-600 mb-4 overflow-hidden dark:bg-surface-800 dark:text-surface-300"
 									>
 										{#if paper.paperPictures?.[0]}
 											<img
@@ -220,7 +220,7 @@
 												class="w-full h-48 object-cover"
 											/>
 										{:else}
-											<span>Carregando imagem...</span>
+											<span class="text-sm font-medium">No image available</span>
 										{/if}
 									</div>
 								</div>
