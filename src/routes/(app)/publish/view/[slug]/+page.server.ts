@@ -2,6 +2,7 @@ import Papers from '$lib/db/models/Paper';
 import { isSuperAdmin } from '$lib/server/authorization/superAdmin';
 import { recordAdminAuditEvent } from '$lib/server/authorization/adminAudit';
 import Users from '$lib/db/models/User';
+import { PUBLIC_USER_FIELDS } from '$lib/server/users/userProjection';
 import { error, redirect } from '@sveltejs/kit';
 import { start_mongo } from '$lib/db/mongooseConnection';
 import type { PageServerLoad, Actions } from './$types';
@@ -166,7 +167,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		});
 	}
 
-	const usersDoc = await Users.find({}, {}).lean().exec();
+	const usersDoc = await Users.find({}, PUBLIC_USER_FIELDS).lean().exec();
 
 	// ✅ Retornar versão sanitizada
 	return {

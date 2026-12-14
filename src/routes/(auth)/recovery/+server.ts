@@ -61,7 +61,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 
 		// Find user by email
-		const user = await User.findOne({ email: normalizedEmail });
+		const user = await User.findOne({ email: normalizedEmail }).select('+resetPasswordTokenHash');
 
 		if (!user) {
 			// For security, always return success even if email doesn't exist

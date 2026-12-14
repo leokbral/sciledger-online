@@ -11,27 +11,29 @@ export const UserSchema: Schema = new Schema({
 	dob: { type: String, required: false, unique: false, default: '' }, // Date of Birth (optional for ORCID)
 	username: { type: String, required: true, unique: true }, // User handle, unique and required
 	email: { type: String, required: true, unique: true }, // User email
-	password: { type: String, required: false }, // User password (optional for ORCID login)
-	refreshToken: { type: String }, // Token for managing login sessions
+	// Secrets use select: false so no query or populate returns them by default;
+	// read them with .select('+field'). See $lib/server/users/userProjection.
+	password: { type: String, required: false, select: false }, // User password (optional for ORCID login)
+	refreshToken: { type: String, select: false }, // Token for managing login sessions
 	firstLoginAt: { type: Date }, // Earliest recorded successful login
 	lastLoginAt: { type: Date }, // Most recent successful login, retained after session expiry
-	resetPasswordTokenHash: { type: String, index: true },
+	resetPasswordTokenHash: { type: String, index: true, select: false },
 	resetPasswordExpiresAt: { type: Date }, // Password reset token expiry
 	emailVerified: { type: Boolean, default: false }, // Email verification
 	emailVerifiedAt: { type: Date },
-	emailVerificationTokenHash: { type: String, index: true },
+	emailVerificationTokenHash: { type: String, index: true, select: false },
 	emailVerificationExpiresAt: { type: Date },
 	emailVerificationLastSentAt: { type: Date },
 	verificationSource: { type: String },
 	// Secure email change fields
 	pendingEmail: { type: String },
-	pendingEmailTokenHash: { type: String, index: true },
+	pendingEmailTokenHash: { type: String, index: true, select: false },
 	pendingEmailExpiresAt: { type: Date },
 	pendingEmailLastSentAt: { type: Date },
 	// ORCID OAuth fields
 	orcid: { type: String, unique: true, sparse: true }, // User's ORCID iD
-	orcidAccessToken: { type: String }, // ORCID access token
-	orcidRefreshToken: { type: String }, // ORCID refresh token
+	orcidAccessToken: { type: String, select: false }, // ORCID access token
+	orcidRefreshToken: { type: String, select: false }, // ORCID refresh token
 	orcidTokenExpiry: { type: Date }, // ORCID token expiry date
 	profileCompletedAt: { type: Date }, // When user completed their profile (especially after ORCID login)
 	darkMode: { type: Boolean, default: false }, // Dark mode

@@ -76,7 +76,7 @@ describe('registration verification resend', () => {
 			verificationSource: 'register'
 		});
 		expect(filter.$or).toHaveLength(2);
-		expect(options).toEqual({ new: false });
+		expect(options).toEqual({ new: false, projection: '+emailVerificationTokenHash' });
 		const link = mocks.send.mock.calls[0][0].verificationUrl;
 		expect(link).toContain('https://sciledger.imd.ufrn.br/verify-email?token=');
 		const token = new URL(link).searchParams.get('token') || '';

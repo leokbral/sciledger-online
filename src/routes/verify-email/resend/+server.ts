@@ -54,7 +54,8 @@ export const POST: RequestHandler = async ({ request, url }) => {
 					updatedAt: now.toISOString()
 				}
 			},
-			{ new: false }
+			// The previous token hash is needed to roll back if delivery fails.
+			{ new: false, projection: '+emailVerificationTokenHash' }
 		);
 		if (!user) return json(genericSuccess);
 

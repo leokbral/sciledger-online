@@ -1,4 +1,5 @@
 import Users from '$lib/db/models/User';
+import { PUBLIC_USER_FIELDS } from '$lib/server/users/userProjection';
 import { start_mongo } from '$lib/db/mongooseConnection';
 import { error, redirect } from '@sveltejs/kit';
 import { loadSubmissionHub } from '$lib/server/submissionHub';
@@ -50,7 +51,7 @@ export async function load({ locals, url }) {
 	await start_mongo();
 
 	const [usersDoc, submissionHub] = await Promise.all([
-		Users.find({}, {}).lean().exec(),
+		Users.find({}, PUBLIC_USER_FIELDS).lean().exec(),
 		loadSubmissionHub(url.searchParams.get('hubId'))
 	]);
 

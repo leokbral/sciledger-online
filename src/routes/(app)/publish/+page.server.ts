@@ -1,5 +1,6 @@
 import { start_mongo } from '$lib/db/mongooseConnection';
 import Users from '$lib/db/models/User';
+import { PUBLIC_USER_FIELDS } from '$lib/server/users/userProjection';
 import Papers from '$lib/db/models/Paper';
 import { redirect } from '@sveltejs/kit';
 
@@ -50,7 +51,7 @@ export async function load({ locals }) {
 
 	await start_mongo();
 
-	const usersDoc = await Users.find({}, {}).lean().exec();
+	const usersDoc = await Users.find({}, PUBLIC_USER_FIELDS).lean().exec();
 
 	const papersDoc = await Papers.find({
 		$or: [{ coAuthors: user.id }, { mainAuthor: user.id }, { correspondingAuthor: user.id }]

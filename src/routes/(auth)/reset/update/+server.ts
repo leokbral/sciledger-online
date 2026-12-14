@@ -49,7 +49,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		const user = await User.findOne({
 			resetPasswordTokenHash: hashPasswordResetToken(token),
 			resetPasswordExpiresAt: { $gt: new Date() }
-		});
+		}).select('+password');
 
 		if (!user) {
 			return json({ error: 'Invalid or expired token' }, { status: 400 });

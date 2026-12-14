@@ -30,7 +30,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
 		// Encontra o usuário no banco de dados
 		const user = await Users.findOne({
 			$or: [{ email: emailCandidate }, { username: usernameCandidate }]
-		});
+		}).select('+password');
 
 		if (!user) {
 			return json({ errors: 'Invalid credentials.', status: 401 }, { status: 401 });

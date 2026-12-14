@@ -1,5 +1,6 @@
 import Papers from '$lib/db/models/Paper';
 import Users from '$lib/db/models/User';
+import { PUBLIC_USER_FIELDS } from '$lib/server/users/userProjection';
 import { error, redirect } from '@sveltejs/kit';
 import { start_mongo } from '$lib/db/mongooseConnection';
 import {
@@ -143,7 +144,7 @@ export async function load({ locals, params }) {
 		throw error(403, 'You do not have permission to view this paper');
 	}
 
-	const usersDoc = await Users.find({}, {}).lean().exec();
+	const usersDoc = await Users.find({}, PUBLIC_USER_FIELDS).lean().exec();
 
 	// ✅ Retornar versão sanitizada
 	return {

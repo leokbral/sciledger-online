@@ -16,7 +16,9 @@ export const POST: RequestHandler = async ({ url, locals }) => {
 
 	await start_mongo();
 
-	const user = await Users.findOne({ $or: [{ id: locals.user.id }, { _id: locals.user.id }] });
+	const user = await Users.findOne({
+		$or: [{ id: locals.user.id }, { _id: locals.user.id }]
+	}).select('+pendingEmailTokenHash');
 	if (!user) {
 		return json({ error: 'User not found.' }, { status: 404 });
 	}

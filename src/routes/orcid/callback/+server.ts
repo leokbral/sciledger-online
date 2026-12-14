@@ -250,7 +250,9 @@ export const GET: RequestHandler = async ({ url, request }) => {
 
 			// Atualiza tokens ORCID
 			user.orcidAccessToken = access_token;
-			user.orcidRefreshToken = refresh_token || user.orcidRefreshToken;
+			// The stored refresh token is select: false (not loaded here); only
+			// overwrite it when ORCID sent a new one, so the old one is kept.
+			if (refresh_token) user.orcidRefreshToken = refresh_token;
 			user.orcidTokenExpiry = new Date(Date.now() + expires_in * 1000);
 			await user.save();
 

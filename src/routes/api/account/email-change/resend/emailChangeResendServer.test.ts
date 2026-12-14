@@ -4,6 +4,7 @@ import { hashEmailChangeToken } from '$lib/server/auth/emailChange';
 const mocks = vi.hoisted(() => ({
 	startMongo: vi.fn(),
 	findOne: vi.fn(),
+	select: vi.fn(),
 	sendEmailChangeConfirmation: vi.fn()
 }));
 
@@ -11,9 +12,9 @@ vi.mock('$lib/db/mongooseConnection', () => ({
 	start_mongo: mocks.startMongo
 }));
 
-vi.mock('$lib/db/models/User', () => ({
+vi.mock('$lib/db/models/User', async () => ({
 	default: {
-		findOne: mocks.findOne
+		findOne: (await import('$lib/testing/selectableQuery')).selectable(mocks.findOne, mocks.select)
 	}
 }));
 

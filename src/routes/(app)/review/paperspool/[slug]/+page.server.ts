@@ -2,6 +2,7 @@ import Papers from '$lib/db/models/Paper';
 import { isSuperAdmin } from '$lib/server/authorization/superAdmin';
 import { recordAdminAuditEvent } from '$lib/server/authorization/adminAudit';
 import Users from '$lib/db/models/User';
+import { PUBLIC_USER_FIELDS } from '$lib/server/users/userProjection';
 import { error, redirect } from '@sveltejs/kit';
 import {
 	getEffectiveHubMemberForUser,
@@ -104,7 +105,7 @@ export async function load({ locals, params }) {
 			})
 		);
 
-		const usersData = await Users.find({}, {}).lean().exec();
+		const usersData = await Users.find({}, PUBLIC_USER_FIELDS).lean().exec();
 		const users = JSON.parse(JSON.stringify(usersData));
 
 		return {

@@ -30,7 +30,7 @@ function maskEmail(email?: string | null): string | null {
 async function getUser(id?: string) {
 	if (!id) return null;
 	await start_mongo();
-	return Users.findOne({ $or: [{ id }, { _id: id }] });
+	return Users.findOne({ $or: [{ id }, { _id: id }] }).select('+pendingEmailTokenHash');
 }
 
 function status(user: any) {

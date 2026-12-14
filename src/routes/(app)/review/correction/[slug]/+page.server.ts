@@ -2,6 +2,7 @@ import Papers from '$lib/db/models/Paper';
 import { isSuperAdmin } from '$lib/server/authorization/superAdmin';
 import { recordAdminAuditEvent } from '$lib/server/authorization/adminAudit';
 import Users from '$lib/db/models/User';
+import { PUBLIC_USER_FIELDS } from '$lib/server/users/userProjection';
 import { error, redirect } from '@sveltejs/kit';
 import { start_mongo } from '$lib/db/mongo';
 import {
@@ -203,7 +204,7 @@ export async function load({ locals, params }) {
 		};
 
 		// Buscar usuários
-		const usersRaw = await Users.find({}, {}).lean().exec();
+		const usersRaw = await Users.find({}, PUBLIC_USER_FIELDS).lean().exec();
 
 		// Sanitizar antes de retornar
 		return {

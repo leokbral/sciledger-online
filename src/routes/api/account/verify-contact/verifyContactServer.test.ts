@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
 	findOne: vi.fn(),
+	select: vi.fn(),
 	updateOne: vi.fn(),
 	startMongo: vi.fn(),
 	sendVerification: vi.fn(),
@@ -9,9 +10,12 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('$lib/db/mongooseConnection', () => ({ start_mongo: mocks.startMongo }));
-vi.mock('$lib/db/models/User', () => ({
-	default: { findOne: mocks.findOne, updateOne: mocks.updateOne }
-}));
+vi.mock('$lib/db/models/User', async () => {
+	const { selectable } = await import('$lib/testing/selectableQuery');
+	return {
+		default: { findOne: selectable(mocks.findOne, mocks.select), updateOne: mocks.updateOne }
+	};
+});
 vi.mock('$lib/server/auth/emailVerification', async () => {
 	const actual = await vi.importActual<typeof import('$lib/server/auth/emailVerification')>(
 		'$lib/server/auth/emailVerification'

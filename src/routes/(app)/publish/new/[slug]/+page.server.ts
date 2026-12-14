@@ -1,6 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import Papers from '$lib/db/models/Paper.js';
 import Users from '$lib/db/models/User.js';
+import { PUBLIC_USER_FIELDS } from '$lib/server/users/userProjection';
 import '$lib/db/mongooseConnection.js';
 import { collectReusableAffiliations } from '$lib/utils/paperAuthorAffiliations';
 
@@ -66,7 +67,7 @@ export async function load({ locals, params }) {
 		}
 
 		// Buscar todos os usuários para as opções de autores
-		const users = await Users.find({}).lean();
+		const users = await Users.find({}, PUBLIC_USER_FIELDS).lean();
 
 		const knownAffiliations = await loadKnownAffiliations(String(locals.user.id ?? ''));
 

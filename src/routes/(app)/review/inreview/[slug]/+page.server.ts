@@ -3,6 +3,7 @@ import { isSuperAdmin } from '$lib/server/authorization/superAdmin';
 import { recordAdminAuditEvent } from '$lib/server/authorization/adminAudit';
 import Papers from '$lib/db/models/Paper';
 import Users from '$lib/db/models/User';
+import { PUBLIC_USER_FIELDS } from '$lib/server/users/userProjection';
 import { error, redirect } from '@sveltejs/kit';
 import {
 	getEffectiveHubMemberForUser,
@@ -242,7 +243,7 @@ export async function load({ locals, params, url }) {
 		.lean()
 		.exec();
 
-	const users = await Users.find({}, {}).lean().exec();
+	const users = await Users.find({}, PUBLIC_USER_FIELDS).lean().exec();
 
 	// Buscar ReviewAssignments do revisor para obter deadlines customizados
 	const ReviewAssignment = (await import('$lib/db/models/ReviewAssignment')).default;

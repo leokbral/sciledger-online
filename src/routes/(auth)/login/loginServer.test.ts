@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
 	startMongo: vi.fn(),
 	findOne: vi.fn(),
+	select: vi.fn(),
 	respondWithSession: vi.fn()
 }));
 
@@ -15,11 +16,10 @@ vi.mock('$lib/db/mongooseConnection', () => ({
 	start_mongo: mocks.startMongo
 }));
 
-vi.mock('$lib/db/models/User', () => ({
-	default: {
-		findOne: mocks.findOne
-	}
-}));
+vi.mock('$lib/db/models/User', async () => {
+	const { selectable } = await import('$lib/testing/selectableQuery');
+	return { default: { findOne: selectable(mocks.findOne, mocks.select) } };
+});
 
 vi.mock('$lib/server/auth/authResponse', () => ({
 	respondWithSession: mocks.respondWithSession
@@ -65,6 +65,8 @@ describe('login route persistent sessions', () => {
 
 		await POST({ request, url } as Parameters<typeof POST>[0]);
 
+		// password is select: false in the schema, so login must ask for it explicitly.
+		expect(mocks.select).toHaveBeenCalledWith('+password');
 		expect(mocks.respondWithSession).toHaveBeenCalledWith(
 			expect.objectContaining({
 				user: expect.objectContaining({

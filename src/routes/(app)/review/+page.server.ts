@@ -1,5 +1,6 @@
 import Papers from '$lib/db/models/Paper';
 import Users from '$lib/db/models/User';
+import { PUBLIC_USER_FIELDS } from '$lib/server/users/userProjection';
 import Reviews from '$lib/db/models/Review';
 import PaperReviewInvitation from '$lib/db/models/PaperReviewInvitation';
 import { start_mongo } from '$lib/db/mongo';
@@ -86,7 +87,7 @@ export async function load({ locals }) {
 		await start_mongo();
 
 		const fetchUsers = async () => {
-			return await Users.find({}, {}).lean().exec();
+			return await Users.find({}, PUBLIC_USER_FIELDS).lean().exec();
 		};
 
 		const fetchPapers = async () => {

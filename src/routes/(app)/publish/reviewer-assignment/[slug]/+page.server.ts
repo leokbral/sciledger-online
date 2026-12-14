@@ -1,5 +1,6 @@
 import Papers from '$lib/db/models/Paper';
 import Users from '$lib/db/models/User';
+import { PUBLIC_USER_FIELDS } from '$lib/server/users/userProjection';
 import PaperReviewInvitation from '$lib/db/models/PaperReviewInvitation';
 import '$lib/db/models/Review';
 import { error, redirect } from '@sveltejs/kit';
@@ -153,7 +154,7 @@ export async function load({ locals, params }) {
 		throw redirect(302, `/review/inreview/${params.slug}`);
 	}
 
-	const usersDoc = await Users.find({}, {}).lean().exec();
+	const usersDoc = await Users.find({}, PUBLIC_USER_FIELDS).lean().exec();
 
 	let reviewAssignments: unknown[] = [];
 	if (canManageHub) {
