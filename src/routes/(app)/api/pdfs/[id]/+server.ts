@@ -7,6 +7,7 @@ import {
 	getPaperSequenceNumber,
 	getPaperYear
 } from '$lib/utils/pdfFilename';
+import { PAPER_ACCESS_FIELDS, canViewPaper, isPlatformAdmin } from '$lib/server/papers/paperAccess';
 
 const bucket = new GridFSBucket(db);
 
@@ -120,17 +121,55 @@ async function resolveDownloadFilename(pdfId: string, fallbackFilename: string):
 	});
 }
 
-export const GET: RequestHandler = async ({ params }) => {
+type FileAccess = { allowed: true; isPublic: boolean } | { allowed: false; status: 401 | 404 };
+
+/**
+ * A stored file is served here only as the PDF of a paper the requester can
+ * see (published papers are public). Files that are no paper's PDF (review
+ * attachments, supplementary material, loose uploads) have routes of their
+ * own and are hidden from everyone but platform admins.
+ */
+async function resolveFileAccess(fileId: string, user: unknown): Promise<FileAccess> {
+	const owners = await papers
+		.find({ pdfUrl: fileId }, { projection: PAPER_ACCESS_FIELDS })
+		.toArray();
+
+	if (owners.length === 0) {
+		return user && (await isPlatformAdmin(user))
+			? { allowed: true, isPublic: false }
+			: { allowed: false, status: 404 };
+	}
+
+	let anyAllowed = false;
+	for (const paper of owners) {
+		const access = await canViewPaper(user, paper);
+		if (access.reason === 'published') return { allowed: true, isPublic: true };
+		if (access.allowed) anyAllowed = true;
+	}
+	if (anyAllowed) return { allowed: true, isPublic: false };
+
+	// Do not reveal whether an unpublished PDF exists to someone who cannot see it.
+	return { allowed: false, status: user ? 404 : 401 };
+}
+
+export const GET: RequestHandler = async ({ params, locals }) => {
 	const { id } = params;
 	if (!id) {
-		return new Response('ID do PDF nao fornecido', { status: 400 });
+		return new Response('PDF id is required', { status: 400 });
 	}
 
 	try {
 		const file = await fsFiles.findOne({ 'metadata.id': id });
 
 		if (!file) {
-			return new Response('Arquivo nao encontrado', { status: 404 });
+			return new Response('File not found', { status: 404 });
+		}
+
+		const access = await resolveFileAccess(id, locals.user);
+		if (!access.allowed) {
+			return new Response(access.status === 401 ? 'Sign in to view this PDF' : 'File not found', {
+				status: access.status
+			});
 		}
 
 		const originalFilename = String(file.filename || 'document.pdf');
@@ -148,7 +187,9 @@ export const GET: RequestHandler = async ({ params }) => {
 		return new Response(downloadStream as unknown as ReadableStream, {
 			headers: {
 				'Content-Type': file.contentType || 'application/pdf',
-				'Content-Disposition': `inline; filename="${safeFilename}"; filename*=UTF-8''${encodeURIComponent(safeFilename)}`
+				'Content-Disposition': `inline; filename="${safeFilename}"; filename*=UTF-8''${encodeURIComponent(safeFilename)}`,
+				// Unpublished manuscripts must not be kept by shared caches.
+				...(access.isPublic ? {} : { 'Cache-Control': 'private, no-store' })
 			}
 		});
 	} catch (error) {

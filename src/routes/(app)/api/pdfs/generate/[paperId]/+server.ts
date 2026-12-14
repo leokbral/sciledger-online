@@ -7,6 +7,7 @@ import { db } from '$lib/db/mongo';
 import { fsFiles } from '$lib/db/fs';
 import { requireSuperAdmin } from '$lib/server/authorization/superAdmin';
 import { recordAdminAuditEvent } from '$lib/server/authorization/adminAudit';
+import { PAPER_ACCESS_FIELDS, canViewPaper } from '$lib/server/papers/paperAccess';
 import {
 	authorSnapshotMatchesReference,
 	buildPaperAffiliationIndex,
@@ -920,7 +921,20 @@ export const GET: RequestHandler = async ({ params, locals, url }) => {
 	});
 };
 
-export const POST: RequestHandler = async ({ params, request }) => {
+function jsonResponse(body: Record<string, unknown>, status: number) {
+	return new Response(JSON.stringify(body), {
+		status,
+		headers: { 'Content-Type': 'application/json' }
+	});
+}
+
+// Generates (or reuses) the paper's PDF. Only people who can see the paper may
+// trigger it: generation replaces the stored PDF and starts a browser.
+export const POST: RequestHandler = async ({ params, request, locals }) => {
+	if (!locals.user) {
+		return jsonResponse({ message: 'Sign in to generate this PDF' }, 401);
+	}
+
 	const paperId = String(params.paperId ?? '').trim();
 	if (!paperId) {
 		return new Response(JSON.stringify({ message: 'paperId is required' }), {
@@ -941,6 +955,7 @@ export const POST: RequestHandler = async ({ params, request }) => {
 		const paperQuery = normalizePaperQuery(paperId);
 		const paper = await papers.findOne(paperQuery, {
 			projection: {
+				...PAPER_ACCESS_FIELDS,
 				_id: 1,
 				id: 1,
 				title: 1,
@@ -963,6 +978,11 @@ export const POST: RequestHandler = async ({ params, request }) => {
 				status: 404,
 				headers: { 'Content-Type': 'application/json' }
 			});
+		}
+
+		const access = await canViewPaper(locals.user, paper);
+		if (!access.allowed) {
+			return jsonResponse({ message: 'You do not have access to this paper' }, 403);
 		}
 
 		if (!force && paper.pdfUrl) {
