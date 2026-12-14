@@ -54,7 +54,7 @@
 
 	// Valor inicial para o editor
 	let inicialValue: PaperPublishStoreData = $state({
-		...(data.paper as any),
+		...(data.paper as Paper),
 		mainAuthor: (data.paper as Paper)?.mainAuthor
 	} as PaperPublishStoreData);
 
@@ -125,8 +125,8 @@
 		return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 	}
 
-	function getReviewAttachmentUrl(attachment: any): string {
-		return `/api/reviews/attachments/${encodeURIComponent(attachment.fileId || attachment.id)}`;
+	function getReviewAttachmentUrl(attachment: { fileId?: string; id?: string }): string {
+		return `/api/reviews/attachments/${encodeURIComponent(attachment.fileId || attachment.id || '')}`;
 	}
 
 	// Save status tracking
@@ -373,7 +373,7 @@
 			}
 			paper = { ...paper, status: result.status || paper.status } as Paper;
 			// If published immediately (no hub), go to published view; otherwise go back to dashboard
-			if ((paper as any).status === 'published') {
+			if ((paper as Paper).status === 'published') {
 				await goto(`/publish/published/${paper.id}`);
 			} else {
 				await goto(`/publish/`);
@@ -515,7 +515,7 @@
 	}
 
 	// Nova função para salvar via PaperPublishPage
-	async function savePaper(store: any) {
+	async function savePaper(store: PaperPublishStoreData) {
 		try {
 			const response = await post(`/publish/edit/${store.id}`, store);
 			if (response.paper) {
@@ -543,7 +543,7 @@
 		if (isEditMode) {
 			// Atualizar o valor inicial quando entrar no modo de edição
 			inicialValue = {
-				...(data.paper as any),
+				...(data.paper as Paper),
 				mainAuthor: (data.paper as Paper)?.mainAuthor
 			} as PaperPublishStoreData;
 		}
@@ -617,7 +617,7 @@
 				<li>Make the necessary changes to address reviewer concerns</li>
 				<li>Save your changes - they will be automatically applied to your article</li>
 				<li>
-					{#if (paper as any)?.reviewRound === 2}
+					{#if (paper as Paper)?.reviewRound === 2}
 						When ready, submit for publication or withdraw from publication
 					{:else}
 						When ready, submit for the second review round
@@ -626,7 +626,7 @@
 			</ol>
 
 			{#if paper && ((paper as Paper).status === 'needing corrections' || (paper as Paper).status === 'under correction')}
-				{#if (paper as any)?.reviewRound === 2}
+				{#if (paper as Paper)?.reviewRound === 2}
 					<div class="mt-4 flex flex-col md:flex-row md:items-center gap-3">
 						<button
 							class="btn preset-filled-primary-500"
@@ -1438,7 +1438,7 @@
 		</div>
 	</div>
 
-	{#if paper && ((paper as Paper).status === 'needing corrections' || (paper as Paper).status === 'under correction') && (paper as any)?.reviewRound !== 2}
+	{#if paper && ((paper as Paper).status === 'needing corrections' || (paper as Paper).status === 'under correction') && (paper as Paper)?.reviewRound !== 2}
 		<div
 			class="flex flex-col items-start gap-3 rounded-2xl border border-surface-200 bg-surface-50 p-5 shadow-sm dark:border-surface-700 dark:bg-surface-900/60 sm:flex-row sm:items-center sm:justify-end sm:p-7"
 		>
