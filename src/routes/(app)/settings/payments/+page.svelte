@@ -26,7 +26,9 @@
 		lastPayoutAt: string | Date | null;
 	};
 
-	function normalizePayments(input: Partial<ReviewerPaymentsView> | null | undefined): ReviewerPaymentsView {
+	function normalizePayments(
+		input: Partial<ReviewerPaymentsView> | null | undefined
+	): ReviewerPaymentsView {
 		return {
 			stripeConnectAccountId: input?.stripeConnectAccountId ?? '',
 			onboardingComplete: !!input?.onboardingComplete,
@@ -100,20 +102,21 @@
 
 			reviewerPayments = payload.accountStatus
 				? {
-					...normalizePayments(reviewerPayments || undefined),
-					stripeConnectAccountId: payload.accountId,
-					onboardingComplete: payload.accountStatus.onboardingComplete,
-					detailsSubmitted: payload.accountStatus.detailsSubmitted,
-					chargesEnabled: payload.accountStatus.chargesEnabled,
-					payoutsEnabled: payload.accountStatus.payoutsEnabled,
-					defaultCurrency: payload.accountStatus.defaultCurrency
-				}
+						...normalizePayments(reviewerPayments || undefined),
+						stripeConnectAccountId: payload.accountId,
+						onboardingComplete: payload.accountStatus.onboardingComplete,
+						detailsSubmitted: payload.accountStatus.detailsSubmitted,
+						chargesEnabled: payload.accountStatus.chargesEnabled,
+						payoutsEnabled: payload.accountStatus.payoutsEnabled,
+						defaultCurrency: payload.accountStatus.defaultCurrency
+					}
 				: reviewerPayments;
 
 			window.location.href = payload.onboardingUrl;
 		} catch (error: unknown) {
 			feedbackType = 'error';
-			feedback = error instanceof Error ? error.message : 'Error starting Stripe Connect onboarding';
+			feedback =
+				error instanceof Error ? error.message : 'Error starting Stripe Connect onboarding';
 			isLoading = false;
 		}
 	}
@@ -125,6 +128,11 @@
 		try {
 			const response = await fetch('/api/stripe/connect/dashboard-link', { method: 'POST' });
 			const payload = await response.json();
+
+			if (response.status === 409 && payload?.code === 'onboarding_required') {
+				await startOnboarding();
+				return;
+			}
 
 			if (!response.ok) {
 				throw new Error(payload?.error || 'Failed to open Stripe dashboard');

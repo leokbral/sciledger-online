@@ -20,7 +20,9 @@ export function getReviewerPayoutAmountCents(): number {
 }
 
 export function getReviewerPayoutCurrency(): string {
-	const normalized = String(env.REVIEWER_PAYOUT_CURRENCY ?? '').trim().toLowerCase();
+	const normalized = String(env.REVIEWER_PAYOUT_CURRENCY ?? '')
+		.trim()
+		.toLowerCase();
 	return /^[a-z]{3}$/.test(normalized) ? normalized : 'brl';
 }
 
@@ -72,8 +74,16 @@ export async function createConnectOnboardingLink(
 	return accountLink.url;
 }
 
-export async function createConnectDashboardLink(stripe: Stripe, accountId: string): Promise<string> {
-	const loginLink = await stripe.accounts.createLoginLink(accountId);
+export async function createConnectDashboardLink(
+	stripe: Stripe,
+	accountId: string
+): Promise<string> {
+	// This interactive request should fail promptly so the reviewer can retry.
+	// Keep these limits local: payment and payout requests have different retry needs.
+	const loginLink = await stripe.accounts.createLoginLink(accountId, {
+		timeout: 15_000,
+		maxNetworkRetries: 0
+	});
 	return loginLink.url;
 }
 
