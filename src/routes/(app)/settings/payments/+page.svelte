@@ -16,6 +16,7 @@
 		onboardingComplete: boolean;
 		detailsSubmitted: boolean;
 		chargesEnabled: boolean;
+		transfersEnabled: boolean;
 		payoutsEnabled: boolean;
 		defaultCurrency: string;
 		totalEarnedCents: number;
@@ -26,12 +27,15 @@
 		lastPayoutAt: string | Date | null;
 	};
 
-	function normalizePayments(input: Partial<ReviewerPaymentsView> | null | undefined): ReviewerPaymentsView {
+	function normalizePayments(
+		input: Partial<ReviewerPaymentsView> | null | undefined
+	): ReviewerPaymentsView {
 		return {
 			stripeConnectAccountId: input?.stripeConnectAccountId ?? '',
 			onboardingComplete: !!input?.onboardingComplete,
 			detailsSubmitted: !!input?.detailsSubmitted,
 			chargesEnabled: !!input?.chargesEnabled,
+			transfersEnabled: !!input?.transfersEnabled,
 			payoutsEnabled: !!input?.payoutsEnabled,
 			defaultCurrency: input?.defaultCurrency ?? 'brl',
 			totalEarnedCents: Number(input?.totalEarnedCents ?? 0),
@@ -100,20 +104,22 @@
 
 			reviewerPayments = payload.accountStatus
 				? {
-					...normalizePayments(reviewerPayments || undefined),
-					stripeConnectAccountId: payload.accountId,
-					onboardingComplete: payload.accountStatus.onboardingComplete,
-					detailsSubmitted: payload.accountStatus.detailsSubmitted,
-					chargesEnabled: payload.accountStatus.chargesEnabled,
-					payoutsEnabled: payload.accountStatus.payoutsEnabled,
-					defaultCurrency: payload.accountStatus.defaultCurrency
-				}
+						...normalizePayments(reviewerPayments || undefined),
+						stripeConnectAccountId: payload.accountId,
+						onboardingComplete: payload.accountStatus.onboardingComplete,
+						detailsSubmitted: payload.accountStatus.detailsSubmitted,
+						chargesEnabled: payload.accountStatus.chargesEnabled,
+						transfersEnabled: payload.accountStatus.transfersEnabled,
+						payoutsEnabled: payload.accountStatus.payoutsEnabled,
+						defaultCurrency: payload.accountStatus.defaultCurrency
+					}
 				: reviewerPayments;
 
 			window.location.href = payload.onboardingUrl;
 		} catch (error: unknown) {
 			feedbackType = 'error';
-			feedback = error instanceof Error ? error.message : 'Error starting Stripe Connect onboarding';
+			feedback =
+				error instanceof Error ? error.message : 'Error starting Stripe Connect onboarding';
 			isLoading = false;
 		}
 	}
@@ -125,6 +131,11 @@
 		try {
 			const response = await fetch('/api/stripe/connect/dashboard-link', { method: 'POST' });
 			const payload = await response.json();
+
+			if (response.status === 409 && payload?.code === 'onboarding_required') {
+				await startOnboarding();
+				return;
+			}
 
 			if (!response.ok) {
 				throw new Error(payload?.error || 'Failed to open Stripe dashboard');
@@ -186,10 +197,10 @@
 				</SettingsField>
 			</div>
 			<div class="rounded-md border p-3">
-				<SettingsField label="Charges enabled">
+				<SettingsField label="Transfers enabled">
 					<StatusBadge
-						label={reviewerPayments?.chargesEnabled ? 'Yes' : 'No'}
-						tone={reviewerPayments?.chargesEnabled ? 'success' : 'neutral'}
+						label={reviewerPayments?.transfersEnabled ? 'Yes' : 'No'}
+						tone={reviewerPayments?.transfersEnabled ? 'success' : 'neutral'}
 					/>
 				</SettingsField>
 			</div>

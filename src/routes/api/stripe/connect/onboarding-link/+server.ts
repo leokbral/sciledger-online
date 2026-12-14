@@ -4,13 +4,16 @@ import Users from '$lib/db/models/User';
 import { start_mongo } from '$lib/db/mongooseConnection';
 import {
 	createConnectOnboardingLink,
-	createExpressConnectedAccount,
+	createRecipientConnectedAccount,
 	getConnectedAccountStatus,
 	reviewerPaymentsStatusFields
 } from '$lib/services/stripeConnect';
 import { getStripeClient } from '$lib/server/payments/stripeClient';
 import { env } from '$env/dynamic/private';
 import { hasReviewerCapability } from '$lib/server/authorization/reviewerCapability';
+
+const CONNECT_UNAVAILABLE_MESSAGE =
+	'Reviewer payouts are temporarily unavailable. Please try again later.';
 
 function isConnectNotEnabledError(error: unknown): boolean {
 	if (!(error instanceof Error)) {
@@ -23,6 +26,35 @@ function isConnectNotEnabledError(error: unknown): boolean {
 		message.includes("create new accounts if you've signed up for connect") ||
 		message.includes('you can only create new accounts')
 	);
+}
+
+/**
+ * Stores the new account id on the reviewer right away, so a failure later
+ * (onboarding link, status) never makes the next attempt create another
+ * Stripe account. Only fills an empty slot: if a concurrent request stored an
+ * account first, that one is kept and returned.
+ */
+async function storeNewAccountId(userId: string, accountId: string): Promise<string> {
+	const saved: any = await Users.findOneAndUpdate(
+		{
+			id: userId,
+			$or: [
+				{ 'reviewerPayments.stripeConnectAccountId': { $exists: false } },
+				{ 'reviewerPayments.stripeConnectAccountId': { $in: ['', null] } }
+			]
+		},
+		{
+			$set: {
+				'reviewerPayments.stripeConnectAccountId': accountId,
+				'reviewerPayments.onboardingStartedAt': new Date()
+			}
+		},
+		{ new: true }
+	).lean();
+	if (saved) return accountId;
+
+	const current: any = await Users.findOne({ id: userId }).select('reviewerPayments').lean();
+	return String(current?.reviewerPayments?.stripeConnectAccountId || accountId);
 }
 
 export const POST: RequestHandler = async ({ locals, url }) => {
@@ -43,38 +75,47 @@ export const POST: RequestHandler = async ({ locals, url }) => {
 			return json({ error: 'Stripe is not configured on the server' }, { status: 500 });
 		}
 
-		const userDoc = await Users.findOne({ id: user.id });
+		const userDoc: any = await Users.findOne({ id: user.id })
+			.select('id email firstName lastName reviewerPayments')
+			.lean();
 		if (!userDoc) {
 			return json({ error: 'User not found' }, { status: 404 });
 		}
 
 		let accountId = userDoc.reviewerPayments?.stripeConnectAccountId as string | undefined;
 		if (!accountId) {
-			const connectedAccount = await createExpressConnectedAccount(stripe, {
+			const displayName = `${userDoc.firstName ?? ''} ${userDoc.lastName ?? ''}`.trim();
+			const connectedAccount = await createRecipientConnectedAccount(stripe, {
 				email: userDoc.email,
-				country: 'BR',
+				displayName: displayName || undefined,
 				reviewerId: user.id
 			});
-			accountId = connectedAccount.id;
+			accountId = await storeNewAccountId(user.id, connectedAccount.id);
 		}
 
+		const accountStatus = await getConnectedAccountStatus(stripe, accountId);
+
 		const siteBase = env.SITE_URL || `${url.protocol}//${url.host}`;
-		const refreshUrl = `${siteBase}/settings/payments?connect=refresh`;
-		const returnUrl = `${siteBase}/settings/payments?connect=return`;
 		const onboardingUrl = await createConnectOnboardingLink(stripe, accountId, {
-			returnUrl,
-			refreshUrl
+			returnUrl: `${siteBase}/settings/payments?connect=return`,
+			refreshUrl: `${siteBase}/settings/payments?connect=refresh`,
+			apiVersion: accountStatus.apiVersion
 		});
 
-		const accountStatus = await getConnectedAccountStatus(stripe, accountId);
-		userDoc.reviewerPayments = {
-			...(userDoc.reviewerPayments?.toObject?.() ?? userDoc.reviewerPayments ?? {}),
-			stripeConnectAccountId: accountId,
-			...reviewerPaymentsStatusFields(accountStatus, userDoc.reviewerPayments),
-			onboardingStartedAt: userDoc.reviewerPayments?.onboardingStartedAt ?? new Date()
-		};
-
-		await userDoc.save();
+		const statusFields = reviewerPaymentsStatusFields(accountStatus, userDoc.reviewerPayments);
+		await Users.updateOne(
+			{ id: user.id },
+			{
+				$set: {
+					...Object.fromEntries(
+						Object.entries(statusFields).map(([key, value]) => [`reviewerPayments.${key}`, value])
+					),
+					...(userDoc.reviewerPayments?.onboardingStartedAt
+						? {}
+						: { 'reviewerPayments.onboardingStartedAt': new Date() })
+				}
+			}
+		);
 
 		return json({
 			success: true,
@@ -87,11 +128,7 @@ export const POST: RequestHandler = async ({ locals, url }) => {
 
 		if (isConnectNotEnabledError(error)) {
 			return json(
-				{
-					error:
-						'Pagamento para revisores esta temporariamente indisponivel. Tente novamente mais tarde.',
-					code: 'connect_unavailable'
-				},
+				{ error: CONNECT_UNAVAILABLE_MESSAGE, code: 'connect_unavailable' },
 				{ status: 400 }
 			);
 		}

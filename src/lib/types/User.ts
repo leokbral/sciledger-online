@@ -47,6 +47,7 @@ export type User = {
 		onboardingComplete?: boolean;
 		detailsSubmitted?: boolean;
 		chargesEnabled?: boolean;
+		transfersEnabled?: boolean;
 		payoutsEnabled?: boolean;
 		defaultCurrency?: string;
 		totalEarnedCents?: number;

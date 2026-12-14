@@ -60,6 +60,7 @@ export const UserSchema: Schema = new Schema({
 		onboardingComplete: { type: Boolean, default: false },
 		detailsSubmitted: { type: Boolean, default: false },
 		chargesEnabled: { type: Boolean, default: false },
+		transfersEnabled: { type: Boolean, default: false },
 		payoutsEnabled: { type: Boolean, default: false },
 		defaultCurrency: { type: String, default: 'brl' },
 		totalEarnedCents: { type: Number, default: 0 },
