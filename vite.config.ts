@@ -1,9 +1,13 @@
 import tailwindcss from '@tailwindcss/vite';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig } from 'vite';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig({
 	plugins: [tailwindcss(), sveltekit()],
+	test: {
+		// tests/ holds Playwright specs; they run with `npm run test:integration`.
+		exclude: [...configDefaults.exclude, 'tests/**']
+	},
 	server: {
 		//allowedHosts: ['frontend_web']
 		port: 5173,
