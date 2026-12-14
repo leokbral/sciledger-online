@@ -192,6 +192,10 @@ export async function load({ locals, params, url }) {
 		throw error(403, 'You need to accept this review request before you can review this paper');
 	}
 
+	// Editors (not reviewing this paper) can generate the manuscript PDF on demand.
+	const canGeneratePdf =
+		!canSubmitReview && (isHubOwner || isViceManager || isPlatformAdmin || isSuperUser);
+
 	const isSuperUserView =
 		isSuperUser &&
 		!isPlatformAdmin &&
@@ -281,7 +285,8 @@ export async function load({ locals, params, url }) {
 		/** O papel de plataforma foi o que abriu a porta: a tela avisa o usuario. */
 		isSuperUserView,
 		reviewerPreview: isReviewerPreview || isSuperUserView,
-		canSubmitReview
+		canSubmitReview,
+		canGeneratePdf
 	};
 }
 

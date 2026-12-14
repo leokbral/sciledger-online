@@ -30,6 +30,7 @@
 		isHubAdmin={isHubOwner}
 		canSubmitReview={(data as any).canSubmitReview === true}
 		canViewSubmittedReviews={(data as any).canViewSubmittedReviews === true}
+		canGeneratePdf={(data as any).canGeneratePdf === true}
 		reviewerPreview={data.isSuperUserView === true}
 	/>
 {/if}

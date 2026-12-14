@@ -9,6 +9,7 @@
 	import type { User } from '$lib/types/User';
 	import ManageReviewerDeadline from '$lib/components/ReviewerManagement/ManageReviewerDeadline.svelte';
 	import { hubSubmissionHref, hubSubmissionLoginHref } from '$lib/helpers/authReturnTo';
+	import { paperPdfHref, requestPaperPdf } from '$lib/utils/paperPdf';
 
 	interface Props {
 		papers: Paper[];
@@ -194,6 +195,46 @@
 	let inviteTab = $state<'hub' | 'email'>('hub');
 	let emailInvite = $state('');
 	let customDeadlineDays = $state(15);
+	/** Paper whose manuscript PDF is being rendered from the list, if any. */
+	let generatingPdfFor = $state<string | null>(null);
+
+	/** Hub editors and platform admins can render the PDF of a paper that is not published yet. */
+	function canGeneratePaperPdf(paper: any): boolean {
+		return (isHubManager || isPlatformAdmin) && paper?.status !== 'published' && Boolean(paper?.id);
+	}
+
+	/**
+	 * Renders the paper's current PDF and opens it in a new tab.
+	 *
+	 * The tab is opened before the request so the browser treats it as part of the
+	 * click and does not block it as a pop-up.
+	 */
+	async function generatePaperPdf(paper: any) {
+		const paperId = String(paper?.id ?? '');
+		if (!paperId || generatingPdfFor) return;
+
+		const pdfTab = window.open('', '_blank');
+		generatingPdfFor = paperId;
+		try {
+			const pdfId = await requestPaperPdf(paperId, { force: true });
+			if (pdfTab && !pdfTab.closed) {
+				pdfTab.location.href = paperPdfHref(pdfId);
+			} else {
+				toaster.warning({
+					title: 'PDF ready',
+					description: 'Allow pop-ups in the browser to open the PDF.'
+				});
+			}
+		} catch (error) {
+			pdfTab?.close();
+			toaster.error({
+				title: 'Error',
+				description: error instanceof Error ? error.message : 'Failed to generate PDF'
+			});
+		} finally {
+			generatingPdfFor = null;
+		}
+	}
 
 	function getIdAliases(value: any): string[] {
 		if (!value) return [];
@@ -798,6 +839,18 @@
 									<Icon icon="mdi:file-pdf-box" width="20" height="20" />
 									Download PDF
 								</a>
+							{/if}
+							{#if canGeneratePaperPdf(paper)}
+								<button
+									type="button"
+									class="btn btn-sm flex items-center gap-1 rounded-full border border-surface-200 bg-white text-surface-700 transition hover:border-surface-300 hover:bg-surface-50 disabled:opacity-60"
+									onclick={() => generatePaperPdf(paper)}
+									disabled={generatingPdfFor !== null}
+									title="Generate the manuscript PDF from its current content"
+								>
+									<Icon icon="mdi:file-pdf-box" width="20" height="20" />
+									{generatingPdfFor === String(paper.id) ? 'Generating PDF...' : 'Generate PDF'}
+								</button>
 							{/if}
 							<a
 								href={getReadMoreHref(paper)}

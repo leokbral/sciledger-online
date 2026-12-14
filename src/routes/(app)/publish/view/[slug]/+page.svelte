@@ -3,6 +3,7 @@
 	import PaperAuthorsSection from '$lib/components/Paper/PaperAuthorsSection.svelte';
 	import PlatformAdminNotice from '$lib/components/PlatformAdmin/PlatformAdminNotice.svelte';
 	import DownloadArticlePdf from '$lib/components/Paper/DownloadArticlePdf.svelte';
+	import EditorPaperPdfPanel from '$lib/components/Paper/EditorPaperPdfPanel.svelte';
 	import SupplementaryMaterials from '$lib/components/SupplementaryMaterials.svelte';
 	import SupplementaryFiles from '$lib/components/SupplementaryFiles.svelte';
 	import type { PageData } from './$types';
@@ -219,6 +220,9 @@
 
 			<PaperAuthorsSection {paper} rootClass="mb-4" />
 			<DownloadArticlePdf paperId={paper.id} status={paper.status} class="mb-4" />
+			{#if data.canGeneratePdf && paper.status !== 'published'}
+				<EditorPaperPdfPanel paperId={paper.id} pdfId={paper.pdfUrl ?? ''} class="mb-4" />
+			{/if}
 
 			<span class="text-xs">Created: {new Date(paper.createdAt).toDateString()}</span>
 

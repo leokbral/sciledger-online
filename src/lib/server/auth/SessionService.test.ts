@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
 	MAX_ACTIVE_SESSIONS,
 	REMEMBER_ME_DURATION,
+	REMEMBER_ME_IDLE_TIMEOUT,
 	SESSION_DURATION,
-	SESSION_RENEW_THRESHOLD,
+	SESSION_IDLE_TIMEOUT,
+	SESSION_RENEW_STEP,
 	SESSION_TOUCH_THROTTLE,
 	createSessionService,
 	hashSessionToken,
@@ -11,6 +13,8 @@ import {
 	shouldRenew,
 	shouldTouchSession
 } from './SessionService';
+
+const DAY = 24 * 60 * 60 * 1000;
 
 type MockSession = {
 	_id: string;
@@ -21,6 +25,7 @@ type MockSession = {
 	updatedAt: Date;
 	lastActivityAt: Date;
 	expiresAt: Date;
+	absoluteExpiresAt?: Date | null;
 	rememberMe: boolean;
 	ip?: string;
 	userAgent?: string;
@@ -44,6 +49,7 @@ function createMockSessionModel() {
 			updatedAt: new Date(data.updatedAt as Date),
 			lastActivityAt: new Date(data.lastActivityAt as Date),
 			expiresAt: new Date(data.expiresAt as Date),
+			absoluteExpiresAt: data.absoluteExpiresAt ? new Date(data.absoluteExpiresAt as Date) : null,
 			rememberMe: Boolean(data.rememberMe),
 			ip: String(data.ip || ''),
 			userAgent: String(data.userAgent || ''),
@@ -172,7 +178,8 @@ describe('SessionService', () => {
 		expect(session.userAgent).toBe('Vitest');
 		expect(session.createdAt).toEqual(now);
 		expect(session.lastActivityAt).toEqual(now);
-		expect(session.expiresAt).toEqual(new Date(now.getTime() + REMEMBER_ME_DURATION));
+		expect(session.expiresAt).toEqual(new Date(now.getTime() + REMEMBER_ME_IDLE_TIMEOUT));
+		expect(session.absoluteExpiresAt).toEqual(new Date(now.getTime() + REMEMBER_ME_DURATION));
 		expect('sessionToken' in session).toBe(false);
 	});
 
@@ -187,7 +194,8 @@ describe('SessionService', () => {
 		);
 
 		expect(session.rememberMe).toBe(false);
-		expect(session.expiresAt).toEqual(new Date(now.getTime() + SESSION_DURATION));
+		expect(session.expiresAt).toEqual(new Date(now.getTime() + SESSION_IDLE_TIMEOUT));
+		expect(session.absoluteExpiresAt).toEqual(new Date(now.getTime() + SESSION_DURATION));
 	});
 
 	it('validates an active session token', async () => {
@@ -195,7 +203,7 @@ describe('SessionService', () => {
 		const { sessionToken } = await service.createSession({ userId: 'user-1' }, { now });
 
 		const session = await service.validateSession(sessionToken, {
-			now: new Date(now.getTime() + SESSION_DURATION - 1000)
+			now: new Date(now.getTime() + SESSION_IDLE_TIMEOUT - 1000)
 		});
 
 		expect(session?.userId).toBe('user-1');
@@ -443,37 +451,34 @@ describe('SessionService', () => {
 		expect(touched?.updatedAt).toEqual(touchedAt);
 	});
 
-	it('automatically renews a normal session inside the renewal threshold', async () => {
+	it('slides the inactivity deadline with activity, at most once per renewal step', async () => {
 		const createdAt = new Date('2026-07-03T12:00:00.000Z');
-		const now = new Date(createdAt.getTime() + 23 * 24 * 60 * 60 * 1000);
 		const { session, sessionToken } = await service.createSession(
 			{ userId: 'user-1', rememberMe: false },
 			{ now: createdAt }
 		);
-		const originalCreatedAt = new Date(session.createdAt);
-		session.expiresAt = new Date(now.getTime() + SESSION_RENEW_THRESHOLD - 1);
 
-		expect(shouldRenew(session, { now })).toBe(true);
+		const soon = new Date(createdAt.getTime() + SESSION_RENEW_STEP - 1);
+		expect(shouldRenew(session, { now: soon })).toBe(false);
 
-		const renewed = await service.renewIfNecessary(sessionToken, { now });
+		const later = new Date(createdAt.getTime() + 2 * DAY);
+		expect(shouldRenew(session, { now: later })).toBe(true);
+		const renewed = await service.renewIfNecessary(sessionToken, { now: later });
 
-		expect(renewed?.expiresAt).toEqual(new Date(now.getTime() + SESSION_DURATION));
-		expect(renewed?.updatedAt).toEqual(now);
-		expect(renewed?.createdAt).toEqual(originalCreatedAt);
+		expect(renewed?.expiresAt).toEqual(new Date(later.getTime() + SESSION_IDLE_TIMEOUT));
+		expect(renewed?.absoluteExpiresAt).toEqual(new Date(createdAt.getTime() + SESSION_DURATION));
+		expect(renewed?.createdAt).toEqual(createdAt);
 	});
 
-	it('does not renew before the renewal threshold', async () => {
+	it('does not touch the session when renewal would gain less than one step', async () => {
 		const createdAt = new Date('2026-07-03T12:00:00.000Z');
-		const now = new Date(createdAt.getTime() + 10 * 24 * 60 * 60 * 1000);
 		const { session, sessionToken } = await service.createSession(
-			{ userId: 'user-1', rememberMe: false },
+			{ userId: 'user-1' },
 			{ now: createdAt }
 		);
-		const originalExpiresAt = new Date(now.getTime() + SESSION_RENEW_THRESHOLD + 1);
+		const originalExpiresAt = new Date(session.expiresAt);
 		const originalUpdatedAt = new Date(session.updatedAt);
-		session.expiresAt = originalExpiresAt;
-
-		expect(shouldRenew(session, { now })).toBe(false);
+		const now = new Date(createdAt.getTime() + 30 * 60 * 1000);
 
 		const renewed = await service.renewIfNecessary(sessionToken, { now });
 
@@ -481,19 +486,18 @@ describe('SessionService', () => {
 		expect(renewed?.updatedAt).toEqual(originalUpdatedAt);
 	});
 
-	it('automatically renews rememberMe sessions using the rememberMe duration', async () => {
+	it('uses the rememberMe idle timeout when renewing rememberMe sessions', async () => {
 		const createdAt = new Date('2026-07-03T12:00:00.000Z');
-		const now = new Date(createdAt.getTime() + 84 * 24 * 60 * 60 * 1000);
-		const { session, sessionToken } = await service.createSession(
+		const now = new Date(createdAt.getTime() + 20 * DAY);
+		const { sessionToken } = await service.createSession(
 			{ userId: 'user-1', rememberMe: true },
 			{ now: createdAt }
 		);
-		session.expiresAt = new Date(now.getTime() + SESSION_RENEW_THRESHOLD - 1);
 
 		const renewed = await service.renewIfNecessary(sessionToken, { now });
 
 		expect(renewed?.rememberMe).toBe(true);
-		expect(renewed?.expiresAt).toEqual(new Date(now.getTime() + REMEMBER_ME_DURATION));
+		expect(renewed?.expiresAt).toEqual(new Date(now.getTime() + REMEMBER_ME_IDLE_TIMEOUT));
 	});
 
 	it('only marks a session as touchable after the activity throttle window', () => {
@@ -512,5 +516,132 @@ describe('SessionService', () => {
 				now: new Date(now.getTime() + SESSION_TOUCH_THROTTLE)
 			})
 		).toBe(true);
+	});
+});
+
+describe('SessionService — inactivity and absolute limits', () => {
+	let sessionModel: ReturnType<typeof createMockSessionModel>;
+	let service: ReturnType<typeof createSessionService<MockSession>>;
+	const login = new Date('2026-07-03T12:00:00.000Z');
+	const at = (days: number, ms = 0) => ({ now: new Date(login.getTime() + days * DAY + ms) });
+
+	beforeEach(() => {
+		sessionModel = createMockSessionModel();
+		service = createSessionService(sessionModel.model);
+	});
+
+	it('ends a normal session after 7 days without activity', async () => {
+		const { sessionToken } = await service.createSession({ userId: 'user-1' }, { now: login });
+
+		expect(await service.validateSession(sessionToken, at(7, -1000))).not.toBeNull();
+		expect(await service.validateSession(sessionToken, at(7))).toBeNull();
+	});
+
+	it('ends a rememberMe session after 30 days without activity', async () => {
+		const { sessionToken } = await service.createSession(
+			{ userId: 'user-1', rememberMe: true },
+			{ now: login }
+		);
+
+		expect(await service.validateSession(sessionToken, at(29))).not.toBeNull();
+		expect(await service.validateSession(sessionToken, at(30))).toBeNull();
+	});
+
+	it('ends a session 30 days after login even when it is used every day', async () => {
+		const { sessionToken } = await service.createSession({ userId: 'user-1' }, { now: login });
+
+		for (let day = 1; day < 30; day += 1) {
+			expect(await service.renewIfNecessary(sessionToken, at(day))).not.toBeNull();
+		}
+		const lastDay = await service.validateSession(sessionToken, at(29, 23 * 60 * 60 * 1000));
+		expect(lastDay?.expiresAt).toEqual(new Date(login.getTime() + SESSION_DURATION));
+
+		expect(await service.validateSession(sessionToken, at(30))).toBeNull();
+	});
+
+	it('ends a rememberMe session 90 days after login even when it is used every week', async () => {
+		const { sessionToken } = await service.createSession(
+			{ userId: 'user-1', rememberMe: true },
+			{ now: login }
+		);
+
+		for (let day = 7; day < 90; day += 7) {
+			expect(await service.renewIfNecessary(sessionToken, at(day))).not.toBeNull();
+		}
+
+		expect(await service.validateSession(sessionToken, at(90))).toBeNull();
+	});
+
+	it('never renews past the absolute deadline', async () => {
+		const { session, sessionToken } = await service.createSession(
+			{ userId: 'user-1' },
+			{ now: login }
+		);
+
+		// Regular use keeps it alive; the last renewal is capped at the absolute deadline.
+		for (const day of [6, 12, 18, 24]) await service.renewIfNecessary(sessionToken, at(day));
+		const renewed = await service.renewIfNecessary(sessionToken, at(27));
+
+		expect(renewed?.expiresAt).toEqual(session.absoluteExpiresAt);
+		expect(shouldRenew(session, at(28))).toBe(false);
+		expect(isExpired(session, at(30))).toBe(true);
+	});
+
+	it('keeps revoked sessions invalid', async () => {
+		const { sessionToken } = await service.createSession({ userId: 'user-1' }, { now: login });
+		await service.revokeSession(sessionToken, 'logout', at(1));
+
+		expect(await service.validateSession(sessionToken, at(1, 1000))).toBeNull();
+	});
+
+	describe('sessions created before the limits existed', () => {
+		function legacySession(createdDaysAgo: number, expiresInDays: number, rememberMe = false) {
+			const now = at(0).now;
+			const created = sessionModel.model.create({
+				userId: 'user-1',
+				sessionTokenHash: hashSessionToken('legacy-token'),
+				createdAt: new Date(now.getTime() - createdDaysAgo * DAY),
+				updatedAt: now,
+				lastActivityAt: now,
+				expiresAt: new Date(now.getTime() + expiresInDays * DAY),
+				rememberMe
+			});
+			return created;
+		}
+
+		it('keeps a long-lived session logged in for one more idle window instead of logging it out', async () => {
+			await legacySession(200, 25);
+
+			const session = await service.validateSession('legacy-token', at(0));
+
+			expect(session).not.toBeNull();
+			expect(session?.absoluteExpiresAt).toEqual(new Date(login.getTime() + SESSION_IDLE_TIMEOUT));
+			expect(session?.expiresAt).toEqual(new Date(login.getTime() + SESSION_IDLE_TIMEOUT));
+			expect(await service.validateSession('legacy-token', at(7))).toBeNull();
+		});
+
+		it('keeps the 30 days from login for a recent session', async () => {
+			await legacySession(3, 27);
+
+			const session = await service.validateSession('legacy-token', at(0));
+
+			expect(session?.absoluteExpiresAt).toEqual(new Date(login.getTime() + 27 * DAY));
+			expect(session?.expiresAt).toEqual(new Date(login.getTime() + SESSION_IDLE_TIMEOUT));
+		});
+
+		it('gives rememberMe sessions the 30-day idle window', async () => {
+			await legacySession(200, 80, true);
+
+			const session = await service.validateSession('legacy-token', at(0));
+
+			expect(session?.expiresAt).toEqual(new Date(login.getTime() + REMEMBER_ME_IDLE_TIMEOUT));
+		});
+
+		it('does not revive a legacy session that had already expired', async () => {
+			await legacySession(40, -1);
+
+			expect(await service.validateSession('legacy-token', at(0))).toBeNull();
+			expect(sessionModel.sessions[0].absoluteExpiresAt).toBeNull();
+		});
 	});
 });
