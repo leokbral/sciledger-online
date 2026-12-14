@@ -29,6 +29,7 @@ const mocks = vi.hoisted(() => {
 		Papers: { findOne: vi.fn(), updateOne: vi.fn(async () => ({})) },
 		Hubs: { findOne: vi.fn() },
 		emitEvent: vi.fn(async () => ({})),
+		enforceRefundAfterPayoutPolicy: vi.fn(async () => ({ recorded: false })),
 		stripe: {
 			paymentIntents: {
 				create: vi.fn(),
@@ -46,6 +47,9 @@ vi.mock('$lib/db/models/Paper', () => ({ default: mocks.Papers }));
 vi.mock('$lib/db/models/Hub', () => ({ default: mocks.Hubs }));
 vi.mock('$lib/services/EventService', () => ({ emitEvent: mocks.emitEvent }));
 vi.mock('./stripeClient', () => ({ getStripeClient: () => mocks.stripe }));
+vi.mock('./refundPolicyService', () => ({
+	enforceRefundAfterPayoutPolicy: mocks.enforceRefundAfterPayoutPolicy
+}));
 
 const user = { id: 'user-1' };
 const draftPaper = {
@@ -264,6 +268,25 @@ describe('recordStripePaymentIntentEvent', () => {
 		expect(mocks.PaymentAttempts.updateMany).toHaveBeenCalled();
 		expect(mocks.emitEvent).toHaveBeenCalledWith(
 			expect.objectContaining({ type: 'payment.captured', recipients: ['user-1'] })
+		);
+	});
+
+	it('checks the refund policy with the refunded charge', async () => {
+		mocks.PaymentAttempts.findOneAndUpdate.mockResolvedValueOnce(openAttempt());
+		const refundedCharge = { id: 'ch_1', refunded: true, amount_refunded: 40000 };
+		mocks.stripe.paymentIntents.retrieve.mockResolvedValue(
+			intent({ status: 'succeeded', latest_charge: refundedCharge })
+		);
+		const { recordStripePaymentIntentEvent } = await import('./paperPaymentService');
+
+		await recordStripePaymentIntentEvent({
+			paymentIntentId: 'pi_open',
+			stripeEventId: 'evt_refund',
+			eventType: 'charge.refunded'
+		});
+
+		expect(mocks.enforceRefundAfterPayoutPolicy).toHaveBeenCalledWith(
+			expect.objectContaining({ charge: refundedCharge, stripeEventId: 'evt_refund' })
 		);
 	});
 });

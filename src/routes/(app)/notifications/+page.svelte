@@ -6,6 +6,7 @@
 	import { formatDistance } from 'date-fns';
 	import { ptBR } from 'date-fns/locale';
 	import Icon from '@iconify/svelte';
+	import ReviewerPayoutOfferNotice from '$lib/components/ReviewerPayoutOffer/ReviewerPayoutOfferNotice.svelte';
 	import { toaster } from '$lib/toaster-svelte';
 
 	export let data: PageData;
@@ -319,6 +320,13 @@
 												{invite.invitedBy.lastName}
 											</p>
 										{/if}
+
+										<div class="mt-3">
+											<ReviewerPayoutOfferNotice
+												offer={invite.payoutOffer}
+												accountReady={data.payoutAccountReady}
+											/>
+										</div>
 
 										<!-- Read More Link -->
 										{#if invite.paper?.id}

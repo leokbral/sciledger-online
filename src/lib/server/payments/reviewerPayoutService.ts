@@ -1,6 +1,7 @@
 import type Stripe from 'stripe';
 import { start_mongo } from '$lib/db/mongooseConnection';
 import Papers from '$lib/db/models/Paper';
+import PaymentAttempts from '$lib/db/models/PaymentAttempt';
 import Reviews from '$lib/db/models/Review';
 import Users from '$lib/db/models/User';
 import { emitEvent } from '$lib/services/EventService';
@@ -47,8 +48,41 @@ function paperLookup(paperId: string) {
 	return { $or: [{ id: String(paperId) }, { _id: String(paperId) }] };
 }
 
-function payoutIdempotencyKey(paperId: string, reviewerId: string, reviewId: string) {
-	return `reviewer-payout:${paperId}:${reviewerId}:${reviewId}`;
+function payoutIdempotencyKey(
+	paperId: string,
+	reviewerId: string,
+	reviewId: string,
+	sourceChargeId: string
+) {
+	return `reviewer-payout:${paperId}:${reviewerId}:${reviewId}:${sourceChargeId}`;
+}
+
+export const NO_PAPER_PAYMENT_REASON =
+	'This paper has no captured payment to fund the reviewer payout';
+
+/**
+ * The charge that funds a paper's reviewer payouts: the paper's captured
+ * payment. Transfers name it as `source_transaction`, which Stripe requires
+ * for transfers involving Brazil, and which makes Stripe hold the transfer
+ * until that charge's funds are available instead of failing on balance.
+ */
+export async function resolvePayoutSourceChargeId(
+	stripe: Stripe,
+	paperId: string
+): Promise<string | null> {
+	const attempt: any = await PaymentAttempts.findOne({
+		paperId,
+		status: 'captured',
+		providerPaymentIntentId: { $exists: true, $ne: null }
+	})
+		.sort({ capturedAt: -1, createdAt: -1 })
+		.lean();
+	if (!attempt?.providerPaymentIntentId) return null;
+
+	const paymentIntent = await stripe.paymentIntents.retrieve(attempt.providerPaymentIntentId);
+	const latestCharge = paymentIntent.latest_charge;
+	if (!latestCharge) return null;
+	return typeof latestCharge === 'string' ? latestCharge : latestCharge.id;
 }
 
 /**
@@ -282,9 +316,17 @@ export async function processReviewerPayout(input: {
 		const existingTransfer = recoveringStaleClaim
 			? await findExistingTransfer(stripe, accountId, reviewId, input.reviewerId)
 			: null;
-		const transfer =
-			existingTransfer ??
-			(await createReviewerTransfer(stripe, {
+
+		let transfer = existingTransfer;
+		if (!transfer) {
+			// Reviewers are paid out of the author's payment for this paper.
+			const sourceChargeId = await resolvePayoutSourceChargeId(stripe, paperId);
+			if (!sourceChargeId) {
+				await settle('failed', { failureReason: NO_PAPER_PAYMENT_REASON, userSet });
+				return { status: 'failed', reason: NO_PAPER_PAYMENT_REASON };
+			}
+
+			transfer = await createReviewerTransfer(stripe, {
 				amount: amountCents,
 				currency,
 				destinationAccountId: accountId,
@@ -292,8 +334,10 @@ export async function processReviewerPayout(input: {
 				reviewerId: input.reviewerId,
 				reviewId,
 				reviewRound: PAYABLE_REVIEW_ROUND,
-				idempotencyKey: payoutIdempotencyKey(paperId, input.reviewerId, reviewId)
-			}));
+				sourceChargeId,
+				idempotencyKey: payoutIdempotencyKey(paperId, input.reviewerId, reviewId, sourceChargeId)
+			});
+		}
 
 		await settle('paid', { transferId: transfer.id, userSet });
 
@@ -333,6 +377,45 @@ export async function processReviewerPayout(input: {
 		await settle('failed', { failureReason: reason });
 		return { status: 'failed', reason };
 	}
+}
+
+export type RetryableReviewerPayout = {
+	paperId: string;
+	paperTitle: string;
+	payoutStatus: 'failed' | 'pending_connect';
+	failureReason: string | null;
+};
+
+/** The reviewer's payouts that did not go through and can be retried. */
+export async function listRetryablePayoutsForReviewer(
+	reviewerId: string
+): Promise<RetryableReviewerPayout[]> {
+	if (!reviewerId) return [];
+	await start_mongo();
+	const papers: any[] = await Papers.find({
+		'peer_review.responses': {
+			$elemMatch: { reviewerId, payoutStatus: { $in: [...PENDING_PAYOUT_STATUSES] } }
+		}
+	})
+		.select('id _id title peer_review.responses')
+		.lean();
+
+	return papers.flatMap((paper) => {
+		const response = (paper.peer_review?.responses ?? []).find(
+			(r: any) =>
+				String(r?.reviewerId ?? '') === reviewerId &&
+				PENDING_PAYOUT_STATUSES.has(String(r?.payoutStatus ?? ''))
+		);
+		if (!response) return [];
+		return [
+			{
+				paperId: String(paper.id || paper._id),
+				paperTitle: String(paper.title ?? 'Untitled paper'),
+				payoutStatus: response.payoutStatus,
+				failureReason: response.payoutFailureReason ?? null
+			}
+		];
+	});
 }
 
 /**

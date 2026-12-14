@@ -37,6 +37,7 @@ export const platformEventTypes = [
 	'payment.captured',
 	'payment.failed',
 	'payment.refunded',
+	'payment.refund_after_payout',
 	'reviewer.payout.paid'
 ] as const;
 

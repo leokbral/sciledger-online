@@ -10,6 +10,7 @@ import {
 	getReviewInvitationExpiresAt
 } from './reviewInvitations';
 import { getPaperAuthorAliases } from './reviewConflictOfInterest';
+import { getReviewerPayoutOffer } from './payments/reviewerPayoutOffer';
 
 type InvitationLike = Record<string, any>;
 
@@ -141,6 +142,12 @@ export async function emitPaperReviewInvitationEvent(
 	if (normalizedActorId && !recipientRoles[normalizedActorId])
 		recipientRoles[normalizedActorId] = 'actor';
 
+	// New invitations tell the reviewer what the review pays.
+	const reviewerPayout =
+		type === 'review.invitation.created' && normalizedPaperId
+			? await getReviewerPayoutOffer(String(normalizedPaperId))
+			: null;
+
 	return emitEvent({
 		type,
 		actorId: normalizedActorId || null,
@@ -170,6 +177,7 @@ export async function emitPaperReviewInvitationEvent(
 				? String(invitation.parentInvitationId)
 				: null,
 			recipientRoles,
+			reviewerPayout,
 			...(options.metadata ?? {})
 		}
 	});

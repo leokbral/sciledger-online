@@ -15,10 +15,12 @@ const mocks = vi.hoisted(() => ({
 	Papers: { findOne: vi.fn(), find: vi.fn(), updateOne: vi.fn() },
 	Reviews: { findOne: vi.fn() },
 	Users: { findOne: vi.fn(), updateOne: vi.fn<any[], Promise<object>>(async () => ({})) },
+	PaymentAttempts: { findOne: vi.fn() },
 	emitEvent: vi.fn(async () => ({})),
 	stripe: {
 		accounts: { retrieve: vi.fn() },
-		transfers: { create: vi.fn(), list: vi.fn() }
+		transfers: { create: vi.fn(), list: vi.fn() },
+		paymentIntents: { retrieve: vi.fn() }
 	},
 	env: {} as Record<string, string>
 }));
@@ -28,6 +30,7 @@ vi.mock('$lib/db/mongooseConnection', () => ({ start_mongo: vi.fn(async () => un
 vi.mock('$lib/db/models/Paper', () => ({ default: mocks.Papers }));
 vi.mock('$lib/db/models/Review', () => ({ default: mocks.Reviews }));
 vi.mock('$lib/db/models/User', () => ({ default: mocks.Users }));
+vi.mock('$lib/db/models/PaymentAttempt', () => ({ default: mocks.PaymentAttempts }));
 vi.mock('$lib/services/EventService', () => ({ emitEvent: mocks.emitEvent }));
 vi.mock('./stripeClient', () => ({ getStripeClient: () => mocks.stripe }));
 
@@ -56,6 +59,10 @@ beforeEach(() => {
 	);
 	mocks.stripe.accounts.retrieve.mockResolvedValue(completeAccount);
 	mocks.stripe.transfers.create.mockResolvedValue({ id: 'tr_1' });
+	mocks.PaymentAttempts.findOne.mockImplementation(() =>
+		query({ paperId: 'paper-1', status: 'captured', providerPaymentIntentId: 'pi_1' })
+	);
+	mocks.stripe.paymentIntents.retrieve.mockResolvedValue({ id: 'pi_1', latest_charge: 'ch_1' });
 });
 
 describe('pendingPayoutDelta', () => {
@@ -135,7 +142,7 @@ describe('processReviewerPayout', () => {
 
 		expect(outcome).toMatchObject({ status: 'paid', alreadyPaid: false, transferId: 'tr_1' });
 		expect(mocks.stripe.transfers.create.mock.calls[0][1]).toEqual({
-			idempotencyKey: 'reviewer-payout:paper-1:reviewer-1:review-2'
+			idempotencyKey: 'reviewer-payout:paper-1:reviewer-1:review-2:ch_1'
 		});
 		const userUpdate = mocks.Users.updateOne.mock.calls[0][1];
 		expect(userUpdate.$inc).toEqual({
@@ -203,5 +210,120 @@ describe('syncConnectedAccountFromStripe', () => {
 
 		expect(result).toEqual({ updated: true, retried: 1 });
 		expect(mocks.stripe.transfers.create).toHaveBeenCalledTimes(1);
+	});
+
+	it("funds the transfer from the paper's captured charge (source_transaction)", async () => {
+		mocks.Papers.findOne.mockImplementation(() =>
+			query(paperWithResponse({ payoutStatus: 'pending' }))
+		);
+		const { processReviewerPayout } = await import('./reviewerPayoutService');
+
+		await processReviewerPayout({ paperId: 'paper-1', reviewerId: 'reviewer-1' });
+
+		expect(mocks.PaymentAttempts.findOne.mock.calls[0][0]).toMatchObject({
+			paperId: 'paper-1',
+			status: 'captured'
+		});
+		expect(mocks.stripe.paymentIntents.retrieve).toHaveBeenCalledWith('pi_1');
+		expect(mocks.stripe.transfers.create.mock.calls[0][0]).toMatchObject({
+			amount: 8000,
+			destination: 'acct_1',
+			source_transaction: 'ch_1'
+		});
+	});
+
+	it('accepts an expanded latest_charge object', async () => {
+		mocks.Papers.findOne.mockImplementation(() =>
+			query(paperWithResponse({ payoutStatus: 'pending' }))
+		);
+		mocks.stripe.paymentIntents.retrieve.mockResolvedValue({
+			id: 'pi_1',
+			latest_charge: { id: 'ch_expanded' }
+		});
+		const { processReviewerPayout } = await import('./reviewerPayoutService');
+
+		await processReviewerPayout({ paperId: 'paper-1', reviewerId: 'reviewer-1' });
+
+		expect(mocks.stripe.transfers.create.mock.calls[0][0].source_transaction).toBe('ch_expanded');
+	});
+
+	it('does not transfer when the paper has no captured payment', async () => {
+		mocks.Papers.findOne.mockImplementation(() =>
+			query(paperWithResponse({ payoutStatus: 'pending' }))
+		);
+		mocks.PaymentAttempts.findOne.mockImplementation(() => query(null));
+		const { processReviewerPayout, NO_PAPER_PAYMENT_REASON } = await import(
+			'./reviewerPayoutService'
+		);
+
+		const outcome = await processReviewerPayout({ paperId: 'paper-1', reviewerId: 'reviewer-1' });
+
+		expect(outcome).toEqual({ status: 'failed', reason: NO_PAPER_PAYMENT_REASON });
+		expect(mocks.stripe.transfers.create).not.toHaveBeenCalled();
+		const paperUpdate = JSON.stringify(mocks.Papers.updateOne.mock.calls.at(-1));
+		expect(paperUpdate).toContain('failed');
+	});
+});
+
+describe('listRetryablePayoutsForReviewer', () => {
+	it("lists the reviewer's failed and waiting payouts with their reason", async () => {
+		mocks.Papers.find.mockImplementation(() =>
+			query([
+				{
+					id: 'paper-1',
+					title: 'Paper One',
+					peer_review: {
+						responses: [
+							{ reviewerId: 'other', payoutStatus: 'failed' },
+							{
+								reviewerId: 'reviewer-1',
+								payoutStatus: 'failed',
+								payoutFailureReason: 'Insufficient funds'
+							}
+						]
+					}
+				},
+				{
+					id: 'paper-2',
+					title: 'Paper Two',
+					peer_review: {
+						responses: [{ reviewerId: 'reviewer-1', payoutStatus: 'pending_connect' }]
+					}
+				}
+			])
+		);
+		const { listRetryablePayoutsForReviewer } = await import('./reviewerPayoutService');
+
+		const payouts = await listRetryablePayoutsForReviewer('reviewer-1');
+
+		expect(mocks.Papers.find.mock.calls[0][0]).toEqual({
+			'peer_review.responses': {
+				$elemMatch: {
+					reviewerId: 'reviewer-1',
+					payoutStatus: { $in: ['pending_connect', 'failed'] }
+				}
+			}
+		});
+		expect(payouts).toEqual([
+			{
+				paperId: 'paper-1',
+				paperTitle: 'Paper One',
+				payoutStatus: 'failed',
+				failureReason: 'Insufficient funds'
+			},
+			{
+				paperId: 'paper-2',
+				paperTitle: 'Paper Two',
+				payoutStatus: 'pending_connect',
+				failureReason: null
+			}
+		]);
+	});
+
+	it('returns nothing without a reviewer id', async () => {
+		const { listRetryablePayoutsForReviewer } = await import('./reviewerPayoutService');
+
+		expect(await listRetryablePayoutsForReviewer('')).toEqual([]);
+		expect(mocks.Papers.find).not.toHaveBeenCalled();
 	});
 });

@@ -9,6 +9,10 @@ import {
 	resolveEffectiveHubRoles
 } from '$lib/server/authorization/effectiveHubRoles';
 import { hasReviewerCapability } from '$lib/server/authorization/reviewerCapability';
+import {
+	getReviewerPayoutOffer,
+	isPayoutAccountReady
+} from '$lib/server/payments/reviewerPayoutOffer';
 
 export async function load({ locals, params }) {
 	if (!locals.user) redirect(302, `/login`);
@@ -108,8 +112,16 @@ export async function load({ locals, params }) {
 		const usersData = await Users.find({}, PUBLIC_USER_FIELDS).lean().exec();
 		const users = JSON.parse(JSON.stringify(usersData));
 
+		// What reviewing this paper pays, shown before the reviewer accepts.
+		const [payoutOffer, payoutAccountReady] = await Promise.all([
+			getReviewerPayoutOffer(String(paperRaw.id)),
+			isPayoutAccountReady(userId)
+		]);
+
 		return {
 			paper: paperData,
+			payoutOffer,
+			payoutAccountReady,
 			/** O papel de plataforma foi o que abriu a porta: a tela avisa o usuario. */
 			isSuperUserView,
 			users

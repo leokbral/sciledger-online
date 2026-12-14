@@ -8,6 +8,7 @@
 	import { page } from '$app/stores';
 	import Icon from '@iconify/svelte';
 	import CorrectionProgressBar from '$lib/components/CorrectionProgressBar/CorrectionProgressBar.svelte';
+	import ReviewerPayoutOfferNotice from '$lib/components/ReviewerPayoutOffer/ReviewerPayoutOfferNotice.svelte';
 
 	interface Props {
 		data: PageData;
@@ -80,6 +81,14 @@
 		</div>
 
 		{#if !data.isSuperUserView}
+			<!-- What reviewing pays, shown before the reviewer decides -->
+			<div class="mx-auto mb-6 max-w-xl">
+				<ReviewerPayoutOfferNotice
+					offer={data.payoutOffer}
+					accountReady={data.payoutAccountReady}
+				/>
+			</div>
+
 			<!-- Action Buttons -->
 			<div class="flex flex-col sm:flex-row justify-center gap-4">
 				<button

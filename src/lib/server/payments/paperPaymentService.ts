@@ -14,6 +14,7 @@ import type {
 import { emitEvent } from '$lib/services/EventService';
 import { getPaperPaymentConfig } from './paymentConfig';
 import { getStripeClient } from './stripeClient';
+import { enforceRefundAfterPayoutPolicy } from './refundPolicyService';
 
 export const STANDALONE_SUBMISSION_PURPOSE: PaymentAttemptPurpose = 'standalone_submission';
 export const DEFAULT_HUB_PAYMENT_POLICY: PaperPaymentPolicy = 'publication';
@@ -590,6 +591,9 @@ async function syncAttemptFromPaymentIntent(input: {
 	if (statusChanged) {
 		await emitPaymentStatusEvent(synced, paymentIntent);
 	}
+
+	// Refund policy: a refund after a reviewer was paid is recorded and reported.
+	await enforceRefundAfterPayoutPolicy({ attempt: synced, charge: latestCharge, stripeEventId });
 
 	return synced;
 }

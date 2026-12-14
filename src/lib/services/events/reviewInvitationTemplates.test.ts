@@ -116,4 +116,43 @@ describe('review invitation event templates', () => {
 			});
 		}
 	);
+
+	describe('payout in the invitation', () => {
+		const offer = { amountCents: 8000, currency: 'brl', payableRound: 2 };
+
+		function withPayout(role: string, reviewerPayout: unknown) {
+			const context = contextFor('review.invitation.created', role);
+			(context.event.metadata as Record<string, unknown>).reviewerPayout = reviewerPayout;
+			return context;
+		}
+
+		it('tells the invited reviewer what the review pays', async () => {
+			const notification = await getEventNotificationTemplate('review.invitation.created')?.(
+				withPayout('reviewer', offer)
+			);
+			const email = await getEventEmailTemplate('review.invitation.created')?.(
+				withPayout('reviewer', offer)
+			);
+
+			expect(notification?.content).toContain('You will receive R$80.00');
+			expect(notification?.content).toContain('round 2');
+			expect(email?.text).toContain('You will receive R$80.00');
+		});
+
+		it('says nothing about pay when the paper funds no payout', async () => {
+			const notification = await getEventNotificationTemplate('review.invitation.created')?.(
+				withPayout('reviewer', null)
+			);
+
+			expect(notification?.content).not.toContain('You will receive');
+		});
+
+		it('does not show the payout to the editor', async () => {
+			const notification = await getEventNotificationTemplate('review.invitation.created')?.(
+				withPayout('editor', offer)
+			);
+
+			expect(notification?.content).not.toContain('You will receive');
+		});
+	});
 });

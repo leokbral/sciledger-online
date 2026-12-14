@@ -87,6 +87,8 @@ export async function createReviewerTransfer(
 		reviewerId: string;
 		reviewId: string;
 		reviewRound: number;
+		/** Charge that funds the transfer (required by Stripe for Brazil). */
+		sourceChargeId: string;
 		idempotencyKey: string;
 	}
 ): Promise<Stripe.Transfer> {
@@ -95,6 +97,7 @@ export async function createReviewerTransfer(
 			amount: input.amount,
 			currency: input.currency ?? getReviewerPayoutCurrency(),
 			destination: input.destinationAccountId,
+			source_transaction: input.sourceChargeId,
 			metadata: {
 				paperId: input.paperId,
 				reviewerId: input.reviewerId,
