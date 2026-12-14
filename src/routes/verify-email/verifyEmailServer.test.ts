@@ -3,8 +3,7 @@ import { hashEmailVerificationToken } from '$lib/server/auth/emailVerification';
 
 const mocks = vi.hoisted(() => ({
 	startMongo: vi.fn(),
-	findOne: vi.fn(),
-	save: vi.fn()
+	findOneAndUpdate: vi.fn()
 }));
 
 vi.mock('$lib/db/mongooseConnection', () => ({
@@ -13,7 +12,7 @@ vi.mock('$lib/db/mongooseConnection', () => ({
 
 vi.mock('$lib/db/models/User', () => ({
 	default: {
-		findOne: mocks.findOne
+		findOneAndUpdate: mocks.findOneAndUpdate
 	}
 }));
 
@@ -22,14 +21,13 @@ function createRequestEvent(token?: string) {
 	if (token) {
 		url.searchParams.set('token', token);
 	}
-	return { url } as any;
+	return { url, request: new Request(url) } as any;
 }
 
 describe('email verification endpoint', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		mocks.startMongo.mockResolvedValue(undefined);
-		mocks.save.mockResolvedValue(undefined);
 	});
 
 	it('verifies a user with a valid token and removes token fields', async () => {
@@ -41,9 +39,14 @@ describe('email verification endpoint', () => {
 			emailVerificationTokenHash: hashEmailVerificationToken(token),
 			emailVerificationExpiresAt: new Date('2026-07-10T13:00:00.000Z'),
 			updatedAt: '',
-			save: mocks.save
+			save: vi.fn()
 		};
-		mocks.findOne.mockResolvedValue(user);
+		mocks.findOneAndUpdate.mockImplementation(async (_filter, update) => {
+			Object.assign(user, update.$set);
+			user.emailVerificationTokenHash = undefined as any;
+			user.emailVerificationExpiresAt = undefined as any;
+			return user;
+		});
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date('2026-07-10T12:00:00.000Z'));
 
@@ -54,35 +57,33 @@ describe('email verification endpoint', () => {
 			location: '/verify-email/success'
 		});
 
-		expect(mocks.findOne).toHaveBeenCalledWith({
-			emailVerificationTokenHash: hashEmailVerificationToken(token)
-		});
+		expect(mocks.findOneAndUpdate).toHaveBeenCalledWith(
+			expect.objectContaining({ emailVerificationTokenHash: hashEmailVerificationToken(token) }),
+			expect.anything(),
+			expect.anything()
+		);
 		expect(user.emailVerified).toBe(true);
 		expect(user.emailVerifiedAt).toBeInstanceOf(Date);
-		expect(user.verificationSource).toBe('register');
+		expect(user.verificationSource).toBe('email_confirmed');
 		expect(user.emailVerificationTokenHash).toBeUndefined();
 		expect(user.emailVerificationExpiresAt).toBeUndefined();
-		expect(mocks.save).toHaveBeenCalled();
+		expect(user.save).not.toHaveBeenCalled();
 		vi.useRealTimers();
 	});
 
 	it('rejects an invalid token', async () => {
-		mocks.findOne.mockResolvedValue(null);
+		mocks.findOneAndUpdate.mockResolvedValue(null);
 		const { GET } = await import('./+server');
 
 		await expect(GET(createRequestEvent('invalid-token'))).rejects.toMatchObject({
 			status: 400
 		});
-		expect(mocks.save).not.toHaveBeenCalled();
+		expect(mocks.findOneAndUpdate).toHaveBeenCalledOnce();
 	});
 
 	it('rejects an expired token', async () => {
 		const token = 'expired-token';
-		mocks.findOne.mockResolvedValue({
-			emailVerificationTokenHash: hashEmailVerificationToken(token),
-			emailVerificationExpiresAt: new Date('2026-07-10T11:00:00.000Z'),
-			save: mocks.save
-		});
+		mocks.findOneAndUpdate.mockResolvedValue(null);
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date('2026-07-10T12:00:00.000Z'));
 		const { GET } = await import('./+server');
@@ -90,7 +91,7 @@ describe('email verification endpoint', () => {
 		await expect(GET(createRequestEvent(token))).rejects.toMatchObject({
 			status: 400
 		});
-		expect(mocks.save).not.toHaveBeenCalled();
+		expect(mocks.findOneAndUpdate).toHaveBeenCalledOnce();
 		vi.useRealTimers();
 	});
 });

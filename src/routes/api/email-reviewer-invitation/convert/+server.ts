@@ -64,14 +64,7 @@ async function emitHubInvitationAcceptedEvent(options: {
 	hubName: string;
 	paperId?: string | null;
 }) {
-	const {
-		managerId,
-		reviewerId,
-		reviewerName,
-		hubId,
-		hubName,
-		paperId
-	} = options;
+	const { managerId, reviewerId, reviewerName, hubId, hubName, paperId } = options;
 
 	const recipients = [...new Set([managerId, reviewerId].filter(Boolean))];
 	if (recipients.length === 0) {

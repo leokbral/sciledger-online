@@ -39,10 +39,9 @@
 	let emailInvite = $state('');
 	let customDeadlineDays = $state(15);
 
-	let availableSlotsCount = $derived(
-		reviewSlots.filter((slot) => slot.status === 'available' || slot.status === 'declined').length
+	let occupiedSlotsCount = $derived(
+		reviewSlots.filter((slot) => slot.status === 'occupied').length
 	);
-	let occupiedSlotsCount = $derived(reviewSlots.filter((slot) => slot.status === 'occupied').length);
 	let maxSlots = $derived(reviewSlots.length || 3);
 
 	function reviewerMatchesList(reviewer: User, ids: string[]) {
@@ -97,7 +96,9 @@
 		});
 	}
 
-	function formatInvitationIssues(skipped: Array<{ reviewerId: string; reasons: string[]; existingInvitation?: any }> = []) {
+	function formatInvitationIssues(
+		skipped: Array<{ reviewerId: string; reasons: string[]; existingInvitation?: any }> = []
+	) {
 		const duplicate = skipped.find((entry) => entry.existingInvitation?.invitation);
 		if (duplicate?.existingInvitation) {
 			const details = duplicate.existingInvitation;
@@ -221,14 +222,20 @@
 				openModal = false;
 			} else {
 				toaster.warning({
-					title: data.error === 'Reviewer already invited for this paper' ? 'Reviewer already invited' : 'Error',
+					title:
+						data.error === 'Reviewer already invited for this paper'
+							? 'Reviewer already invited'
+							: 'Error',
 					description:
 						formatInvitationIssues(data.skipped) || data.error || 'Failed to send invitation'
 				});
 			}
 		} catch (error) {
 			console.error('Error sending email invitation:', error);
-			toaster.error({ title: 'Error', description: 'An error occurred while sending the invitation' });
+			toaster.error({
+				title: 'Error',
+				description: 'An error occurred while sending the invitation'
+			});
 		} finally {
 			loading = false;
 		}
@@ -249,7 +256,9 @@
 		<div class="p-6">
 			<h3 class="text-2xl font-bold mb-4">Invite Reviewers to Review Paper</h3>
 
-			<div class="mb-6 p-4 bg-surface-50 dark:bg-surface-800 rounded-lg border border-surface-200 dark:border-surface-700">
+			<div
+				class="mb-6 p-4 bg-surface-50 dark:bg-surface-800 rounded-lg border border-surface-200 dark:border-surface-700"
+			>
 				<div class="flex items-center justify-between mb-3">
 					<h4 class="font-semibold text-surface-900 dark:text-surface-100">Review Slots Status</h4>
 					<span class="text-sm text-surface-600 dark:text-surface-400">
@@ -263,10 +272,10 @@
 						<div
 							class="flex-1 h-12 rounded-lg border-2 flex items-center justify-center font-semibold text-sm
 								{slot?.status === 'occupied'
-									? 'bg-green-100 border-green-500 text-green-700 dark:bg-green-900 dark:text-green-200'
-									: slot?.status === 'pending'
-										? 'bg-yellow-100 border-yellow-500 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200'
-										: 'bg-surface-100 border-surface-300 text-surface-500 dark:bg-surface-700 dark:border-surface-600'}"
+								? 'bg-green-100 border-green-500 text-green-700 dark:bg-green-900 dark:text-green-200'
+								: slot?.status === 'pending'
+									? 'bg-yellow-100 border-yellow-500 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200'
+									: 'bg-surface-100 border-surface-300 text-surface-500 dark:bg-surface-700 dark:border-surface-600'}"
 						>
 							{#if slot?.status === 'occupied'}
 								<Icon icon="mdi:check-circle" class="size-5 mr-1" />
@@ -297,13 +306,19 @@
 					</div>
 				</div>
 
-				<div class="mt-3 p-2 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded text-sm text-blue-700 dark:text-blue-300">
-					You can invite as many reviewers as you want. The first {maxSlots} to accept will occupy the review slots.
+				<div
+					class="mt-3 p-2 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded text-sm text-blue-700 dark:text-blue-300"
+				>
+					You can invite as many reviewers as you want. The first {maxSlots} to accept will occupy the
+					review slots.
 				</div>
 
 				{#if currentPendingReviewers.length > 0}
-					<div class="mt-3 p-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded text-sm text-amber-700 dark:text-amber-300">
-						{currentPendingReviewers.length} reviewer(s) with pending invitations are hidden from the selection list.
+					<div
+						class="mt-3 p-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded text-sm text-amber-700 dark:text-amber-300"
+					>
+						{currentPendingReviewers.length} reviewer(s) with pending invitations are hidden from the
+						selection list.
 					</div>
 				{/if}
 			</div>
@@ -332,12 +347,15 @@
 			{#if activeTab === 'hub'}
 				{#if availableReviewers.length === 0}
 					<p class="text-surface-600 mb-4">
-						There are no eligible hub reviewers available right now. Assigned, pending, author, co-author, and submitter accounts are excluded from this list.
+						There are no eligible hub reviewers available right now. Assigned, pending, author,
+						co-author, and submitter accounts are excluded from this list.
 					</p>
 				{:else}
 					<div class="flex items-center justify-between mb-4 text-surface-600">
 						<p>Select reviewers from your hub to invite them to review this paper:</p>
-						<span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-semibold bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-200">
+						<span
+							class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-semibold bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-200"
+						>
 							<Icon icon="mdi:account-multiple" class="size-4" />
 							Selected: {selectedReviewers.length}
 						</span>
@@ -345,7 +363,9 @@
 
 					<div class="mb-4 p-4 bg-primary-50 dark:bg-primary-900/20 rounded-lg">
 						<label class="block mb-2">
-							<span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Review Deadline (days)</span>
+							<span class="text-sm font-semibold text-gray-700 dark:text-gray-300"
+								>Review Deadline (days)</span
+							>
 							<p class="text-xs text-gray-600 dark:text-gray-400 mb-2">
 								Set the number of days reviewers will have to complete the review after accepting
 							</p>
@@ -358,16 +378,16 @@
 									class="input w-32 text-center"
 									placeholder="15"
 								/>
-								<span class="text-sm text-gray-600 dark:text-gray-400">
-									days from acceptance
-								</span>
+								<span class="text-sm text-gray-600 dark:text-gray-400"> days from acceptance </span>
 							</div>
 						</label>
 					</div>
 
 					<div class="space-y-2 mb-6 max-h-96 overflow-y-auto">
 						{#each availableReviewers as reviewer}
-							<label class="flex items-center gap-3 p-3 rounded-lg hover:bg-surface-100 cursor-pointer">
+							<label
+								class="flex items-center gap-3 p-3 rounded-lg hover:bg-surface-100 cursor-pointer"
+							>
 								<input
 									type="checkbox"
 									checked={selectedReviewers.includes(reviewer.id || reviewer._id)}
@@ -382,7 +402,9 @@
 											class="w-10 h-10 rounded-full"
 										/>
 									{:else}
-										<div class="w-10 h-10 rounded-full bg-primary-500 flex items-center justify-center text-white font-bold">
+										<div
+											class="w-10 h-10 rounded-full bg-primary-500 flex items-center justify-center text-white font-bold"
+										>
 											{reviewer.firstName[0]}{reviewer.lastName[0]}
 										</div>
 									{/if}
@@ -425,7 +447,9 @@
 							<div>
 								<p class="font-semibold text-primary-900 mb-1">Invite a Reviewer by Email</p>
 								<p class="text-sm text-primary-700">
-									Send an invitation to someone who doesn't have an account yet. They will receive an email with a registration link to join the platform as a reviewer for this hub and paper.
+									Send an invitation to someone who doesn't have an account yet. They will receive
+									an email with a registration link to join the platform as a reviewer for this hub
+									and paper.
 								</p>
 							</div>
 						</div>

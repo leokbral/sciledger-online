@@ -82,7 +82,9 @@ describe('POST /api/account/email-change/resend', () => {
 	it('enforces the 60 second cooldown', async () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date('2026-07-10T12:00:00.000Z'));
-		const user = createCurrentUser({ pendingEmailLastSentAt: new Date('2026-07-10T11:59:30.000Z') });
+		const user = createCurrentUser({
+			pendingEmailLastSentAt: new Date('2026-07-10T11:59:30.000Z')
+		});
 		mocks.findOne.mockResolvedValue(user);
 		const { POST } = await import('./+server');
 
@@ -98,7 +100,9 @@ describe('POST /api/account/email-change/resend', () => {
 	it('renews the token hash, resends the email, and updates the cooldown timestamp once it has elapsed', async () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date('2026-07-10T12:00:00.000Z'));
-		const user = createCurrentUser({ pendingEmailLastSentAt: new Date('2026-07-10T11:58:00.000Z') });
+		const user = createCurrentUser({
+			pendingEmailLastSentAt: new Date('2026-07-10T11:58:00.000Z')
+		});
 		mocks.findOne.mockResolvedValue(user);
 		const { POST } = await import('./+server');
 

@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import Users from '$lib/db/models/User';
+import { hasVerifiedContact } from '$lib/server/auth/verifiedContact';
 import { env } from '$env/dynamic/private';
 import { createEmailLayout, type EmailDetail } from '$lib/services/emailDesignSystem';
 
@@ -15,6 +16,8 @@ type UserLookup = {
 	email: string;
 	firstName?: string;
 	lastName?: string;
+	emailVerified?: boolean;
+	verificationSource?: string;
 };
 
 type EmailPayload = {
@@ -94,11 +97,11 @@ export class PaperLifecycleEmailService {
 		}
 
 		const users = (await Users.find({ id: { $in: uniqueIds } })
-			.select('id firstName lastName email')
+			.select('id firstName lastName email emailVerified verificationSource')
 			.lean()) as UserLookup[];
 
 		return users
-			.filter((user) => user?.email)
+			.filter((user) => hasVerifiedContact(user))
 			.map((user) => ({
 				id: String(user.id),
 				email: String(user.email),

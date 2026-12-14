@@ -13,7 +13,9 @@ describe('UserSessionSchema TTL index', () => {
 	it('declares a TTL index on expiresAt with expireAfterSeconds: 0, through the schema', () => {
 		const indexes = getIndexes();
 
-		const ttlIndex = indexes.find(([fields]) => Object.keys(fields).length === 1 && fields.expiresAt === 1);
+		const ttlIndex = indexes.find(
+			([fields]) => Object.keys(fields).length === 1 && fields.expiresAt === 1
+		);
 
 		expect(ttlIndex).toBeDefined();
 		const [, options] = ttlIndex as IndexTuple;

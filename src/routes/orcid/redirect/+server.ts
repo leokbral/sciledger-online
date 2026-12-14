@@ -9,10 +9,10 @@ import { isSecureRequest } from '$lib/server/auth/sessionCookie';
 
 /**
  * Rota para iniciar o fluxo OAuth 2.0 com ORCID
- * 
+ *
  * Este endpoint redireciona o usuário para a página de autorização do ORCID
  * onde ele poderá fazer login e autorizar o acesso aos seus dados.
- * 
+ *
  * Fluxo:
  * 1. Usuário clica em "Login com ORCID"
  * 2. É redirecionado para esta rota
@@ -30,7 +30,11 @@ export const GET: RequestHandler = async ({ url, request, cookies, locals }) => 
 	const returnTo = locals.user ? '/' : hubLoginReturnTo(url.searchParams);
 	if (returnTo !== '/') {
 		cookies.set(AUTH_RETURN_TO_COOKIE, returnTo, {
-			path: '/', httpOnly: true, sameSite: 'lax', secure: isSecureRequest(url, request), maxAge: 3600
+			path: '/',
+			httpOnly: true,
+			sameSite: 'lax',
+			secure: isSecureRequest(url, request),
+			maxAge: 3600
 		});
 	}
 

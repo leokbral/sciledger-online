@@ -26,7 +26,14 @@ function validDates(values: unknown[]): Date[] {
  * RECORDED logins, not a claim that historical session data is complete.
  */
 export async function getUserLoginHistory(users: LoginUser[]): Promise<Map<string, LoginDates>> {
-	const ids = [...new Set(users.flatMap((user) => [user.id, user._id]).filter(Boolean).map(String))];
+	const ids = [
+		...new Set(
+			users
+				.flatMap((user) => [user.id, user._id])
+				.filter(Boolean)
+				.map(String)
+		)
+	];
 	if (ids.length === 0) return new Map();
 
 	const sessions = await UserSession.aggregate<{

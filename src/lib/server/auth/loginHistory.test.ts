@@ -14,13 +14,23 @@ describe('recorded login history', () => {
 			{ _id: 'internal-id', firstLoginAt, lastLoginAt: firstLoginAt },
 			{ _id: 'public-id', firstLoginAt: lastLoginAt, lastLoginAt }
 		]);
-		const result = await getUserLoginHistory([{
-			id: 'public-id', _id: 'internal-id', firstLoginAt: '2026-02-01T12:00:00Z'
-		}]);
+		const result = await getUserLoginHistory([
+			{
+				id: 'public-id',
+				_id: 'internal-id',
+				firstLoginAt: '2026-02-01T12:00:00Z'
+			}
+		]);
 		expect(result.get('public-id')).toEqual({ firstLoginAt, lastLoginAt });
 		expect(mocks.aggregate).toHaveBeenCalledWith([
 			{ $match: { userId: { $in: ['public-id', 'internal-id'] } } },
-			{ $group: { _id: '$userId', firstLoginAt: { $min: '$createdAt' }, lastLoginAt: { $max: '$createdAt' } } }
+			{
+				$group: {
+					_id: '$userId',
+					firstLoginAt: { $min: '$createdAt' },
+					lastLoginAt: { $max: '$createdAt' }
+				}
+			}
 		]);
 	});
 
@@ -39,10 +49,12 @@ describe('recorded login history', () => {
 
 	it('returns unknown dates for missing or invalid history', async () => {
 		const result = await getUserLoginHistory([
-			{ id: 'user-1' }, { id: 'user-2', firstLoginAt: 'invalid', lastLoginAt: null }
+			{ id: 'user-1' },
+			{ id: 'user-2', firstLoginAt: 'invalid', lastLoginAt: null }
 		]);
 		expect([...result.values()]).toEqual([
-			{ firstLoginAt: null, lastLoginAt: null }, { firstLoginAt: null, lastLoginAt: null }
+			{ firstLoginAt: null, lastLoginAt: null },
+			{ firstLoginAt: null, lastLoginAt: null }
 		]);
 	});
 

@@ -53,7 +53,9 @@ describe('login route persistent sessions', () => {
 			emailVerified: true,
 			password: hashPassword('correct-password')
 		});
-		mocks.respondWithSession.mockResolvedValue(new Response(JSON.stringify({ user: { id: 'user-1' } })));
+		mocks.respondWithSession.mockResolvedValue(
+			new Response(JSON.stringify({ user: { id: 'user-1' } }))
+		);
 	});
 
 	it('creates a normal session when rememberMe is false', async () => {

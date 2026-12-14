@@ -20,7 +20,7 @@
 	let formWarning = $state('');
 	let processing = false;
 
-	async function submit(event: unknown) {
+	async function submit() {
 		const response = await post(`/reset/${email}`, { email, password, verificationCode });
 
 		if (response.user) {
@@ -41,7 +41,7 @@
 			alt="SciLedger"
 			width="160"
 			height="47"
-			style="display: flex; align-self: center; align-self: flex-start; width: 160px; height: auto;"
+			style="display: flex; align-self: flex-start; width: 160px; height: auto;"
 		/>
 		<h3 style="font-weight: bold; color: white;align-self: flex-start;">Password Reset</h3>
 		<div class="input-section">

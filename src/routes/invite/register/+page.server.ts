@@ -26,6 +26,9 @@ export const load: PageServerLoad = async ({ url, fetch }) => {
 	} catch (error) {
 		if (isRedirect(error)) throw error;
 		console.error('Error loading invitation:', error);
-		throw redirect(302, '/invite/invalid?reason=' + encodeURIComponent('Failed to load invitation'));
+		throw redirect(
+			302,
+			'/invite/invalid?reason=' + encodeURIComponent('Failed to load invitation')
+		);
 	}
 };

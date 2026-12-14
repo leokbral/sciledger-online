@@ -4,6 +4,8 @@ import Users from '$lib/db/models/User';
 import { normalizeAndValidateEmail, normalizeEmail } from '$lib/server/auth/normalizeEmail';
 import {
 	getEmailChangeConfirmationUrl,
+	getEmailChangeCooldownSeconds,
+	isEmailChangeCooldownActive,
 	prepareEmailChange,
 	sendEmailChangeConfirmation
 } from '$lib/server/auth/emailChange';
@@ -32,6 +34,13 @@ export const POST: RequestHandler = async ({ request, url, locals }) => {
 
 	if (normalizedEmail === normalizeEmail(user.email)) {
 		return json({ error: 'New email must be different from your current email.' }, { status: 400 });
+	}
+	if (isEmailChangeCooldownActive(user.pendingEmailLastSentAt)) {
+		const retryAfterSeconds = getEmailChangeCooldownSeconds(user.pendingEmailLastSentAt);
+		return json(
+			{ error: 'Please wait before requesting another confirmation email.', retryAfterSeconds },
+			{ status: 429 }
+		);
 	}
 
 	const existingUser = await Users.findOne({ email: normalizedEmail });
@@ -64,11 +73,25 @@ export const POST: RequestHandler = async ({ request, url, locals }) => {
 	// logging system in the meantime. Payload to record: { userId: user.id,
 	// previousEmail: user.email, pendingEmail: normalizedEmail, timestamp: new Date() }.
 
-	await sendEmailChangeConfirmation({
-		to: normalizedEmail,
-		firstName: user.firstName,
-		confirmationUrl: getEmailChangeConfirmationUrl(url.origin, prepared.token)
-	});
+	try {
+		await sendEmailChangeConfirmation({
+			to: normalizedEmail,
+			firstName: user.firstName,
+			confirmationUrl: getEmailChangeConfirmationUrl(url.origin, prepared.token)
+		});
+	} catch (error) {
+		console.error('Failed to send email-change confirmation:', error);
+		await Users.updateOne(
+			{ id: user.id, pendingEmailTokenHash: prepared.pendingEmailTokenHash },
+			{
+				$unset: { pendingEmailTokenHash: '', pendingEmailExpiresAt: '', pendingEmailLastSentAt: '' }
+			}
+		);
+		return json(
+			{ error: 'Could not send the confirmation email. Please try again.' },
+			{ status: 502 }
+		);
+	}
 
 	return json({
 		success: true,

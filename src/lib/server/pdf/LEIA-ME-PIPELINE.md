@@ -31,19 +31,19 @@ GET /api/papers/:id/pdf?template=v3-1col
 
 ## Arquivos
 
-| Arquivo | Papel |
-| --- | --- |
-| `qr.ts` | Gerador de QR sem dependências (ISO/IEC 18004, modo byte, v1–v10, ECC L/M/Q/H). Saída em SVG. |
-| `autolink.ts` | Transforma URL, DOI e e-mail escritos como texto em `<a href>` — sem isso o Chromium não cria a anotação de link no PDF. |
+| Arquivo                      | Papel                                                                                                                               |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `qr.ts`                      | Gerador de QR sem dependências (ISO/IEC 18004, modo byte, v1–v10, ECC L/M/Q/H). Saída em SVG.                                       |
+| `autolink.ts`                | Transforma URL, DOI e e-mail escritos como texto em `<a href>` — sem isso o Chromium não cria a anotação de link no PDF.            |
 | `enhanceReferencesInPage.ts` | Referências cruzadas, rodando **dentro do Chromium** com a mesma lógica da web: `[3]` ➜ salto para a referência 3, e `↩` de volta. |
-| `crossReference.ts` | Só o número impresso de cada referência (`[3] Smith…` ➜ `<li value="3">`). |
-| `fixPdfDestinations.ts` | Corrige as coordenadas dos destinos: o Chromium as grava ignorando a margem superior da página. |
-| `normalizeArticleHtml.ts` | Traduz o HTML do mammoth/DTH para as classes que os templates estilizam. |
-| `inlineArticleImages.ts` | Lê as imagens do GridFS e as embute como `data:` URI. |
-| `articleViewModel.ts` | Camada **pura** paper ➜ tokens. Não toca no banco. |
-| `resolveArticleData.ts` | Camada **de banco**. Faz as buscas e chama a camada pura. |
-| `renderArticlePdf.ts` | Registro das 4 variantes, margens por variante e a chamada do Playwright. |
-| `article-template*.tpl.html` | Os 4 templates. Conhecem apenas `{{TOKENS}}`. |
+| `crossReference.ts`          | Só o número impresso de cada referência (`[3] Smith…` ➜ `<li value="3">`).                                                          |
+| `fixPdfDestinations.ts`      | Corrige as coordenadas dos destinos: o Chromium as grava ignorando a margem superior da página.                                     |
+| `normalizeArticleHtml.ts`    | Traduz o HTML do mammoth/DTH para as classes que os templates estilizam.                                                            |
+| `inlineArticleImages.ts`     | Lê as imagens do GridFS e as embute como `data:` URI.                                                                               |
+| `articleViewModel.ts`        | Camada **pura** paper ➜ tokens. Não toca no banco.                                                                                  |
+| `resolveArticleData.ts`      | Camada **de banco**. Faz as buscas e chama a camada pura.                                                                           |
+| `renderArticlePdf.ts`        | Registro das 4 variantes, margens por variante e a chamada do Playwright.                                                           |
+| `article-template*.tpl.html` | Os 4 templates. Conhecem apenas `{{TOKENS}}`.                                                                                       |
 
 ## Como testar
 
@@ -52,30 +52,30 @@ Na página de um artigo **publicado** (`/publish/published/<slug>`) existe a bar
 
 Direto pela URL:
 
-| URL | O que faz |
-| --- | --- |
-| `/api/papers/<id>/pdf` | Baixa o PDF (template `v3-1col`) |
-| `/api/papers/<id>/pdf?inline=1` | Abre no navegador em vez de baixar |
+| URL                                     | O que faz                                                  |
+| --------------------------------------- | ---------------------------------------------------------- |
+| `/api/papers/<id>/pdf`                  | Baixa o PDF (template `v3-1col`)                           |
+| `/api/papers/<id>/pdf?inline=1`         | Abre no navegador em vez de baixar                         |
 | `/api/papers/<id>/pdf?template=v2-2col` | Escolhe a variante (`v1`, `v2-1col`, `v2-2col`, `v3-1col`) |
-| `/api/papers/<id>/pdf?debug=html` | Devolve o HTML preenchido — inspecione com o DevTools |
-| `/api/papers/<id>/pdf?debug=json` | Só o diagnóstico da extração |
-| `/api/papers/<id>/pdf?draft=1` | Permite exportar um manuscrito ainda não publicado |
+| `/api/papers/<id>/pdf?debug=html`       | Devolve o HTML preenchido — inspecione com o DevTools      |
+| `/api/papers/<id>/pdf?debug=json`       | Só o diagnóstico da extração                               |
+| `/api/papers/<id>/pdf?draft=1`          | Permite exportar um manuscrito ainda não publicado         |
 
 O diagnóstico responde "por que faltou X":
 
 ```json
 {
-  "authors": 3,          // 0 aqui = nem snapshot nem perfil foram encontrados
-  "affiliations": 3,
-  "sections": 4,         // 0 = o corpo não tem <h1>/<h2>
-  "figures": 1,
-  "imagesInlined": 1,
-  "imagesMissing": [],   // ids que não estão no GridFS
-  "references": 4,
-  "citationLinks": 6,          // marcadores [N] do texto que viraram link
-  "referencesAnchored": 4,     // entradas encontradas e ancoradas
-  "citationsWithoutEntry": [], // citou [9] mas não existe referência 9
-  "referencesSource": "both"   // body | citations | both | none
+	"authors": 3, // 0 aqui = nem snapshot nem perfil foram encontrados
+	"affiliations": 3,
+	"sections": 4, // 0 = o corpo não tem <h1>/<h2>
+	"figures": 1,
+	"imagesInlined": 1,
+	"imagesMissing": [], // ids que não estão no GridFS
+	"references": 4,
+	"citationLinks": 6, // marcadores [N] do texto que viraram link
+	"referencesAnchored": 4, // entradas encontradas e ancoradas
+	"citationsWithoutEntry": [], // citou [9] mas não existe referência 9
+	"referencesSource": "both" // body | citations | both | none
 }
 ```
 
@@ -106,13 +106,13 @@ Referências vindas do DOCX chegam como texto corrido — o endereço aparece, m
 não clica. `autolink.ts` roda sobre corpo, resumo, referências, citação e
 disponibilidade de dados e reconhece:
 
-| Escrito assim | Vira |
-| --- | --- |
-| `https://doi.org/10.1038/s41562-021-01057-0.` | link (o ponto final fica de fora) |
-| `doi:10.1126/science.abc1234` | `https://doi.org/10.1126/science.abc1234` |
-| `10.1371/journal.pone.0229123` | `https://doi.org/10.1371/journal.pone.0229123` |
-| `www.sciledger.org` | `https://www.sciledger.org` |
-| `l.cabral@ufrn.br` | `mailto:` |
+| Escrito assim                                 | Vira                                           |
+| --------------------------------------------- | ---------------------------------------------- |
+| `https://doi.org/10.1038/s41562-021-01057-0.` | link (o ponto final fica de fora)              |
+| `doi:10.1126/science.abc1234`                 | `https://doi.org/10.1126/science.abc1234`      |
+| `10.1371/journal.pone.0229123`                | `https://doi.org/10.1371/journal.pone.0229123` |
+| `www.sciledger.org`                           | `https://www.sciledger.org`                    |
+| `l.cabral@ufrn.br`                            | `mailto:`                                      |
 
 O rótulo mantém o que o autor escreveu; só o `href` é normalizado. Nunca linka
 dentro de uma tag nem dentro de um `<a>` que já existe — âncora aninhada é HTML
@@ -150,12 +150,12 @@ A web nunca teve esse problema porque ela **procura no documento**:
 Os templates marcam o corpo com `class="paper-content"` e a lista com
 `class="paper-references"` — os mesmos ganchos da página web.
 
-| No texto | Vira |
-| --- | --- |
-| `[3]` | `<a class="xref" id="paper-cite-3-1" href="#ref-3">3</a>` |
-| `[1,2]` | dois links; a vírgula continua texto |
-| `[2–4]` | as pontas viram link; o travessão continua texto |
-| `<a href="#ref-3">` vindo do Word | aproveitado, só ganha o `id` |
+| No texto                          | Vira                                                      |
+| --------------------------------- | --------------------------------------------------------- |
+| `[3]`                             | `<a class="xref" id="paper-cite-3-1" href="#ref-3">3</a>` |
+| `[1,2]`                           | dois links; a vírgula continua texto                      |
+| `[2–4]`                           | as pontas viram link; o travessão continua texto          |
+| `<a href="#ref-3">` vindo do Word | aproveitado, só ganha o `id`                              |
 
 Grupos (`[1,2]`, `[2–4]`) são acréscimo meu: a web só reconhece `[3]` sozinho.
 O resto é igual — mesmos seletores, mesmo `TreeWalker`, mesmos ids, mesmas setinhas.
@@ -228,7 +228,7 @@ falta criá-la. O que ela precisa fazer:
 O digest é o SHA-256 da serialização canônica de `{id, título, DOI, autores,
 sequência de transições}`. Mudou qualquer um desses campos depois da publicação,
 o número muda por inteiro e a conferência falha. É isso que torna o histórico
-*tamper-evident*: o PDF impresso carrega uma prova verificável do processo
+_tamper-evident_: o PDF impresso carrega uma prova verificável do processo
 editorial, e não a promessa de que ele aconteceu.
 
 ## O que ainda falta

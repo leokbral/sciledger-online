@@ -91,9 +91,7 @@ describe('POST /api/account/username', () => {
 
 	it('refuses a name another account holds', async () => {
 		const user = userDoc();
-		mocks.findOne
-			.mockResolvedValueOnce(user)
-			.mockReturnValueOnce(leanOne({ id: 'someone-else' }));
+		mocks.findOne.mockResolvedValueOnce(user).mockReturnValueOnce(leanOne({ id: 'someone-else' }));
 		const { POST } = await import('./+server');
 
 		const response = await POST(postEvent({ username: '@grace' }));

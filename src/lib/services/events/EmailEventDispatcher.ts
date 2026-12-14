@@ -8,11 +8,14 @@ import type {
 } from '$lib/types/EventService';
 import { getEventEmailTemplate } from './templates';
 import { isOrcidPlaceholderEmail } from '$lib/helpers/orcidPlaceholderEmail';
+import { hasVerifiedContact } from '$lib/server/auth/verifiedContact';
 
 type UserEmailLookup = {
 	id?: string;
 	_id?: string;
 	email?: string;
+	emailVerified?: boolean;
+	verificationSource?: string;
 };
 
 /**
@@ -90,7 +93,7 @@ export class EmailEventDispatcher implements EventDispatcher {
 			const user = (await Users.findOne({
 				$or: [{ id: recipient.userId }, { _id: recipient.userId }]
 			})
-				.select('id email')
+				.select('id email emailVerified verificationSource')
 				.lean()) as UserEmailLookup | null;
 
 			if (!user?.email) {
@@ -109,6 +112,15 @@ export class EmailEventDispatcher implements EventDispatcher {
 					status: 'skipped',
 					recipientId: recipient.userId,
 					reason: 'recipient_email_undeliverable'
+				});
+				continue;
+			}
+			if (!hasVerifiedContact(user)) {
+				results.push({
+					channel: this.channel,
+					status: 'skipped',
+					recipientId: recipient.userId,
+					reason: 'recipient_email_unverified'
 				});
 				continue;
 			}

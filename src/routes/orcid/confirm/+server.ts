@@ -12,6 +12,7 @@ import {
 	isOrcidSignupExpired,
 	serializeExpiredOrcidSignupCookie
 } from '$lib/server/auth/orcidSignupClaim';
+import { hasVerifiedContact } from '$lib/server/auth/verifiedContact';
 
 /**
  * Finishes an ORCID sign-up whose e-mail had to be confirmed.
@@ -32,15 +33,20 @@ import {
 async function finishSignup(request: Request, url: URL): Promise<Response> {
 	const token = url.searchParams.get('token');
 	if (!token) {
-		throw redirect(302, '/login?error=orcid_confirm_invalid');
+		throw redirect(302, '/verify-email/invalid');
 	}
 
 	await start_mongo();
 
-	const claim = await OrcidSignupClaim.findOne({ tokenHash: hashOrcidSignupToken(token) });
+	// Consume the token atomically before creating or linking an account.
+	const claim = await OrcidSignupClaim.findOneAndUpdate(
+		{ tokenHash: hashOrcidSignupToken(token), expiresAt: { $gt: new Date() } },
+		{ $unset: { tokenHash: '' } },
+		{ new: false }
+	);
 
 	if (!claim || !claim.pendingEmail || isOrcidSignupExpired(claim.expiresAt)) {
-		throw redirect(302, '/login?error=orcid_confirm_expired');
+		throw redirect(302, '/verify-email/invalid');
 	}
 
 	const email = String(claim.pendingEmail);
@@ -50,13 +56,25 @@ async function finishSignup(request: Request, url: URL): Promise<Response> {
 	// the link sat unopened. Then there is nothing left to do but log them in.
 	const alreadyLinked = await Users.findOne({ orcid });
 	if (alreadyLinked) {
+		if (!hasVerifiedContact(alreadyLinked)) {
+			const collision = await Users.findOne({ email, id: { $ne: alreadyLinked.id } });
+			if (collision) throw redirect(302, '/login?error=orcid_confirm_email_in_use');
+			alreadyLinked.email = email;
+			alreadyLinked.emailVerified = true;
+			alreadyLinked.emailVerifiedAt = new Date();
+			alreadyLinked.verificationSource = 'orcid_email_confirmed';
+			await alreadyLinked.save();
+		}
 		await OrcidSignupClaim.deleteOne({ id: claim.id });
-		return respondWithRedirect(alreadyLinked, request, url, '/');
+		return respondWithRedirect(alreadyLinked, request, url, '/verify-email/success');
 	}
 
 	const existingUser = await Users.findOne({ email });
 
 	if (existingUser) {
+		if (existingUser.orcid && existingUser.orcid !== orcid) {
+			throw redirect(302, '/login?error=orcid_confirm_email_in_use');
+		}
 		existingUser.orcid = orcid;
 		// The address was already theirs; confirming it here proves they still
 		// control it, so it counts as verified from now on.
@@ -67,7 +85,7 @@ async function finishSignup(request: Request, url: URL): Promise<Response> {
 		await existingUser.save();
 		await OrcidSignupClaim.deleteOne({ id: claim.id });
 
-		return respondWithRedirect(existingUser, request, url, '/');
+		return respondWithRedirect(existingUser, request, url, '/verify-email/success');
 	}
 
 	const newUser = await createOrcidUser({
@@ -82,7 +100,7 @@ async function finishSignup(request: Request, url: URL): Promise<Response> {
 
 	// A brand-new account still has no country or birthday, so it goes through
 	// the profile screen once.
-	return respondWithRedirect(newUser, request, url, '/complete-profile');
+	return respondWithRedirect(newUser, request, url, '/verify-email/success?next=complete-profile');
 }
 
 async function respondWithRedirect(
@@ -97,7 +115,10 @@ async function respondWithRedirect(
 	const headers = new Headers(response.headers);
 	headers.set('Location', location === '/complete-profile' ? profileReturnTo(returnTo) : returnTo);
 	// The claim is consumed; drop the browser's pointer to it.
-	headers.append('set-cookie', serializeExpiredOrcidSignupCookie({ secure: isSecureRequest(url, request) }));
+	headers.append(
+		'set-cookie',
+		serializeExpiredOrcidSignupCookie({ secure: isSecureRequest(url, request) })
+	);
 
 	return new Response(null, { status: 302, headers });
 }

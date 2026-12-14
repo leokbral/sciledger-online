@@ -120,7 +120,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 
 		await smtpTransporter.verify();
-		const info = await smtpTransporter.sendMail({
+		await smtpTransporter.sendMail({
 			from: `"SciLedger Team" <${env.SMTP_USER}>`,
 			to: user.email,
 			subject: '🔐 Reset Password - SciLedger',

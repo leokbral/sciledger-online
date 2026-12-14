@@ -29,9 +29,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 
 	await start_mongo();
 
-	const owner = await Users.findOne({ username: validation.username })
-		.select('id')
-		.lean();
+	const owner = await Users.findOne({ username: validation.username }).select('id').lean();
 
 	// The caller's own current username counts as available: otherwise the form
 	// would report a conflict with themselves while they are still typing.

@@ -23,18 +23,21 @@ ORCID_SANDBOX=true
 ### 2. Obter Credenciais ORCID
 
 #### Ambiente de Desenvolvimento (Sandbox):
+
 1. Acesse: https://sandbox.orcid.org/developer-tools
 2. Registre uma aplicação
 3. Configure a redirect URI: `http://localhost:5173/orcid/callback`
 4. Copie o `Client ID` e `Client Secret`
 
 #### Ambiente de Produção:
+
 1. Acesse: https://orcid.org/developer-tools
 2. Registre uma aplicação de produção
 3. Configure a redirect URI: `https://seudominio.com/orcid/callback`
 4. Copie o `Client ID` e `Client Secret`
 
 **IMPORTANTE**: O ambiente ORCID agora é controlado por `ORCID_SANDBOX`:
+
 - `ORCID_SANDBOX=true` usa sandbox (`sandbox.orcid.org` e `pub.sandbox.orcid.org`)
 - `ORCID_SANDBOX=false` usa produção (`orcid.org` e `pub.orcid.org`)
 
@@ -47,21 +50,21 @@ Adicione um botão de login ORCID na sua página de login:
 ```svelte
 <!-- src/routes/(auth)/login/+page.svelte -->
 <script lang="ts">
-  function loginWithOrcid() {
-    // Redireciona para iniciar OAuth flow
-    window.location.href = '/orcid/redirect';
-  }
+	function loginWithOrcid() {
+		// Redireciona para iniciar OAuth flow
+		window.location.href = '/orcid/redirect';
+	}
 </script>
 
 <button on:click={loginWithOrcid}>
-  <img src="/orcid-logo.svg" alt="ORCID" />
-  Login com ORCID
+	<img src="/orcid-logo.svg" alt="ORCID" />
+	Login com ORCID
 </button>
 
 <!-- Ou simplesmente um link -->
 <a href="/orcid/redirect">
-  <img src="/orcid-logo.svg" alt="ORCID" />
-  Login com ORCID
+	<img src="/orcid-logo.svg" alt="ORCID" />
+	Login com ORCID
 </a>
 ```
 
@@ -71,19 +74,19 @@ Se houver erro, o usuário é redirecionado para `/login?error=codigo_erro`:
 
 ```svelte
 <script lang="ts">
-  import { page } from '$app/stores';
-  
-  $: errorMessage = {
-    orcid_config_error: 'Erro na configuração ORCID',
-    orcid_authorization_denied: 'Você negou a autorização',
-    missing_authorization_code: 'Código de autorização ausente',
-    token_exchange_failed: 'Falha ao obter token',
-    orcid_callback_failed: 'Erro ao processar login ORCID'
-  }[$page.url.searchParams.get('error') || ''];
+	import { page } from '$app/stores';
+
+	$: errorMessage = {
+		orcid_config_error: 'Erro na configuração ORCID',
+		orcid_authorization_denied: 'Você negou a autorização',
+		missing_authorization_code: 'Código de autorização ausente',
+		token_exchange_failed: 'Falha ao obter token',
+		orcid_callback_failed: 'Erro ao processar login ORCID'
+	}[$page.url.searchParams.get('error') || ''];
 </script>
 
 {#if errorMessage}
-  <div class="error">{errorMessage}</div>
+	<div class="error">{errorMessage}</div>
 {/if}
 ```
 
@@ -104,16 +107,16 @@ Se houver erro, o usuário é redirecionado para `/login?error=codigo_erro`:
    - Troca code por access_token
    - Busca dados do usuário (ORCID iD, nome, email)
    - Verifica se usuário já existe (por ORCID ou email)
-   
+
    Se encontrou por ORCID:
      → Atualiza tokens
      → Faz login
-   
+
    Se encontrou por email:
      → Associa ORCID ao usuário existente
      → Atualiza tokens
      → Faz login
-   
+
    Se não encontrou:
      → Cria novo usuário
      → emailVerified = true
@@ -125,11 +128,13 @@ Se houver erro, o usuário é redirecionado para `/login?error=codigo_erro`:
 ## 📁 Arquivos Criados/Modificados
 
 ### Criados:
+
 - ✅ [src/routes/orcid/redirect/+server.ts](src/routes/orcid/redirect/+server.ts) - Inicia OAuth
 - ✅ [src/routes/orcid/callback/+server.ts](src/routes/orcid/callback/+server.ts) - Processa callback
 - ✅ [src/lib/types/orcid.ts](src/lib/types/orcid.ts) - Tipos TypeScript
 
 ### Modificados:
+
 - ✅ [src/lib/db/schemas/UserSchema.ts](src/lib/db/schemas/UserSchema.ts) - Adicionados campos ORCID
 
 ## 🔐 Campos ORCID no UserSchema
@@ -147,6 +152,7 @@ Se houver erro, o usuário é redirecionado para `/login?error=codigo_erro`:
 ## 🎯 Lógica de Negócio
 
 ### Usuário Novo (primeira vez com ORCID):
+
 - Cria novo usuário
 - `emailVerified = true` (se email disponível no ORCID)
 - Salva ORCID iD e tokens
@@ -155,6 +161,7 @@ Se houver erro, o usuário é redirecionado para `/login?error=codigo_erro`:
 - Usuário pode preencher país e data de nascimento depois
 
 ### Usuário Existente (já tem conta com mesmo email):
+
 - **NÃO** cria novo usuário
 - Associa ORCID ao usuário existente
 - Atualiza tokens ORCID
@@ -162,6 +169,7 @@ Se houver erro, o usuário é redirecionado para `/login?error=codigo_erro`:
 - Faz login normalmente
 
 ### Usuário Retornando (já fez login com ORCID antes):
+
 - Encontra usuário pelo ORCID iD
 - Atualiza tokens
 - Faz login normalmente
@@ -207,21 +215,21 @@ O refresh token pode ser usado para renovar o access token quando expirar:
 ```typescript
 // Exemplo para implementar depois
 const refreshOrcidToken = async (refreshToken: string) => {
-  const response = await fetch('https://orcid.org/oauth/token', {
-    method: 'POST',
-    headers: {
-      'Accept': 'application/json',
-      'Content-Type': 'application/x-www-form-urlencoded'
-    },
-    body: new URLSearchParams({
-      client_id: ORCID_CLIENT_ID,
-      client_secret: ORCID_CLIENT_SECRET,
-      grant_type: 'refresh_token',
-      refresh_token: refreshToken
-    })
-  });
-  
-  return await response.json();
+	const response = await fetch('https://orcid.org/oauth/token', {
+		method: 'POST',
+		headers: {
+			Accept: 'application/json',
+			'Content-Type': 'application/x-www-form-urlencoded'
+		},
+		body: new URLSearchParams({
+			client_id: ORCID_CLIENT_ID,
+			client_secret: ORCID_CLIENT_SECRET,
+			grant_type: 'refresh_token',
+			refresh_token: refreshToken
+		})
+	});
+
+	return await response.json();
 };
 ```
 
@@ -237,14 +245,17 @@ const refreshOrcidToken = async (refreshToken: string) => {
 ## 🐛 Troubleshooting
 
 ### Erro: "ORCID credentials not configured"
+
 - Verifique se as variáveis de ambiente estão corretas no `.env`
 - Reinicie o servidor de desenvolvimento
 
 ### Erro: "token_exchange_failed"
+
 - Verifique se o `ORCID_REDIRECT_URI` corresponde exatamente ao configurado no ORCID
 - Verifique se `CLIENT_ID` e `CLIENT_SECRET` estão corretos
 
 ### Erro: "missing_authorization_code"
+
 - O callback foi chamado sem o código de autorização
 - Pode indicar que o usuário cancelou a autorização
 

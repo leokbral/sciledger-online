@@ -5,7 +5,6 @@
 	import { goto } from '$app/navigation';
 	import { post } from '$lib/utils';
 	import { fade } from 'svelte/transition';
-	import { page } from '$app/stores';
 	import { onMount } from 'svelte';
 	import { Country, State } from 'country-state-city';
 
@@ -24,11 +23,10 @@
 	let processing = $state(false);
 	let isAdmin = false;
 	let formWarning = $state('');
-	
+
 	// Parâmetros do convite (se vier de um email de convite)
 	let inviteToken = $state('');
 	let inviteHubId = $state('');
-	let invitePaperId = $state('');
 	let isInvite = $state(false);
 	let states = $state([] as { name: string; isoCode: string }[]);
 
@@ -54,21 +52,20 @@
 		const params = new URLSearchParams(window.location.search);
 		inviteToken = params.get('inviteToken') || '';
 		inviteHubId = params.get('hubId') || '';
-		invitePaperId = params.get('paperId') || '';
 		const inviteEmail = params.get('email') || '';
 		const error = params.get('error');
-		
+
 		if (inviteToken) {
 			isInvite = true;
 			email = inviteEmail;
 		}
-		
+
 		if (error) {
 			formWarning = decodeURIComponent(error);
 		}
 	});
 
-	async function submit(event: Event) {
+	async function submit() {
 		//event.preventDefault();
 		formWarning = '';
 		processing = true;
@@ -87,7 +84,7 @@
 		try {
 			// Adiciona '@' ao username apenas no envio dos dados
 			const formattedUsername = formatUsername(username);
-			
+
 			const response = await post(`/register`, {
 				firstName,
 				lastName,
@@ -124,7 +121,7 @@
 						// Continua mesmo se houver erro no convite
 					}
 				}
-				
+
 				goto('/');
 			} else {
 				formWarning = `User already registered or other issue! ${JSON.stringify(response)}`;
@@ -137,9 +134,9 @@
 	}
 
 	// Adiciona '@' ao username apenas no envio dos dados
-    function formatUsername(username: string): string {
-        return username.startsWith('@') ? username : `@${username}`;
-    }
+	function formatUsername(username: string): string {
+		return username.startsWith('@') ? username : `@${username}`;
+	}
 </script>
 
 <div class="flex items-center justify-center min-h-screen bg-surface-100">
@@ -193,11 +190,9 @@
 						/>
 					</fieldset>
 				</div>
-				
+
 				<fieldset class="space-y-1">
-					<label for="username" class="block text-sm font-medium text-surface-700"
-						>User Name</label
-					>
+					<label for="username" class="block text-sm font-medium text-surface-700">User Name</label>
 					<input
 						id="username"
 						type="text"
@@ -320,8 +315,14 @@
 				class="w-full inline-flex items-center justify-center gap-2 rounded-md border border-emerald-600 px-4 py-2 font-semibold text-emerald-700 hover:bg-emerald-50 transition-colors"
 			>
 				<svg class="w-5 h-5" viewBox="0 0 256 256" fill="currentColor">
-					<path d="M256 128c0 70.7-57.3 128-128 128C57.3 256 0 198.7 0 128 0 57.3 57.3 0 128 0c70.7 0 128 57.3 128 128z" fill="#A6CE39"/>
-					<path d="M86.3 186.2H70.9V79.1h15.4v107.1zM108.9 79.1h41.6c39.6 0 57 28.3 57 53.6 0 27.5-21.5 53.6-56.8 53.6h-41.8V79.1zm15.4 93.3h24.5c34.9 0 42.9-26.5 42.9-39.7C191.7 111.2 178 93 148 93h-23.7v79.4zM88.7 56.8c0 5.5-4.5 10.1-10.1 10.1s-10.1-4.6-10.1-10.1c0-5.6 4.5-10.1 10.1-10.1s10.1 4.6 10.1 10.1z" fill="#fff"/>
+					<path
+						d="M256 128c0 70.7-57.3 128-128 128C57.3 256 0 198.7 0 128 0 57.3 57.3 0 128 0c70.7 0 128 57.3 128 128z"
+						fill="#A6CE39"
+					/>
+					<path
+						d="M86.3 186.2H70.9V79.1h15.4v107.1zM108.9 79.1h41.6c39.6 0 57 28.3 57 53.6 0 27.5-21.5 53.6-56.8 53.6h-41.8V79.1zm15.4 93.3h24.5c34.9 0 42.9-26.5 42.9-39.7C191.7 111.2 178 93 148 93h-23.7v79.4zM88.7 56.8c0 5.5-4.5 10.1-10.1 10.1s-10.1-4.6-10.1-10.1c0-5.6 4.5-10.1 10.1-10.1s10.1 4.6 10.1 10.1z"
+						fill="#fff"
+					/>
 				</svg>
 				Register with ORCID
 			</a>

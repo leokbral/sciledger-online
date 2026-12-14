@@ -1,7 +1,9 @@
 import type { Handle } from '@sveltejs/kit';
+import { dev } from '$app/environment';
 import * as cookie from 'cookie';
 import { env } from '$env/dynamic/private';
 import Users from '$lib/db/models/User';
+import { hasVerifiedContact } from '$lib/server/auth/verifiedContact';
 import {
 	renewIfNecessary,
 	shouldRenew,
@@ -42,7 +44,10 @@ let mongoInitPromise: Promise<void> | null = null;
 // codebase (email links, Stripe redirect URLs) rather than inventing a new
 // multi-origin allowlist mechanism.
 function getAllowedOrigin(requestUrl: URL): string {
-	if (requestUrl.hostname === 'dev.sciledger.imd.ufrn.br') {
+	if (
+		requestUrl.hostname === 'devsciledger.imd.ufrn.br' ||
+		requestUrl.hostname === 'dev.sciledger.imd.ufrn.br'
+	) {
 		return requestUrl.origin;
 	}
 
@@ -58,6 +63,8 @@ function getSessionUser(user: any) {
 	return {
 		id: user.id || user._id?.toString(),
 		email: user.email,
+		emailVerified: user.emailVerified,
+		verificationSource: user.verificationSource,
 		username: user.username,
 		firstName: user.firstName,
 		lastName: user.lastName,
@@ -71,7 +78,10 @@ function getSessionUser(user: any) {
 	};
 }
 
-async function authenticateWithSession(sessionToken: string, event: Parameters<Handle>[0]['event']) {
+async function authenticateWithSession(
+	sessionToken: string,
+	event: Parameters<Handle>[0]['event']
+) {
 	const session = await validateSession(sessionToken);
 	if (!session) {
 		return {
@@ -89,7 +99,9 @@ async function authenticateWithSession(sessionToken: string, event: Parameters<H
 		};
 	}
 
-	const user = await Users.findOne({ $or: [{ id: activeSession.userId }, { _id: activeSession.userId }] })
+	const user = await Users.findOne({
+		$or: [{ id: activeSession.userId }, { _id: activeSession.userId }]
+	})
 		.select(
 			'-password -refreshToken -resetPasswordTokenHash -resetPasswordExpiresAt -pendingEmailTokenHash -pendingEmailExpiresAt -orcidAccessToken -orcidRefreshToken'
 		)
@@ -120,6 +132,15 @@ async function authenticateWithSession(sessionToken: string, event: Parameters<H
 }
 
 export const handle: Handle = async ({ event, resolve }) => {
+	// Local-only visual previews never touch sessions, MongoDB, or SMTP.
+	if (
+		dev &&
+		(event.url.pathname === '/dev/email-verification-preview' ||
+			(event.url.searchParams.has('preview') &&
+				(event.url.pathname === '/account/verify-email' || event.url.pathname === '/orcid/email')))
+	) {
+		return resolve(event);
+	}
 	// Initialize MongoDB on first request
 	if (!mongoInitPromise) {
 		mongoInitPromise = initMongo();
@@ -142,7 +163,35 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	}
 
-	const response = await resolve(event);
+	const path = event.url.pathname;
+	const verificationRoute =
+		path === '/account/verify-email' ||
+		path === '/api/account/verify-contact' ||
+		path === '/verify-email' ||
+		path.startsWith('/verify-email/') ||
+		path === '/confirm-email-change' ||
+		path === '/logout' ||
+		path === '/login' ||
+		path.startsWith('/orcid/') ||
+		path === '/recovery';
+	let response: Response;
+	if (event.locals.user && !hasVerifiedContact(event.locals.user) && !verificationRoute) {
+		response =
+			path.startsWith('/api/') || event.isDataRequest || event.request.method !== 'GET'
+				? new Response(
+						JSON.stringify({
+							error: 'Email verification required.',
+							redirectTo: '/account/verify-email'
+						}),
+						{
+							status: 403,
+							headers: { 'content-type': 'application/json' }
+						}
+					)
+				: new Response(null, { status: 303, headers: { Location: '/account/verify-email' } });
+	} else {
+		response = await resolve(event);
+	}
 
 	response.headers.set('Access-Control-Allow-Origin', getAllowedOrigin(event.url));
 	response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');

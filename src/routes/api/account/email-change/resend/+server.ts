@@ -49,11 +49,25 @@ export const POST: RequestHandler = async ({ url, locals }) => {
 	// src/routes/api/account/email-change/+server.ts. Payload: { userId: user.id,
 	// previousEmail: user.email, pendingEmail: user.pendingEmail, timestamp: new Date() }.
 
-	await sendEmailChangeConfirmation({
-		to: user.pendingEmail,
-		firstName: user.firstName,
-		confirmationUrl: getEmailChangeConfirmationUrl(url.origin, prepared.token)
-	});
+	try {
+		await sendEmailChangeConfirmation({
+			to: user.pendingEmail,
+			firstName: user.firstName,
+			confirmationUrl: getEmailChangeConfirmationUrl(url.origin, prepared.token)
+		});
+	} catch (error) {
+		console.error('Failed to resend email-change confirmation:', error);
+		await Users.updateOne(
+			{ id: user.id, pendingEmailTokenHash: prepared.pendingEmailTokenHash },
+			{
+				$unset: { pendingEmailTokenHash: '', pendingEmailExpiresAt: '', pendingEmailLastSentAt: '' }
+			}
+		);
+		return json(
+			{ error: 'Could not resend the confirmation email. Please try again.' },
+			{ status: 502 }
+		);
+	}
 
 	return json({ success: true, message: 'Confirmation email resent.' });
 };

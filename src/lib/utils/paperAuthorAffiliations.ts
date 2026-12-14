@@ -86,10 +86,16 @@ function normalizeIdentity(value: unknown): string {
 function normalizeRorId(value: unknown): string {
 	const rawValue = normalizeAuthorText(value);
 	if (!rawValue) return '';
-	return rawValue.replace(/^https?:\/\/ror\.org\//i, '').replace(/^ror:/i, '').trim();
+	return rawValue
+		.replace(/^https?:\/\/ror\.org\//i, '')
+		.replace(/^ror:/i, '')
+		.trim();
 }
 
-function getNestedRecord(source: Record<string, unknown> | null, key: string): Record<string, unknown> | null {
+function getNestedRecord(
+	source: Record<string, unknown> | null,
+	key: string
+): Record<string, unknown> | null {
 	const value = source?.[key];
 	return asRecord(value);
 }
@@ -179,15 +185,24 @@ export function normalizeAffiliationSnapshot(
 	const rorId = normalizeRorId(record.rorId ?? record.ror ?? record['ror-id']);
 
 	const structuredDisplayName = formatAffiliationDisplayName({
-			organization,
-			department,
-			city,
-			region,
-			country
-		});
+		organization,
+		department,
+		city,
+		region,
+		country
+	});
 	const displayName = structuredDisplayName || normalizeAuthorText(record.displayName);
 
-	if (!organization && !department && !roleTitle && !city && !region && !country && !rorId && !displayName) {
+	if (
+		!organization &&
+		!department &&
+		!roleTitle &&
+		!city &&
+		!region &&
+		!country &&
+		!rorId &&
+		!displayName
+	) {
 		return null;
 	}
 
@@ -221,7 +236,9 @@ export function normalizeAuthorSnapshot(input: unknown): PaperAuthorSnapshot | n
 	const rawAffiliations = Array.isArray(record.affiliations) ? record.affiliations : [];
 	let affiliations = dedupeAffiliations(
 		rawAffiliations
-			.map((affiliation, index) => normalizeAffiliationSnapshot(affiliation, `affiliation-${index + 1}`))
+			.map((affiliation, index) =>
+				normalizeAffiliationSnapshot(affiliation, `affiliation-${index + 1}`)
+			)
 			.filter((affiliation): affiliation is PaperAuthorAffiliationSnapshot => Boolean(affiliation))
 	);
 
@@ -251,7 +268,8 @@ export function normalizeAuthorSnapshot(input: unknown): PaperAuthorSnapshot | n
 		orcid: normalizeAuthorText(record.orcid),
 		isCorresponding: Boolean(record.isCorresponding),
 		department: legacyDepartment || firstAffiliation?.department || '',
-		affiliation: legacyAffiliation || firstAffiliation?.organization || firstAffiliation?.displayName || '',
+		affiliation:
+			legacyAffiliation || firstAffiliation?.organization || firstAffiliation?.displayName || '',
 		affiliations
 	};
 }
@@ -326,12 +344,16 @@ export function countCorrespondingAuthors(authors: PaperAuthorSnapshot[]): numbe
  * "primary" one, which is what the paper's single `correspondingAuthor` reference stores so
  * that readers written before multiple corresponding authors existed keep working.
  */
-export function getMarkedCorrespondingAuthor(authors: PaperAuthorSnapshot[]): PaperAuthorSnapshot | null {
+export function getMarkedCorrespondingAuthor(
+	authors: PaperAuthorSnapshot[]
+): PaperAuthorSnapshot | null {
 	return authors.find((author) => author.isCorresponding === true) ?? null;
 }
 
 /** Every marked author, in author order. */
-export function getMarkedCorrespondingAuthors(authors: PaperAuthorSnapshot[]): PaperAuthorSnapshot[] {
+export function getMarkedCorrespondingAuthors(
+	authors: PaperAuthorSnapshot[]
+): PaperAuthorSnapshot[] {
 	return (authors ?? []).filter((author) => author?.isCorresponding === true);
 }
 
@@ -523,7 +545,9 @@ function getOrcidRorId(organization: Record<string, unknown> | null): string {
 	return '';
 }
 
-function affiliationFromOrcidSummary(summary: Record<string, unknown>): PaperAuthorAffiliationSnapshot | null {
+function affiliationFromOrcidSummary(
+	summary: Record<string, unknown>
+): PaperAuthorAffiliationSnapshot | null {
 	const organization = getNestedRecord(summary, 'organization');
 	const address = getNestedRecord(organization, 'address');
 	const normalized = normalizeAffiliationSnapshot({

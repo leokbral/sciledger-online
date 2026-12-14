@@ -1,12 +1,7 @@
 <script lang="ts">
-	import MyPapers from '$lib/MyPapers.svelte';
-	import AuthorDashboard from '$lib/AuthorDashboard.svelte';
-	import ReviewerDashboard from '$lib/ReviewDashboard.svelte';
 	// import PaperPool from '$lib/PaperPool.svelte';
 	import { userProfiles } from '../../UserProfile';
-	import Icon from '@iconify/svelte';
 
-	let tabSet: number = 0;
 	let maxBioLength = 1000;
 	let user = $state(userProfiles[0]);
 	let isEditing = $state(false);
@@ -34,18 +29,6 @@
 		user.institution = editedInstitution;
 		user.profilePicture = profilePicture;
 		isEditing = false;
-	}
-
-	function handleFileUpload(event: Event) {
-		const target = event.target as HTMLInputElement;
-		const files = target.files;
-		if (files && files.length > 0) {
-			const reader = new FileReader();
-			reader.onload = () => {
-				profilePicture = reader.result as string;
-			};
-			reader.readAsDataURL(files[0]);
-		}
 	}
 
 	import ProfilePage from '$lib/Pages/Profile/ProfilePage.svelte';

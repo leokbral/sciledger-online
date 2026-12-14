@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { fade } from 'svelte/transition';
+	import { onMount } from 'svelte';
 	import { post } from '$lib/utils';
 	import type { PageData } from './$types';
 
@@ -9,21 +10,41 @@
 
 	let { data }: Props = $props();
 
-	let email = $state('');
+	let email = $state(data.suggestedEmail || '');
+	let confirmEmail = $state('');
 	let isLoading = $state(false);
 	let formWarning = $state('');
 	let sentTo = $state<string | null>(data.sentTo);
+	let retryAfterSeconds = $state(data.retryAfterSeconds);
+	onMount(() => {
+		const timer = window.setInterval(() => {
+			retryAfterSeconds = Math.max(0, retryAfterSeconds - 1);
+		}, 1000);
+		return () => window.clearInterval(timer);
+	});
 
 	async function handleSubmit(event: SubmitEvent) {
 		event.preventDefault();
+		if (email.trim().toLowerCase() !== confirmEmail.trim().toLowerCase()) {
+			formWarning = 'Email addresses do not match.';
+			return;
+		}
 		isLoading = true;
 		formWarning = '';
+		if (data.preview) {
+			const [local, domain] = email.trim().toLowerCase().split('@');
+			sentTo = `${local.slice(0, 1)}***@${domain}`;
+			retryAfterSeconds = 60;
+			isLoading = false;
+			return;
+		}
 
 		try {
-			const response = await post('/orcid/email', { email });
+			const response = await post('/orcid/email', { email, confirmEmail });
 
 			if (response.success) {
 				sentTo = response.email ?? email;
+				retryAfterSeconds = 60;
 			} else {
 				formWarning = response.message || 'Could not send the confirmation email.';
 			}
@@ -38,6 +59,26 @@
 	function startOver() {
 		sentTo = null;
 		email = '';
+		confirmEmail = '';
+	}
+
+	async function resend() {
+		isLoading = true;
+		formWarning = '';
+		if (data.preview) {
+			retryAfterSeconds = 60;
+			isLoading = false;
+			return;
+		}
+		try {
+			const response = await post('/orcid/email', { action: 'resend' });
+			if (!response.success) formWarning = response.message || 'Could not resend the link.';
+			else retryAfterSeconds = 60;
+		} catch {
+			formWarning = 'Connection error. Please try again.';
+		} finally {
+			isLoading = false;
+		}
 	}
 </script>
 
@@ -49,6 +90,16 @@
 	class="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-surface-100 to-surface-50 py-10"
 >
 	<div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8">
+		{#if data.preview}
+			<div
+				class="mb-6 rounded-lg border border-primary-200 bg-primary-50 p-3 text-xs text-primary-800"
+			>
+				<strong>Local preview:</strong> Sending is simulated. No account or email is changed.
+				<a href="/dev/email-verification-preview" class="mt-2 block font-medium underline"
+					>All preview screens</a
+				>
+			</div>
+		{/if}
 		<img
 			src="/brand/logo/sciledger-logo.svg"
 			alt="SciLedger"
@@ -67,6 +118,14 @@
 				The link is valid for 24 hours. Until you confirm, no account is created and nothing is
 				changed.
 			</p>
+			{#if formWarning}<p role="alert" class="mb-4 text-sm text-red-700">{formWarning}</p>{/if}
+			<button
+				type="button"
+				onclick={resend}
+				disabled={isLoading || retryAfterSeconds > 0}
+				class="mb-4 block text-sm font-medium text-primary-700 disabled:text-surface-400"
+				>{retryAfterSeconds ? `Resend in ${retryAfterSeconds}s` : 'Resend link'}</button
+			>
 			<button
 				type="button"
 				onclick={startOver}
@@ -80,11 +139,11 @@
 				{#if data.firstName}
 					Welcome, {data.firstName}.
 				{/if}
-				Your ORCID record does not share an email address publicly, so we need one before we can
-				finish.
+				Enter the address SciLedger should use for paper updates and notifications. We will verify it
+				even if ORCID suggested one.
 			</p>
 
-			<form onsubmit={handleSubmit} class="space-y-4">
+			<form method="post" onsubmit={handleSubmit} class="space-y-4">
 				<div>
 					<label for="email" class="block text-sm font-medium text-surface-700 mb-1">
 						Email address
@@ -99,11 +158,23 @@
 						class="w-full px-4 py-2 rounded-lg border border-surface-300 focus:outline-none focus:ring-2 focus:ring-primary-500"
 					/>
 					<p class="text-xs text-surface-500 mt-1">
-						We will send a confirmation link to this address. It only takes effect once you open
-						the link. If the address already belongs to a SciLedger account, confirming connects
-						your ORCID iD to it &mdash; you will then be able to sign in with ORCID
+						We will send a confirmation link to this address. It only takes effect once you open the
+						link. If the address already belongs to a SciLedger account, confirming connects your
+						ORCID iD to it &mdash; you will then be able to sign in with ORCID
 						<strong>or</strong> with your email and password.
 					</p>
+				</div>
+				<div>
+					<label for="confirm-email" class="block text-sm font-medium text-surface-700 mb-1"
+						>Confirm email address</label
+					>
+					<input
+						type="email"
+						id="confirm-email"
+						bind:value={confirmEmail}
+						required
+						class="w-full px-4 py-2 rounded-lg border border-surface-300 focus:outline-none focus:ring-2 focus:ring-primary-500"
+					/>
 				</div>
 
 				{#if formWarning}

@@ -64,7 +64,10 @@ describe('toSessionSummary', () => {
 	});
 
 	it('defaults userAgent and ip to empty strings when missing', () => {
-		const summary = toSessionSummary(createRawSession({ userAgent: undefined, ip: undefined }), null);
+		const summary = toSessionSummary(
+			createRawSession({ userAgent: undefined, ip: undefined }),
+			null
+		);
 
 		expect(summary.userAgent).toBe('');
 		expect(summary.ip).toBe('');

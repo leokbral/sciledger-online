@@ -50,7 +50,8 @@
 		editedInstitution = user?.institution || '';
 
 		if (user) {
-			publications = user.papers.filter((paper: { status: string; }) => paper.status === 'published') || [];
+			publications =
+				user.papers.filter((paper: { status: string }) => paper.status === 'published') || [];
 			interestAreas = user.performanceReviews?.expertise || [];
 			contactInfo = user.email || '';
 			profilePictureUrl = user.profilePictureUrl || '';
@@ -66,14 +67,10 @@
 
 	const actionButtonBase =
 		'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold tracking-wide transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2';
-	const editButtonClass =
-		`${actionButtonBase} bg-gradient-to-r from-primary-600 to-primary-500 text-white shadow-[0_10px_25px_-12px_rgba(37,99,235,0.9)] hover:from-primary-500 hover:to-primary-400 hover:-translate-y-0.5 focus-visible:ring-primary-500`;
-	const saveButtonClass =
-		`${actionButtonBase} btn preset-filled-primary-500 border-0 hover:-translate-y-0.5 focus-visible:ring-primary-500`;
-	const cancelButtonClass =
-		`${actionButtonBase} bg-white text-surface-700 border border-surface-300 hover:bg-surface-100 hover:text-surface-900 hover:-translate-y-0.5 focus-visible:ring-surface-400`;
-	const dangerButtonClass =
-		`${actionButtonBase} bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 hover:text-rose-800 focus-visible:ring-rose-400 disabled:opacity-60 disabled:cursor-not-allowed`;
+	const editButtonClass = `${actionButtonBase} bg-gradient-to-r from-primary-600 to-primary-500 text-white shadow-[0_10px_25px_-12px_rgba(37,99,235,0.9)] hover:from-primary-500 hover:to-primary-400 hover:-translate-y-0.5 focus-visible:ring-primary-500`;
+	const saveButtonClass = `${actionButtonBase} btn preset-filled-primary-500 border-0 hover:-translate-y-0.5 focus-visible:ring-primary-500`;
+	const cancelButtonClass = `${actionButtonBase} bg-white text-surface-700 border border-surface-300 hover:bg-surface-100 hover:text-surface-900 hover:-translate-y-0.5 focus-visible:ring-surface-400`;
+	const dangerButtonClass = `${actionButtonBase} bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 hover:text-rose-800 focus-visible:ring-rose-400 disabled:opacity-60 disabled:cursor-not-allowed`;
 
 	// Tabs configuration
 	let tabs = [
@@ -139,8 +136,8 @@
 					alert('Error saving profile. Please try again.');
 				}
 			} catch (error) {
-			console.error('Error saving profile:', error);
-			alert('Internal server error. Please try again.');
+				console.error('Error saving profile:', error);
+				alert('Internal server error. Please try again.');
 			}
 		}
 	}
@@ -167,7 +164,7 @@
 			fileToProcess = file;
 			showImageCropper = true;
 			input.value = '';
-	}
+		}
 	}
 
 	async function uploadProfilePictureBlob(blob: Blob) {
@@ -248,10 +245,7 @@
 					Save
 				</button>
 			{:else if user?.id === data.loggedUser.id}
-				<button
-					class={editButtonClass}
-					onclick={toggleEdit}
-				>
+				<button class={editButtonClass} onclick={toggleEdit}>
 					<Icon icon="material-symbols:edit-outline-rounded" class="text-base" />
 					Edit profile
 				</button>
@@ -378,12 +372,12 @@
 			</div>
 		</div>
 
-{#if showImageCropper && fileToProcess}
-		<ImageCropper 
-			file={fileToProcess}
-			onApply={handleCropperApply}
-			onCancel={handleCropperCancel}
-		/>
+		{#if showImageCropper && fileToProcess}
+			<ImageCropper
+				file={fileToProcess}
+				onApply={handleCropperApply}
+				onCancel={handleCropperCancel}
+			/>
 		{/if}
 
 		<!-- Following and Followers Section -->
@@ -477,9 +471,5 @@
 </section>
 
 {#if showImageCropper && fileToProcess}
-	<ImageCropper 
-		file={fileToProcess}
-		onApply={handleCropperApply}
-		onCancel={handleCropperCancel}
-	/>
+	<ImageCropper file={fileToProcess} onApply={handleCropperApply} onCancel={handleCropperCancel} />
 {/if}
