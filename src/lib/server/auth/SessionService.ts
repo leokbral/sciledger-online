@@ -3,16 +3,20 @@ import UserSession, { type IUserSession } from '$lib/db/models/UserSession';
 import {
 	MAX_ACTIVE_SESSIONS,
 	REMEMBER_ME_DURATION,
+	REMEMBER_ME_IDLE_TIMEOUT,
 	SESSION_DURATION,
-	SESSION_RENEW_THRESHOLD,
+	SESSION_IDLE_TIMEOUT,
+	SESSION_RENEW_STEP,
 	SESSION_TOUCH_THROTTLE
 } from './sessionConstants';
 
 export {
 	MAX_ACTIVE_SESSIONS,
 	REMEMBER_ME_DURATION,
+	REMEMBER_ME_IDLE_TIMEOUT,
 	SESSION_DURATION,
-	SESSION_RENEW_THRESHOLD,
+	SESSION_IDLE_TIMEOUT,
+	SESSION_RENEW_STEP,
 	SESSION_TOUCH_THROTTLE
 };
 
@@ -45,7 +49,10 @@ export type SessionDocumentLike = {
 	createdAt: Date;
 	updatedAt: Date;
 	lastActivityAt: Date;
+	/** Inactivity deadline: slides forward with activity, never past absoluteExpiresAt. */
 	expiresAt: Date;
+	/** Absolute deadline from login; null on sessions created before it existed. */
+	absoluteExpiresAt?: Date | null;
 	rememberMe: boolean;
 	ip?: string;
 	userAgent?: string;
@@ -73,22 +80,59 @@ function resolveNow(options?: SessionServiceOptions) {
 	return options?.now ? new Date(options.now) : new Date();
 }
 
-function getSessionDuration(rememberMe: boolean | undefined) {
+/** Absolute lifetime from login (30 days, or 90 with "remember me"). */
+export function getMaxSessionLifetime(rememberMe: boolean | undefined) {
 	return rememberMe ? REMEMBER_ME_DURATION : SESSION_DURATION;
 }
 
-function resolveExpiresAt(input: SessionInput, now: Date) {
-	if (input.expiresAt) return new Date(input.expiresAt);
+/** Inactivity timeout (7 days, or 30 with "remember me"). */
+export function getIdleTimeout(rememberMe: boolean | undefined) {
+	return rememberMe ? REMEMBER_ME_IDLE_TIMEOUT : SESSION_IDLE_TIMEOUT;
+}
 
-	return new Date(now.getTime() + getSessionDuration(input.rememberMe));
+function earliest(a: Date, b: Date) {
+	return a.getTime() <= b.getTime() ? a : b;
+}
+
+/**
+ * The inactivity deadline for activity at `now`: idle timeout from now,
+ * capped by the absolute deadline.
+ */
+export function nextExpiresAt(
+	session: Pick<SessionDocumentLike, 'absoluteExpiresAt' | 'rememberMe'>,
+	now: Date
+) {
+	const idleDeadline = new Date(now.getTime() + getIdleTimeout(session.rememberMe));
+	return session.absoluteExpiresAt
+		? earliest(idleDeadline, new Date(session.absoluteExpiresAt))
+		: idleDeadline;
+}
+
+/**
+ * Limits for a session created before the absolute deadline existed. Nobody
+ * is logged out by the change: the session keeps at least one idle window
+ * from now, and older sessions end after that window instead of at once.
+ */
+export function legacySessionLimits(
+	session: Pick<SessionDocumentLike, 'createdAt' | 'rememberMe'>,
+	now: Date
+) {
+	const fromLogin = new Date(
+		new Date(session.createdAt).getTime() + getMaxSessionLifetime(session.rememberMe)
+	);
+	const oneIdleWindow = new Date(now.getTime() + getIdleTimeout(session.rememberMe));
+	const absoluteExpiresAt =
+		fromLogin.getTime() >= oneIdleWindow.getTime() ? fromLogin : oneIdleWindow;
+	return { absoluteExpiresAt, expiresAt: earliest(oneIdleWindow, absoluteExpiresAt) };
 }
 
 export function isExpired(
-	session: Pick<SessionDocumentLike, 'expiresAt'>,
+	session: Pick<SessionDocumentLike, 'expiresAt' | 'absoluteExpiresAt'>,
 	options?: SessionServiceOptions
 ) {
-	const now = resolveNow(options);
-	return new Date(session.expiresAt).getTime() <= now.getTime();
+	const now = resolveNow(options).getTime();
+	if (new Date(session.expiresAt).getTime() <= now) return true;
+	return !!session.absoluteExpiresAt && new Date(session.absoluteExpiresAt).getTime() <= now;
 }
 
 function isSessionActive(session: SessionDocumentLike, options?: SessionServiceOptions) {
@@ -105,15 +149,23 @@ export function shouldTouchSession(
 	return now.getTime() - lastActivityAt >= SESSION_TOUCH_THROTTLE;
 }
 
+/**
+ * Whether activity now should slide the inactivity deadline: only when that
+ * moves it forward by at least SESSION_RENEW_STEP (so at most once an hour),
+ * and never past the absolute deadline.
+ */
 export function shouldRenew(
-	session: Pick<SessionDocumentLike, 'expiresAt' | 'rememberMe' | 'revokedAt'>,
+	session: Pick<
+		SessionDocumentLike,
+		'expiresAt' | 'absoluteExpiresAt' | 'rememberMe' | 'revokedAt'
+	>,
 	options?: SessionServiceOptions
 ) {
 	if (session.revokedAt || isExpired(session, options)) return false;
 
 	const now = resolveNow(options);
-	const expiresAt = new Date(session.expiresAt).getTime();
-	return expiresAt - now.getTime() < SESSION_RENEW_THRESHOLD;
+	const gain = nextExpiresAt(session, now).getTime() - new Date(session.expiresAt).getTime();
+	return gain >= SESSION_RENEW_STEP;
 }
 
 export function generateSessionToken() {
@@ -158,7 +210,14 @@ export function createSessionService<TSession extends SessionDocumentLike = IUse
 		const now = resolveNow(options);
 		const sessionToken = generateSessionToken();
 		const sessionTokenHash = hashSessionToken(sessionToken);
-		const expiresAt = resolveExpiresAt(input, now);
+		// An explicit expiresAt fixes both deadlines; otherwise the absolute one
+		// counts from login and the inactivity one from now.
+		const absoluteExpiresAt = input.expiresAt
+			? new Date(input.expiresAt)
+			: new Date(now.getTime() + getMaxSessionLifetime(input.rememberMe));
+		const expiresAt = input.expiresAt
+			? new Date(input.expiresAt)
+			: nextExpiresAt({ absoluteExpiresAt, rememberMe: Boolean(input.rememberMe) }, now);
 
 		const session = await model.create({
 			userId: input.userId,
@@ -167,6 +226,7 @@ export function createSessionService<TSession extends SessionDocumentLike = IUse
 			updatedAt: now,
 			lastActivityAt: now,
 			expiresAt,
+			absoluteExpiresAt,
 			rememberMe: Boolean(input.rememberMe),
 			ip: input.ip || '',
 			userAgent: input.userAgent || ''
@@ -190,10 +250,27 @@ export function createSessionService<TSession extends SessionDocumentLike = IUse
 		});
 	}
 
+	/**
+	 * Gives a session created before the absolute deadline existed its new
+	 * limits, on its first use (see legacySessionLimits).
+	 */
+	async function applyLegacyLimits(session: TSession, options?: SessionServiceOptions) {
+		if (session.absoluteExpiresAt || !isSessionActive(session, options)) return session;
+
+		const now = resolveNow(options);
+		const limits = legacySessionLimits(session, now);
+		session.absoluteExpiresAt = limits.absoluteExpiresAt;
+		session.expiresAt = limits.expiresAt;
+		session.updatedAt = now;
+		await session.save();
+		return session;
+	}
+
 	async function validateSession(sessionToken: string, options?: SessionServiceOptions) {
 		const session = await findSession(sessionToken);
 		if (!session) return null;
 
+		await applyLegacyLimits(session, options);
 		return isSessionActive(session, options) ? session : null;
 	}
 
@@ -218,17 +295,11 @@ export function createSessionService<TSession extends SessionDocumentLike = IUse
 		if (!session) return null;
 
 		const now = resolveNow(options);
-		const expiresAt = resolveExpiresAt(
-			{
-				userId: session.userId,
-				rememberMe: input.rememberMe ?? session.rememberMe,
-				expiresAt: input.expiresAt
-			},
-			now
-		);
-
-		session.expiresAt = expiresAt;
 		session.rememberMe = input.rememberMe ?? session.rememberMe;
+		// Renewal never moves the absolute deadline set at login.
+		session.expiresAt = input.expiresAt
+			? earliest(new Date(input.expiresAt), new Date(session.absoluteExpiresAt ?? input.expiresAt))
+			: nextExpiresAt(session, now);
 		session.updatedAt = now;
 		await session.save();
 
@@ -241,7 +312,7 @@ export function createSessionService<TSession extends SessionDocumentLike = IUse
 		if (!shouldRenew(session, options)) return session;
 
 		const now = resolveNow(options);
-		session.expiresAt = new Date(now.getTime() + getSessionDuration(session.rememberMe));
+		session.expiresAt = nextExpiresAt(session, now);
 		session.updatedAt = now;
 		await session.save();
 

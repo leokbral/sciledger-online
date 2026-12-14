@@ -10,7 +10,11 @@ export const UserSessionSchema: Schema = new Schema(
 		createdAt: { type: Date, default: () => new Date() },
 		updatedAt: { type: Date, default: () => new Date() },
 		lastActivityAt: { type: Date, default: () => new Date(), index: true },
+		// Inactivity deadline; slides forward with activity, never past absoluteExpiresAt.
 		expiresAt: { type: Date, required: true },
+		// Absolute deadline set at login. Null on sessions created before it existed:
+		// SessionService fills it on their next use.
+		absoluteExpiresAt: { type: Date, default: null },
 		rememberMe: { type: Boolean, default: false },
 		ip: { type: String, default: '' },
 		userAgent: { type: String, default: '' },

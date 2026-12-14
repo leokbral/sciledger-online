@@ -9,6 +9,7 @@ export interface IUserSession extends mongoose.Document {
 	updatedAt: Date;
 	lastActivityAt: Date;
 	expiresAt: Date;
+	absoluteExpiresAt?: Date | null;
 	rememberMe: boolean;
 	ip?: string;
 	userAgent?: string;
