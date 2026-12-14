@@ -52,26 +52,32 @@
 
 {#if !data.authorized}
 	<section class="mx-auto max-w-3xl py-12">
-		<h1 class="text-2xl font-semibold text-slate-900">RBAC</h1>
-		<p class="mt-3 text-sm text-slate-600">You do not have permission to manage roles.</p>
+		<h1 class="text-2xl font-semibold text-slate-900 dark:text-surface-50">RBAC</h1>
+		<p class="mt-3 text-sm text-slate-600 dark:text-surface-300">
+			You do not have permission to manage roles.
+		</p>
 	</section>
 {:else}
 	<section class="space-y-8">
-		<header class="flex flex-col gap-2 border-b border-slate-200 pb-4">
-			<h1 class="text-2xl font-semibold text-slate-950">Platform RBAC</h1>
-			<p class="text-sm text-slate-600">
+		<header class="flex flex-col gap-2 border-b border-slate-200 pb-4 dark:border-surface-700">
+			<h1 class="text-2xl font-semibold text-slate-950 dark:text-surface-50">Platform RBAC</h1>
+			<p class="text-sm text-slate-600 dark:text-surface-300">
 				Manage global platform roles. Hub roles are managed inside each hub.
 			</p>
 		</header>
 
 		<section class="space-y-4">
-			<h2 class="text-lg font-semibold text-slate-900">User logins</h2>
-			<p class="text-sm text-slate-600">
+			<h2 class="text-lg font-semibold text-slate-900 dark:text-surface-50">User logins</h2>
+			<p class="text-sm text-slate-600 dark:text-surface-300">
 				Last successful login. Times shown in Brasília time (America/Sao_Paulo).
 			</p>
-			<div class="overflow-x-auto rounded border border-slate-200 bg-white">
+			<div
+				class="overflow-x-auto rounded border border-slate-200 bg-white dark:border-surface-700 dark:bg-surface-900"
+			>
 				<table class="min-w-full text-left text-sm">
-					<thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+					<thead
+						class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-400"
+					>
 						<tr>
 							<th scope="col" class="px-3 py-2">User</th>
 							<th scope="col" class="px-3 py-2">Username</th>
@@ -80,13 +86,17 @@
 					</thead>
 					<tbody>
 						{#each data.users as user}
-							<tr class="border-b border-slate-100">
+							<tr class="border-b border-slate-100 dark:border-surface-800">
 								<td class="px-3 py-2">{userLabel(user.id || user._id)}</td>
 								<td class="px-3 py-2">{user.username || '—'}</td>
 								<td class="whitespace-nowrap px-3 py-2">{formatLastLogin(user.lastLoginAt)}</td>
 							</tr>
 						{:else}
-							<tr><td colspan="3" class="px-3 py-4 text-slate-500">No users found.</td></tr>
+							<tr
+								><td colspan="3" class="px-3 py-4 text-slate-500 dark:text-surface-400"
+									>No users found.</td
+								></tr
+							>
 						{/each}
 					</tbody>
 				</table>
@@ -94,40 +104,48 @@
 		</section>
 
 		<section class="space-y-4">
-			<h2 class="text-lg font-semibold text-slate-900">Roles</h2>
+			<h2 class="text-lg font-semibold text-slate-900 dark:text-surface-50">Roles</h2>
 			<div class="grid gap-4 xl:grid-cols-2">
 				{#each data.roles as role}
 					{@const profile = getRoleCapabilityProfile(role)}
 					<form
 						method="POST"
 						action="?/updateRolePermissions"
-						class="rounded border border-slate-200 bg-white p-4 shadow-sm"
+						class="rounded border border-slate-200 bg-white p-4 shadow-sm dark:border-surface-700 dark:bg-surface-900"
 					>
 						<input type="hidden" name="roleKey" value={role.key} />
 						<div class="mb-3 flex items-start justify-between gap-3">
 							<div>
-								<h3 class="text-base font-semibold text-slate-900">{role.name}</h3>
-								<p class="text-sm text-slate-600">{profile.summary}</p>
+								<h3 class="text-base font-semibold text-slate-900 dark:text-surface-50">
+									{role.name}
+								</h3>
+								<p class="text-sm text-slate-600 dark:text-surface-300">{profile.summary}</p>
 							</div>
-							<span class="rounded border border-slate-200 px-2 py-1 text-xs text-slate-600">
+							<span
+								class="rounded border border-slate-200 px-2 py-1 text-xs text-slate-600 dark:border-surface-700 dark:text-surface-300"
+							>
 								{role.isActive ? 'Active' : 'Inactive'}
 							</span>
 						</div>
 						<div class="space-y-4">
 							{#each permissionGroups() as group}
 								<div class="space-y-2">
-									<p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+									<p
+										class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-surface-400"
+									>
 										{group.label}
 									</p>
 									<div class="grid gap-2 sm:grid-cols-2">
 										{#each group.permissions as permission}
-											<label class="flex items-center gap-2 text-sm text-slate-700">
+											<label
+												class="flex items-center gap-2 text-sm text-slate-700 dark:text-surface-200"
+											>
 												<input
 													type="checkbox"
 													name="permissions"
 													value={permission}
 													checked={role.permissions?.includes(permission)}
-													class="rounded border-slate-300"
+													class="rounded border-slate-300 dark:border-surface-600"
 												/>
 												<span>{getPermissionLabel(permission)}</span>
 											</label>
@@ -145,41 +163,45 @@
 		</section>
 
 		<section class="space-y-4">
-			<h2 class="text-lg font-semibold text-slate-900">Create Role</h2>
+			<h2 class="text-lg font-semibold text-slate-900 dark:text-surface-50">Create Role</h2>
 			<form
 				method="POST"
 				action="?/createRole"
-				class="grid gap-3 rounded border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-3"
+				class="grid gap-3 rounded border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-3 dark:border-surface-700 dark:bg-surface-900"
 			>
 				<input
 					name="key"
 					placeholder="Role key"
-					class="rounded border border-slate-300 px-3 py-2 text-sm"
+					class="rounded border border-slate-300 px-3 py-2 text-sm dark:border-surface-600"
 				/>
 				<input
 					name="name"
 					placeholder="Role name"
-					class="rounded border border-slate-300 px-3 py-2 text-sm"
+					class="rounded border border-slate-300 px-3 py-2 text-sm dark:border-surface-600"
 				/>
 				<input
 					name="description"
 					placeholder="Description"
-					class="rounded border border-slate-300 px-3 py-2 text-sm"
+					class="rounded border border-slate-300 px-3 py-2 text-sm dark:border-surface-600"
 				/>
 				<div class="space-y-4 md:col-span-3">
 					{#each permissionGroups() as group}
 						<div class="space-y-2">
-							<p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+							<p
+								class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-surface-400"
+							>
 								{group.label}
 							</p>
 							<div class="grid gap-2 sm:grid-cols-3 lg:grid-cols-4">
 								{#each group.permissions as permission}
-									<label class="flex items-center gap-2 text-sm text-slate-700">
+									<label
+										class="flex items-center gap-2 text-sm text-slate-700 dark:text-surface-200"
+									>
 										<input
 											type="checkbox"
 											name="permissions"
 											value={permission}
-											class="rounded border-slate-300"
+											class="rounded border-slate-300 dark:border-surface-600"
 										/>
 										<span>{getPermissionLabel(permission)}</span>
 									</label>
@@ -195,18 +217,24 @@
 		</section>
 
 		<section class="space-y-4">
-			<h2 class="text-lg font-semibold text-slate-900">Assignments</h2>
+			<h2 class="text-lg font-semibold text-slate-900 dark:text-surface-50">Assignments</h2>
 			<form
 				method="POST"
 				action="?/assignRole"
-				class="grid gap-3 rounded border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-3"
+				class="grid gap-3 rounded border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-3 dark:border-surface-700 dark:bg-surface-900"
 			>
-				<select name="userId" class="rounded border border-slate-300 px-3 py-2 text-sm">
+				<select
+					name="userId"
+					class="rounded border border-slate-300 px-3 py-2 text-sm dark:border-surface-600"
+				>
 					{#each data.users as user}
 						<option value={user.id}>{userLabel(user.id)}</option>
 					{/each}
 				</select>
-				<select name="roleKey" class="rounded border border-slate-300 px-3 py-2 text-sm">
+				<select
+					name="roleKey"
+					class="rounded border border-slate-300 px-3 py-2 text-sm dark:border-surface-600"
+				>
 					{#each data.roles as role}
 						<option value={role.key}>{role.name}</option>
 					{/each}
@@ -216,9 +244,13 @@
 				</button>
 			</form>
 
-			<div class="overflow-x-auto rounded border border-slate-200 bg-white">
+			<div
+				class="overflow-x-auto rounded border border-slate-200 bg-white dark:border-surface-700 dark:bg-surface-900"
+			>
 				<table class="min-w-full text-left text-sm">
-					<thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+					<thead
+						class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-400"
+					>
 						<tr>
 							<th class="px-3 py-2">User</th>
 							<th class="px-3 py-2">Role</th>
@@ -228,7 +260,7 @@
 					</thead>
 					<tbody>
 						{#each data.assignments as assignment}
-							<tr class="border-b border-slate-100">
+							<tr class="border-b border-slate-100 dark:border-surface-800">
 								<td class="px-3 py-2">{userLabel(assignment.userId)}</td>
 								<td class="px-3 py-2">{roleName(assignment.roleKey)}</td>
 								<td class="px-3 py-2">{assignment.scopeType}: {hubLabel(assignment.scopeId)}</td>
@@ -240,7 +272,7 @@
 											value={assignment.id || assignment._id}
 										/>
 										<button
-											class="rounded border border-slate-300 px-2 py-1 text-xs text-slate-700"
+											class="rounded border border-slate-300 px-2 py-1 text-xs text-slate-700 dark:border-surface-600 dark:text-surface-200"
 										>
 											Revoke
 										</button>
@@ -254,10 +286,14 @@
 		</section>
 
 		<section class="space-y-4">
-			<h2 class="text-lg font-semibold text-slate-900">Audit</h2>
-			<div class="overflow-x-auto rounded border border-slate-200 bg-white">
+			<h2 class="text-lg font-semibold text-slate-900 dark:text-surface-50">Audit</h2>
+			<div
+				class="overflow-x-auto rounded border border-slate-200 bg-white dark:border-surface-700 dark:bg-surface-900"
+			>
 				<table class="min-w-full text-left text-sm">
-					<thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+					<thead
+						class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-400"
+					>
 						<tr>
 							<th class="px-3 py-2">Date</th>
 							<th class="px-3 py-2">User</th>
@@ -268,7 +304,7 @@
 					</thead>
 					<tbody>
 						{#each data.auditLogs as log}
-							<tr class="border-b border-slate-100">
+							<tr class="border-b border-slate-100 dark:border-surface-800">
 								<td class="px-3 py-2">{new Date(log.createdAt).toLocaleString()}</td>
 								<td class="px-3 py-2">{log.userId ? userLabel(log.userId) : 'System'}</td>
 								<td class="px-3 py-2">{log.action}</td>

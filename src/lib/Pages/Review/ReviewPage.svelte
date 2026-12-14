@@ -50,7 +50,7 @@
 							{#if tabs[i].name === 'Papers Pool'}
 								{@render requested?.()}
 							{:else}
-								<div class="text-surface-900">
+								<div class="text-surface-900 dark:text-surface-50">
 									<MyPapers rota={tabs[i].rota} {papersData} currentUser={user} {reviewAssignments}
 									></MyPapers>
 								</div>

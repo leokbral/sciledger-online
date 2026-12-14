@@ -34,7 +34,7 @@
 				<button
 					class:!preset-filled-primary-500={i === selected ? true : false}
 					type="button"
-					class="btn-icon btn-icon-lg bg-surface-100 text-4xl"
+					class="btn-icon btn-icon-lg bg-surface-100 text-4xl dark:bg-surface-800"
 					onclick={() => btnHdl(i)}>{item.icon}</button
 				>
 			</div>

@@ -61,18 +61,20 @@
 
 <main class="max-w-7xl mx-auto px-4 py-6">
 	<div class="mb-6">
-		<h1 class="text-3xl font-bold text-gray-900 mb-2">
+		<h1 class="text-3xl font-bold text-gray-900 mb-2 dark:text-surface-50">
 			{paper?.id ? 'Edit Draft Article' : 'Create New Article'}
 		</h1>
-		<p class="text-gray-600">
+		<p class="text-gray-600 dark:text-surface-300">
 			{paper?.id
 				? 'Continue editing your draft article.'
 				: 'Create a new article by filling in the details below. You can save as draft and continue editing later.'}
 		</p>
 
 		{#if paper?.id}
-			<div class="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-				<h3 class="font-semibold text-blue-800 mb-2">📄 Draft Information</h3>
+			<div
+				class="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg dark:bg-blue-950/40 dark:border-blue-800"
+			>
+				<h3 class="font-semibold text-blue-800 mb-2 dark:text-blue-200">📄 Draft Information</h3>
 				<p>
 					<strong>Title:</strong>
 					<span class="inline"><SafeHtml html={paper.title || 'Untitled'} mode="inline" /></span>
@@ -85,9 +87,11 @@
 			</div>
 
 			<!-- Next Steps Guide -->
-			<div class="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
-				<h3 class="font-semibold text-green-800 mb-2">✅ Next Steps</h3>
-				<p class="text-gray-700 mb-3">After saving your draft, you can:</p>
+			<div
+				class="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg dark:bg-green-950/40 dark:border-green-800"
+			>
+				<h3 class="font-semibold text-green-800 mb-2 dark:text-green-200">✅ Next Steps</h3>
+				<p class="text-gray-700 mb-3 dark:text-surface-200">After saving your draft, you can:</p>
 				<div class="space-y-2">
 					<div class="flex items-start gap-2">
 						<span class="text-green-600 font-bold">1.</span>
@@ -117,7 +121,7 @@
 	</div>
 
 	<!-- Paper Editor -->
-	<div class="bg-white rounded-lg shadow-md p-6">
+	<div class="bg-white rounded-lg shadow-md p-6 dark:bg-surface-900">
 		<PaperPublishPage
 			{savePaper}
 			{inicialValue}

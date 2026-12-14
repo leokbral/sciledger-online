@@ -21,7 +21,7 @@
 	<!-- Sections -->
 	<div class="flex flex-col md:flex-row gap-8 mt-4">
 		<!-- Filter Section -->
-		<!-- <section class="bg-gray-100 rounded-lg shadow-md p-4 mb-8 w-full md:w-1/5">
+		<!-- <section class="bg-gray-100 rounded-lg shadow-md p-4 mb-8 w-full md:w-1/5 dark:bg-surface-800">
 			<h2 class="text-lg font-semibold mb-4">Filters</h2>
 
 			<div class="mb-4 flex space-x-4">
@@ -30,7 +30,7 @@
 					<label for="min-price" class="block text-sm font-medium mb-1">Min Price:</label>
 					<input
 						type="number"
-						class="w-full h-8 p-2 border border-gray-300 rounded-sm"
+						class="w-full h-8 p-2 border border-gray-300 rounded-sm dark:border-surface-600"
 						bind:value={$minPrice}
 						placeholder="Min."
 						min="0"
@@ -42,7 +42,7 @@
 					<label for="max-price" class="block text-sm font-medium mb-1">Max Price:</label>
 					<input
 						type="number"
-						class="w-full h-8 p-2 border border-gray-300 rounded-sm"
+						class="w-full h-8 p-2 border border-gray-300 rounded-sm dark:border-surface-600"
 						bind:value={$maxPrice}
 						placeholder="Max."
 						min="0"
@@ -56,7 +56,7 @@
 				<label for="reviewers" class="text-sm font-medium whitespace-nowrap">Number of Reviewers:</label>
 				<input
 					type="number"
-					class="w-full h-8 p-2 border border-gray-300 rounded-sm"
+					class="w-full h-8 p-2 border border-gray-300 rounded-sm dark:border-surface-600"
 					bind:value={$numberOfReviewers}
 					min="3"
 				/>
@@ -72,15 +72,17 @@
 		</section> -->
 
 		<!-- Announced Articles Section -->
-		<section class="bg-white shadow-md rounded-lg p-6 mb-8 w-full">
-			<h3 class="text-2xl font-bold mb-6 text-gray-800">Announced Articles</h3>
+		<section class="bg-white shadow-md rounded-lg p-6 mb-8 w-full dark:bg-surface-900">
+			<h3 class="text-2xl font-bold mb-6 text-gray-800 dark:text-surface-100">
+				Announced Articles
+			</h3>
 			<div class="space-y-4">
 				{#each papers as paper}
 					<div
 						class="border rounded-lg p-4 transition-colors hover:shadow-lg {paper.hubId &&
 						paper.isLinkedToHub
 							? 'bg-gradient-to-r from-white to-primary-50 border-l-4 border-l-primary-500'
-							: 'bg-white'}"
+							: 'bg-white dark:bg-surface-900'}"
 					>
 						<div class="flex flex-col">
 							<div>
@@ -89,19 +91,19 @@
 									<div class="mb-4">
 										<div class="flex items-center gap-2 mb-2">
 											<span
-												class="text-xs font-semibold text-primary-700 bg-primary-100 px-3 py-1 rounded-full"
+												class="text-xs font-semibold text-primary-700 bg-primary-100 px-3 py-1 rounded-full dark:text-primary-300 dark:bg-primary-900/40"
 											>
 												{typeof paper.hubId === 'object' && 'type' in paper.hubId
 													? paper.hubId.type.toUpperCase()
 													: ''}
 											</span>
-											<span class="text-sm text-gray-600">Part of Hub:</span>
+											<span class="text-sm text-gray-600 dark:text-surface-300">Part of Hub:</span>
 										</div>
 										<a
 											href={typeof paper.hubId === 'object' && '_id' in paper.hubId
 												? `/hub/view/${paper.hubId._id}`
 												: '#'}
-											class="text-primary-700 hover:text-primary-800 font-medium"
+											class="text-primary-700 hover:text-primary-800 font-medium dark:text-primary-300 dark:hover:text-primary-200"
 										>
 											{typeof paper.hubId === 'object' && 'title' in paper.hubId
 												? paper.hubId.title
@@ -111,13 +113,13 @@
 								{:else}
 									<!-- Se não estiver vinculado a um hub, exibe "Research Paper" -->
 									<span
-										class="text-xs font-semibold text-primary-700 bg-blue-100 px-3 py-1 rounded-full"
+										class="text-xs font-semibold text-primary-700 bg-blue-100 px-3 py-1 rounded-full dark:text-primary-300 dark:bg-blue-900/40"
 									>
 										RESEARCH PAPER
 									</span>
 								{/if}
 
-								<h3 class="text-lg font-medium text-gray-900 mt-4">
+								<h3 class="text-lg font-medium text-gray-900 mt-4 dark:text-surface-50">
 									<a
 										href="{rota}/{paper.id}"
 										class="hover:text-primary-600 transition-colors"
@@ -127,7 +129,9 @@
 									</a>
 								</h3>
 
-								<div class="flex items-center gap-4 mt-2 text-sm text-gray-600">
+								<div
+									class="flex items-center gap-4 mt-2 text-sm text-gray-600 dark:text-surface-300"
+								>
 									<!-- Creation Date -->
 									<span class="flex items-center gap-1">
 										<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -145,7 +149,9 @@
 									<span class="text-gray-300">|</span>
 
 									<!-- Author + Co-authors -->
-									<div class="flex flex-wrap items-center gap-4 mt-2 text-sm text-gray-600">
+									<div
+										class="flex flex-wrap items-center gap-4 mt-2 text-sm text-gray-600 dark:text-surface-300"
+									>
 										<!-- Main Author -->
 										<div class="flex items-center gap-2">
 											{#if paper.mainAuthor.profilePictureUrl}
@@ -159,7 +165,7 @@
 												<Avatar
 													name={`${paper.mainAuthor.firstName} ${paper.mainAuthor.lastName}`}
 													size="w-9"
-													style="width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center; background-color: silver; color: white; border-radius: 9999px;"
+													style="width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center; background-color: var(--color-primary-500); color: white; border-radius: 9999px;"
 													background="bg-gray-100"
 												/>
 											{/if}
@@ -187,7 +193,7 @@
 														<Avatar
 															name={`${ca.firstName} ${ca.lastName}`}
 															size="w-9"
-															style="width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center; background-color: silver; color: white; border-radius: 9999px;"
+															style="width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center; background-color: var(--color-primary-500); color: white; border-radius: 9999px;"
 															background="bg-gray-100"
 														/>
 													{/if}
@@ -205,7 +211,7 @@
 								</div>
 								<div class="my-4">
 									<div
-										class="bg-gray-300 w-full h-48 rounded-sm flex items-center justify-center text-gray-500 mb-4 overflow-hidden"
+										class="bg-gray-300 w-full h-48 rounded-sm flex items-center justify-center text-gray-500 mb-4 overflow-hidden dark:text-surface-400 dark:bg-surface-700"
 									>
 										{#if paper.paperPictures?.[0]}
 											<img
@@ -220,7 +226,7 @@
 								</div>
 
 								{#if paper.abstract}
-									<div class="text-gray-700 mt-6 line-clamp-2 prose-sm">
+									<div class="text-gray-700 mt-6 line-clamp-2 prose-sm dark:text-surface-200">
 										<SafeHtml html={paper.abstract} />
 									</div>
 								{/if}
@@ -233,7 +239,9 @@
 								{#if paper.keywords?.length}
 									<div class="flex gap-2 mt-2 flex-wrap">
 										{#each paper.keywords as keyword}
-											<span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">
+											<span
+												class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full dark:bg-surface-800 dark:text-surface-300"
+											>
 												{keyword.trim()}
 											</span>
 										{/each}

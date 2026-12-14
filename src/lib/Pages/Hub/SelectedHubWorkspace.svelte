@@ -96,11 +96,15 @@
 
 <section class="space-y-6">
 	<div
-		class="flex flex-col gap-4 border-b border-surface-200 pb-5 sm:flex-row sm:items-end sm:justify-between"
+		class="flex flex-col gap-4 border-b border-surface-200 pb-5 sm:flex-row sm:items-end sm:justify-between dark:border-surface-700"
 	>
 		<div>
-			<p class="text-xs font-semibold uppercase tracking-wide text-surface-500">Workspace</p>
-			<h2 class="mt-1 text-2xl font-semibold tracking-tight text-surface-950">
+			<p
+				class="text-xs font-semibold uppercase tracking-wide text-surface-500 dark:text-surface-400"
+			>
+				Workspace
+			</p>
+			<h2 class="mt-1 text-2xl font-semibold tracking-tight text-surface-950 dark:text-surface-50">
 				{activePersona?.label ?? resolution.label}
 			</h2>
 		</div>
@@ -109,14 +113,14 @@
 			<label class="relative inline-flex w-full max-w-xs items-center sm:w-auto">
 				<span class="sr-only">Workspace</span>
 				<span
-					class="pointer-events-none absolute left-3 text-[11px] font-semibold uppercase tracking-wide text-surface-500"
+					class="pointer-events-none absolute left-3 text-[11px] font-semibold uppercase tracking-wide text-surface-500 dark:text-surface-400"
 				>
 					Workspace
 				</span>
 				<select
 					value={activePersona?.key}
 					onchange={handlePersonaChange}
-					class="h-11 w-full appearance-none rounded-full border border-surface-200 bg-white pl-24 pr-10 text-sm font-semibold text-surface-950 shadow-sm transition hover:border-surface-300 focus:border-surface-400 focus:outline-none focus:ring-2 focus:ring-primary-500/15 sm:min-w-64"
+					class="h-11 w-full appearance-none rounded-full border border-surface-200 bg-white pl-24 pr-10 text-sm font-semibold text-surface-950 shadow-sm transition hover:border-surface-300 focus:border-surface-400 focus:outline-none focus:ring-2 focus:ring-primary-500/15 sm:min-w-64 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-50 dark:hover:border-surface-600"
 				>
 					{#each availablePersonas as persona (persona.key)}
 						<option value={persona.key}>{persona.label}</option>
@@ -129,9 +133,11 @@
 			</label>
 		{:else}
 			<div
-				class="inline-flex w-fit items-center gap-2 rounded-full border border-surface-200 bg-white px-4 py-2 text-sm font-semibold text-surface-700 shadow-sm"
+				class="inline-flex w-fit items-center gap-2 rounded-full border border-surface-200 bg-white px-4 py-2 text-sm font-semibold text-surface-700 shadow-sm dark:border-surface-700 dark:bg-surface-900 dark:text-surface-200"
 			>
-				<span class="text-[11px] uppercase tracking-wide text-surface-500">Workspace</span>
+				<span class="text-[11px] uppercase tracking-wide text-surface-500 dark:text-surface-400"
+					>Workspace</span
+				>
 				<span>{activePersona?.label ?? resolution.label}</span>
 			</div>
 		{/if}

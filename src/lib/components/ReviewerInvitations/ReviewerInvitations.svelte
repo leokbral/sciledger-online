@@ -81,7 +81,7 @@
 	<div class="space-y-2">
 		{#if loading}
 			<div class="card p-4">
-				<p class="text-sm text-gray-500">Loading invitations...</p>
+				<p class="text-sm text-gray-500 dark:text-surface-400">Loading invitations...</p>
 			</div>
 		{:else if invitations.length === 0}
 			<p class="text-sm text-gray-400">No reviewer invitations at the moment.</p>
@@ -108,7 +108,7 @@
 									? 'Editor-in-chief'
 									: 'Reviewer'}: {invite.hubId?.title || 'Unknown Hub'}
 							</p>
-							<p class="text-sm text-gray-500">
+							<p class="text-sm text-gray-500 dark:text-surface-400">
 								{invite.hubId?.type || 'Hub'} • Received {new Date(
 									invite.createdAt
 								).toLocaleDateString()}

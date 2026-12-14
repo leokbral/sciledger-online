@@ -129,7 +129,7 @@
 					>
 						<div>
 							<p class="font-medium">{user.firstName} {user.lastName}</p>
-							<p class="text-sm text-gray-500">
+							<p class="text-sm text-gray-500 dark:text-surface-400">
 								{user.email}{user.institution ? ` · ${user.institution}` : ''}
 							</p>
 						</div>
@@ -142,7 +142,7 @@
 				{/each}
 			</div>
 		{:else}
-			<p class="text-gray-500 text-center">
+			<p class="text-gray-500 text-center dark:text-surface-400">
 				{searchTerm.trim() ? 'No reviewers match your search' : 'No reviewers available'}
 			</p>
 		{/if}

@@ -83,7 +83,7 @@
 	}
 </script>
 
-<div class="h-screen flex flex-col justify-center items-center bg-surface-100">
+<div class="h-screen flex flex-col justify-center items-center bg-surface-100 dark:bg-surface-800">
 	<div
 		class="w-full flex justify-center md:max-w-xl md:bg-white md:rounded-3xl md:shadow-2xl md:shadow-surface-500/50"
 	>
@@ -99,24 +99,33 @@
 
 			{#if checking}
 				<div class="text-center">
-					<div class="text-2xl font-bold text-surface-900 mb-4">Validating...</div>
+					<div class="text-2xl font-bold text-surface-900 mb-4 dark:text-surface-50">
+						Validating...
+					</div>
 					<div class="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto"></div>
 				</div>
 			{:else if !token}
 				<!-- Confirmação de envio de email -->
 				<div class="text-center">
-					<div class="text-3xl font-bold text-surface-900 mb-4">Check your email</div>
-					<div class="text-base text-surface-700 mb-6">
+					<div class="text-3xl font-bold text-surface-900 mb-4 dark:text-surface-50">
+						Check your email
+					</div>
+					<div class="text-base text-surface-700 mb-6 dark:text-surface-200">
 						We've sent a password reset link to your email address. Please check your inbox and
 						follow the instructions.
 					</div>
-					<div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-						<p class="text-blue-800 text-sm">
+					<div
+						class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 dark:bg-blue-950/40 dark:border-blue-800"
+					>
+						<p class="text-blue-800 text-sm dark:text-blue-200">
 							<strong>Didn't receive the email?</strong><br />
 							Check your spam folder or try again in a few minutes.
 						</p>
 					</div>
-					<a href="/login" class="text-purple-600 hover:text-purple-800 underline">
+					<a
+						href="/login"
+						class="text-purple-600 hover:text-purple-800 underline dark:hover:text-purple-200"
+					>
 						Back to login
 					</a>
 				</div>
@@ -124,7 +133,7 @@
 				<!-- Token inválido -->
 				<div class="text-center">
 					<div class="text-3xl font-bold text-red-600 mb-4">Invalid Link</div>
-					<div class="text-base text-surface-700 mb-6">
+					<div class="text-base text-surface-700 mb-6 dark:text-surface-200">
 						This password reset link is invalid or has expired. Please request a new one.
 					</div>
 					<a
@@ -137,18 +146,26 @@
 			{:else}
 				<!-- Formulário de nova senha -->
 				<form class="w-full" onsubmit={preventDefault(submitNewPassword)}>
-					<div class="text-3xl font-bold text-surface-900 mb-2">Reset Password</div>
-					<div class="text-base text-surface-700 mb-6">Enter your new password below.</div>
+					<div class="text-3xl font-bold text-surface-900 mb-2 dark:text-surface-50">
+						Reset Password
+					</div>
+					<div class="text-base text-surface-700 mb-6 dark:text-surface-200">
+						Enter your new password below.
+					</div>
 
 					{#if error}
-						<div class="bg-red-50 border border-red-200 rounded-lg p-3 mb-4">
-							<p class="text-red-800 text-sm">{error}</p>
+						<div
+							class="bg-red-50 border border-red-200 rounded-lg p-3 mb-4 dark:bg-red-950/40 dark:border-red-800"
+						>
+							<p class="text-red-800 text-sm dark:text-red-200">{error}</p>
 						</div>
 					{/if}
 
 					{#if message}
-						<div class="bg-green-50 border border-green-200 rounded-lg p-3 mb-4">
-							<p class="text-green-800 text-sm">{message}</p>
+						<div
+							class="bg-green-50 border border-green-200 rounded-lg p-3 mb-4 dark:bg-green-950/40 dark:border-green-800"
+						>
+							<p class="text-green-800 text-sm dark:text-green-200">{message}</p>
 						</div>
 					{/if}
 
@@ -159,7 +176,7 @@
 							bind:value={newPassword}
 							required
 							minlength="6"
-							class="w-full bg-transparent rounded-xl border-2 border-purple-200 text-surface-900 font-medium text-lg p-3 focus:outline-none focus:border-purple-600 placeholder-surface-400"
+							class="w-full bg-transparent rounded-xl border-2 border-purple-200 text-surface-900 font-medium text-lg p-3 focus:outline-none focus:border-purple-600 placeholder-surface-400 dark:border-purple-800 dark:text-surface-50"
 						/>
 
 						<input
@@ -168,7 +185,7 @@
 							bind:value={confirmPassword}
 							required
 							minlength="6"
-							class="w-full bg-transparent rounded-xl border-2 border-purple-200 text-surface-900 font-medium text-lg p-3 focus:outline-none focus:border-purple-600 placeholder-surface-400"
+							class="w-full bg-transparent rounded-xl border-2 border-purple-200 text-surface-900 font-medium text-lg p-3 focus:outline-none focus:border-purple-600 placeholder-surface-400 dark:border-purple-800 dark:text-surface-50"
 						/>
 					</div>
 

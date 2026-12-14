@@ -391,7 +391,9 @@
 <div class="space-y-6">
 	<h2 class="text-2xl font-bold">Edit Hub</h2>
 
-	<p class="text-gray-600">Edit and manage the information displayed about your hub</p>
+	<p class="text-gray-600 dark:text-surface-300">
+		Edit and manage the information displayed about your hub
+	</p>
 
 	<div class="space-y-4">
 		<h3 class="text-xl font-semibold">Hub Details</h3>
@@ -463,12 +465,13 @@
 			<div class="w-40">
 				<FileUpload name="logo-image" onFileChange={handleLogoUpload} maxFiles={1} accept="image/*">
 					<div
-						class="border-2 border-dashed border-surface-300 rounded-lg p-4 flex flex-col items-center justify-center hover:border-primary-500 transition-colors duration-200 group cursor-pointer"
+						class="border-2 border-dashed border-surface-300 rounded-lg p-4 flex flex-col items-center justify-center hover:border-primary-500 transition-colors duration-200 group cursor-pointer dark:border-surface-600"
 					>
 						<IconDropzone
 							class="w-8 h-8 text-gray-400 group-hover:text-primary-500 transition-colors duration-200"
 						/>
-						<span class="mt-1 text-sm font-medium text-gray-600 group-hover:text-gray-900"
+						<span
+							class="mt-1 text-sm font-medium text-gray-600 group-hover:text-gray-900 dark:text-surface-300 dark:group-hover:text-surface-50"
 							>Add Logo Image</span
 						>
 					</div>
@@ -479,12 +482,13 @@
 			<div class="w-40">
 				<FileUpload name="card-image" onFileChange={handleCardUpload} maxFiles={1} accept="image/*">
 					<div
-						class="border-2 border-dashed border-surface-300 rounded-lg p-4 flex flex-col items-center justify-center hover:border-primary-500 transition-colors duration-200 group cursor-pointer"
+						class="border-2 border-dashed border-surface-300 rounded-lg p-4 flex flex-col items-center justify-center hover:border-primary-500 transition-colors duration-200 group cursor-pointer dark:border-surface-600"
 					>
 						<IconDropzone
 							class="w-8 h-8 text-gray-400 group-hover:text-primary-500 transition-colors duration-200"
 						/>
-						<span class="mt-1 text-sm font-medium text-gray-600 group-hover:text-gray-900"
+						<span
+							class="mt-1 text-sm font-medium text-gray-600 group-hover:text-gray-900 dark:text-surface-300 dark:group-hover:text-surface-50"
 							>Add Card Image</span
 						>
 					</div>
@@ -494,7 +498,9 @@
 
 		<!-- Preview Card -->
 		{#if cardItem}
-			<div class="relative w-full max-w-2xl bg-gray-50 rounded-lg overflow-hidden">
+			<div
+				class="relative w-full max-w-2xl bg-gray-50 rounded-lg overflow-hidden dark:bg-surface-900"
+			>
 				<img src={cardItem.previewUrl} alt="Card preview" class="w-full h-64 object-cover" />
 				{#if logoItem}
 					<img
@@ -608,7 +614,7 @@
 						<!-- Website -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="mdi:web" class="text-gray-500" width="20" />
+								<Icon icon="mdi:web" class="text-gray-500 dark:text-surface-400" width="20" />
 							</div>
 							<input
 								bind:value={form.socialMedia.website}
@@ -620,7 +626,11 @@
 						<!-- Twitter -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="ri:twitter-x-fill" class="text-gray-500" width="20" />
+								<Icon
+									icon="ri:twitter-x-fill"
+									class="text-gray-500 dark:text-surface-400"
+									width="20"
+								/>
 							</div>
 							<input
 								bind:value={form.socialMedia.twitter}
@@ -632,7 +642,7 @@
 						<!-- Facebook -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="mdi:facebook" class="text-gray-500" width="20" />
+								<Icon icon="mdi:facebook" class="text-gray-500 dark:text-surface-400" width="20" />
 							</div>
 							<input
 								bind:value={form.socialMedia.facebook}
@@ -644,7 +654,7 @@
 						<!-- Instagram -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="mdi:instagram" class="text-gray-500" width="20" />
+								<Icon icon="mdi:instagram" class="text-gray-500 dark:text-surface-400" width="20" />
 							</div>
 							<input
 								bind:value={form.socialMedia.instagram}
@@ -656,7 +666,7 @@
 						<!-- LinkedIn -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="mdi:linkedin" class="text-gray-500" width="20" />
+								<Icon icon="mdi:linkedin" class="text-gray-500 dark:text-surface-400" width="20" />
 							</div>
 							<input
 								bind:value={form.socialMedia.linkedin}
@@ -668,7 +678,7 @@
 						<!-- YouTube -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="mdi:youtube" class="text-gray-500" width="20" />
+								<Icon icon="mdi:youtube" class="text-gray-500 dark:text-surface-400" width="20" />
 							</div>
 							<input
 								bind:value={form.socialMedia.youtube}
@@ -692,7 +702,7 @@
 						<!-- GitHub -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="mdi:github" class="text-gray-500" width="20" />
+								<Icon icon="mdi:github" class="text-gray-500 dark:text-surface-400" width="20" />
 							</div>
 							<input
 								bind:value={form.socialMedia.github}
@@ -704,7 +714,7 @@
 						<!-- Discord -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="mdi:discord" class="text-gray-500" width="20" />
+								<Icon icon="mdi:discord" class="text-gray-500 dark:text-surface-400" width="20" />
 							</div>
 							<input
 								bind:value={form.socialMedia.discord}
@@ -716,7 +726,7 @@
 						<!-- Telegram -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="mdi:telegram" class="text-gray-500" width="20" />
+								<Icon icon="mdi:telegram" class="text-gray-500 dark:text-surface-400" width="20" />
 							</div>
 							<input
 								bind:value={form.socialMedia.telegram}
@@ -728,7 +738,7 @@
 						<!-- WhatsApp -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="mdi:whatsapp" class="text-gray-500" width="20" />
+								<Icon icon="mdi:whatsapp" class="text-gray-500 dark:text-surface-400" width="20" />
 							</div>
 							<input
 								bind:value={form.socialMedia.whatsapp}
@@ -740,7 +750,7 @@
 						<!-- WeChat -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="mdi:wechat" class="text-gray-500" width="20" />
+								<Icon icon="mdi:wechat" class="text-gray-500 dark:text-surface-400" width="20" />
 							</div>
 							<input
 								bind:value={form.socialMedia.wechat}
@@ -767,13 +777,15 @@
 	<div class="space-y-4">
 		<h3 class="text-xl font-semibold">Hub Calendar</h3>
 
-		<div class="bg-gray-50 p-6 rounded-lg space-y-6">
+		<div class="bg-gray-50 p-6 rounded-lg space-y-6 dark:bg-surface-900">
 			<!-- Submission Dates -->
 			<div class="space-y-4">
-				<h4 class="font-medium text-gray-700">Submission Period</h4>
+				<h4 class="font-medium text-gray-700 dark:text-surface-200">Submission Period</h4>
 				<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 					<div class="space-y-2">
-						<label for="submission-start" class="block text-sm text-gray-600">Start Date</label>
+						<label for="submission-start" class="block text-sm text-gray-600 dark:text-surface-300"
+							>Start Date</label
+						>
 						<input
 							id="submission-start"
 							type="date"
@@ -782,7 +794,9 @@
 						/>
 					</div>
 					<div class="space-y-2">
-						<label for="submission-end" class="block text-sm text-gray-600">End Date</label>
+						<label for="submission-end" class="block text-sm text-gray-600 dark:text-surface-300"
+							>End Date</label
+						>
 						<input
 							id="submission-end"
 							type="date"
@@ -796,10 +810,12 @@
 
 			<!-- Event Dates -->
 			<div class="space-y-4">
-				<h4 class="font-medium text-gray-700">Event Period</h4>
+				<h4 class="font-medium text-gray-700 dark:text-surface-200">Event Period</h4>
 				<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 					<div class="space-y-2">
-						<label for="event-start" class="block text-sm text-gray-600">Start Date</label>
+						<label for="event-start" class="block text-sm text-gray-600 dark:text-surface-300"
+							>Start Date</label
+						>
 						<input
 							id="event-start"
 							type="date"
@@ -809,7 +825,9 @@
 						/>
 					</div>
 					<div class="space-y-2">
-						<label for="event-end" class="block text-sm text-gray-600">End Date</label>
+						<label for="event-end" class="block text-sm text-gray-600 dark:text-surface-300"
+							>End Date</label
+						>
 						<input
 							id="event-end"
 							type="date"
@@ -823,30 +841,30 @@
 
 			<!-- Timeline Preview -->
 			{#if form.dates.submissionStart && form.dates.eventEnd}
-				<div class="mt-6 p-4 bg-white rounded-lg border">
-					<h4 class="font-medium text-gray-700 mb-4">Timeline</h4>
+				<div class="mt-6 p-4 bg-white rounded-lg border dark:bg-surface-900">
+					<h4 class="font-medium text-gray-700 mb-4 dark:text-surface-200">Timeline</h4>
 					<div class="space-y-3">
 						<div class="flex items-center gap-4">
 							<div class="w-32 text-sm font-medium">Submissions Open:</div>
-							<div class="text-gray-600">
+							<div class="text-gray-600 dark:text-surface-300">
 								{new Date(form.dates.submissionStart).toLocaleDateString()}
 							</div>
 						</div>
 						<div class="flex items-center gap-4">
 							<div class="w-32 text-sm font-medium">Submissions Close:</div>
-							<div class="text-gray-600">
+							<div class="text-gray-600 dark:text-surface-300">
 								{new Date(form.dates.submissionEnd).toLocaleDateString()}
 							</div>
 						</div>
 						<div class="flex items-center gap-4">
 							<div class="w-32 text-sm font-medium">Event Starts:</div>
-							<div class="text-gray-600">
+							<div class="text-gray-600 dark:text-surface-300">
 								{new Date(form.dates.eventStart).toLocaleDateString()}
 							</div>
 						</div>
 						<div class="flex items-center gap-4">
 							<div class="w-32 text-sm font-medium">Event Ends:</div>
-							<div class="text-gray-600">
+							<div class="text-gray-600 dark:text-surface-300">
 								{new Date(form.dates.eventEnd).toLocaleDateString()}
 							</div>
 						</div>

@@ -23,22 +23,30 @@
 <main class="container mx-auto px-4 py-8">
 	<!-- Title of the Page -->
 	<div class="mb-8">
-		<h1 class="text-4xl font-bold text-gray-800 mb-2">Published Papers You Reviewed</h1>
-		<p class="text-gray-600">Papers that you have reviewed and are now published</p>
+		<h1 class="text-4xl font-bold text-gray-800 mb-2 dark:text-surface-100">
+			Published Papers You Reviewed
+		</h1>
+		<p class="text-gray-600 dark:text-surface-300">
+			Papers that you have reviewed and are now published
+		</p>
 	</div>
 
 	<!-- List of Papers -->
 	<div class="space-y-6 max-w-[900px]">
 		{#each reviewedPublishedPapers as paper}
-			<div class="p-6 bg-white rounded-lg shadow-lg hover:shadow-xl transition-shadow">
+			<div
+				class="p-6 bg-white rounded-lg shadow-lg hover:shadow-xl transition-shadow dark:bg-surface-900"
+			>
 				<!-- Badge indicating it was reviewed by the user -->
 				<div class="flex flex-col gap-1 mb-2">
-					<span class="text-xs font-medium text-green-700 bg-green-100 px-2 py-1 rounded w-fit">
+					<span
+						class="text-xs font-medium text-green-700 bg-green-100 px-2 py-1 rounded w-fit dark:text-green-300 dark:bg-green-900/40"
+					>
 						✓ REVIEWED BY YOU
 					</span>
 					{#if paper.hubId && paper.isLinkedToHub}
 						<span
-							class="text-xs font-medium text-primary-700 bg-primary-100 px-2 py-1 rounded w-fit"
+							class="text-xs font-medium text-primary-700 bg-primary-100 px-2 py-1 rounded w-fit dark:text-primary-300 dark:bg-primary-900/40"
 						>
 							{typeof paper.hubId === 'object' && paper.hubId !== null && 'type' in paper.hubId
 								? paper.hubId.type.toUpperCase() + ' PAPER'
@@ -48,7 +56,7 @@
 				</div>
 
 				<!-- Title of the Paper -->
-				<h2 class="text-2xl font-semibold text-gray-800 mb-3">
+				<h2 class="text-2xl font-semibold text-gray-800 mb-3 dark:text-surface-100">
 					<a
 						href={`/review/published/${paper.id}`}
 						class="hover:text-primary-600 transition-colors"
@@ -69,12 +77,12 @@
 						<Avatar
 							name="{paper.mainAuthor.firstName} {paper.mainAuthor.lastName}"
 							size="w-8"
-							style="width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; background-color: silver; color: white; border-radius: 9999px;"
+							style="width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; background-color: var(--color-primary-500); color: white; border-radius: 9999px;"
 						/>
 					{/if}
 					<div class="flex items-center">
 						<a
-							class="text-primary-500 text-sm hover:text-primary-700"
+							class="text-primary-500 text-sm hover:text-primary-700 dark:hover:text-primary-300"
 							href="/profile/{paper.mainAuthor?.username}"
 						>
 							{paper.mainAuthor.firstName}
@@ -95,11 +103,11 @@
 								<Avatar
 									name="{ca.firstName} {ca.lastName}"
 									size="w-8"
-									style="width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; background-color: silver; color: white; border-radius: 9999px;"
+									style="width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; background-color: var(--color-primary-500); color: white; border-radius: 9999px;"
 								/>
 							{/if}
 							<a
-								class="text-primary-500 text-sm hover:text-primary-700"
+								class="text-primary-500 text-sm hover:text-primary-700 dark:hover:text-primary-300"
 								href="/profile/{ca.username}"
 							>
 								{ca.firstName}
@@ -108,19 +116,23 @@
 						</div>
 					{/each}
 					{#if paper.coAuthors.length > 2}
-						<span class="text-sm text-gray-500">+{paper.coAuthors.length - 2} more</span>
+						<span class="text-sm text-gray-500 dark:text-surface-400"
+							>+{paper.coAuthors.length - 2} more</span
+						>
 					{/if}
 				</div>
 
-				<span class="text-xs text-gray-500"
+				<span class="text-xs text-gray-500 dark:text-surface-400"
 					>Published: {new Date(paper.createdAt).toDateString()}</span
 				>
 
 				<!-- Information about the Review -->
 				{#if paper.peer_review}
-					<div class="mt-3 p-3 bg-gray-50 rounded-lg">
-						<h4 class="text-sm font-semibold text-gray-700 mb-1">Review Information</h4>
-						<div class="text-xs text-gray-600 flex gap-4">
+					<div class="mt-3 p-3 bg-gray-50 rounded-lg dark:bg-surface-900">
+						<h4 class="text-sm font-semibold text-gray-700 mb-1 dark:text-surface-200">
+							Review Information
+						</h4>
+						<div class="text-xs text-gray-600 flex gap-4 dark:text-surface-300">
 							<span>Score: {paper.peer_review.averageScore}/5</span>
 							<span>Reviews: {paper.peer_review.reviewCount}</span>
 							<span>Status: {paper.peer_review.reviewStatus}</span>
@@ -129,7 +141,7 @@
 				{/if}
 
 				<!-- Abstract (truncated) -->
-				<div class="mt-4 text-gray-700 text-sm line-clamp-3">
+				<div class="mt-4 text-gray-700 text-sm line-clamp-3 dark:text-surface-200">
 					<SafeHtml html={paper.abstract} />
 				</div>
 
@@ -137,12 +149,16 @@
 				{#if paper.keywords && paper.keywords.length > 0}
 					<div class="mt-3 flex flex-wrap gap-1">
 						{#each paper.keywords.slice(0, 3) as keyword}
-							<span class="bg-primary-100 text-primary-800 text-xs px-2 py-1 rounded">
+							<span
+								class="bg-primary-100 text-primary-800 text-xs px-2 py-1 rounded dark:bg-primary-900/40 dark:text-primary-200"
+							>
 								{keyword}
 							</span>
 						{/each}
 						{#if paper.keywords.length > 3}
-							<span class="text-xs text-gray-500 px-2 py-1">+{paper.keywords.length - 3} more</span>
+							<span class="text-xs text-gray-500 px-2 py-1 dark:text-surface-400"
+								>+{paper.keywords.length - 3} more</span
+							>
 						{/if}
 					</div>
 				{/if}
@@ -151,7 +167,7 @@
 				<div class="mt-4">
 					<a
 						href={`/review/published/${paper.id}`}
-						class="inline-flex items-center text-primary-600 hover:text-primary-800 text-sm font-medium"
+						class="inline-flex items-center text-primary-600 hover:text-primary-800 text-sm font-medium dark:hover:text-primary-200"
 					>
 						Read full paper
 						<svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -185,8 +201,12 @@
 						d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
 					/>
 				</svg>
-				<h3 class="text-lg font-medium text-gray-900 mb-2">No published papers found</h3>
-				<p class="text-gray-600">You haven't reviewed any papers that are now published.</p>
+				<h3 class="text-lg font-medium text-gray-900 mb-2 dark:text-surface-50">
+					No published papers found
+				</h3>
+				<p class="text-gray-600 dark:text-surface-300">
+					You haven't reviewed any papers that are now published.
+				</p>
 			</div>
 		</div>
 	{/if}
@@ -195,11 +215,11 @@
 	{#if !data}
 		<div class="space-y-6">
 			{#each [1, 2, 3] as _}
-				<div class="p-6 bg-white rounded-lg shadow-lg animate-pulse">
-					<div class="h-6 bg-gray-300 rounded w-3/4 mb-4"></div>
-					<div class="h-4 bg-gray-300 rounded w-1/2 mb-2"></div>
-					<div class="h-4 bg-gray-300 rounded w-5/6 mb-4"></div>
-					<div class="h-3 bg-gray-300 rounded w-1/3"></div>
+				<div class="p-6 bg-white rounded-lg shadow-lg animate-pulse dark:bg-surface-900">
+					<div class="h-6 bg-gray-300 rounded w-3/4 mb-4 dark:bg-surface-700"></div>
+					<div class="h-4 bg-gray-300 rounded w-1/2 mb-2 dark:bg-surface-700"></div>
+					<div class="h-4 bg-gray-300 rounded w-5/6 mb-4 dark:bg-surface-700"></div>
+					<div class="h-3 bg-gray-300 rounded w-1/3 dark:bg-surface-700"></div>
 				</div>
 			{/each}
 		</div>

@@ -35,13 +35,13 @@
 </script>
 
 <!-- <section>
-	<div class="p-6 bg-surface-100 mb-4 text-surface-900">
+	<div class="p-6 bg-surface-100 mb-4 text-surface-900 dark:bg-surface-800 dark:text-surface-50">
 		<div class="text-xl font-bold mb-6">Your Activities</div>
 
 		<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 mb-6">
 			< !-- <div class="relative">
 				<p
-					class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer relative"
+					class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer relative dark:text-surface-200"
 				>
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
@@ -67,7 +67,7 @@
 <!-- <div class="relative">
 				<a href="./review/messages" class="">
 					<p
-						class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer relative"
+						class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer relative dark:text-surface-200"
 					>
 						<svg
 							xmlns="http://www.w3.org/2000/svg"
@@ -94,7 +94,7 @@
 			<div class="relative">
 				<a href="./review/inreview" class="">
 					<p
-						class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer relative"
+						class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer relative dark:text-surface-200"
 					>
 						<svg
 							xmlns="http://www.w3.org/2000/svg"
@@ -121,7 +121,7 @@
 			<div class="relative">
 				<a href="./review/correction" class="">
 					<p
-						class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer relative"
+						class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer relative dark:text-surface-200"
 					>
 						<svg
 							xmlns="http://www.w3.org/2000/svg"
@@ -147,7 +147,7 @@
 
 <!-- <div class="relative">
 				<p
-					class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer relative"
+					class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer relative dark:text-surface-200"
 				>
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
@@ -172,7 +172,7 @@
 
 <!-- <div class="relative">
 				<p
-					class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer"
+					class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer dark:text-surface-200"
 				>
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
@@ -197,7 +197,7 @@
 
 <!-- <div class="relative">
 				<p
-					class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer"
+					class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer dark:text-surface-200"
 				>
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
@@ -227,7 +227,7 @@
 
 <!-- <div class="relative">
 				<p
-					class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer"
+					class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer dark:text-surface-200"
 				>
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
@@ -252,7 +252,7 @@
 
 <!-- <div class="relative">
 				<p
-					class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer relative"
+					class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer relative dark:text-surface-200"
 				>
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
@@ -277,7 +277,7 @@
 
 <!-- <div class="relative">
 				<p
-					class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer relative"
+					class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer relative dark:text-surface-200"
 				>
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
@@ -302,7 +302,7 @@
 
 <!-- <div class="relative">
 				<p
-					class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer relative"
+					class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer relative dark:text-surface-200"
 				>
 					Articles Awaiting Final Approval
 					<span
@@ -315,7 +315,7 @@
 
 <!-- <div class="relative">
 				<p
-					class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer relative"
+					class="text-ls font-semibold flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:underline transition duration-300 ease-in-out cursor-pointer relative dark:text-surface-200"
 				>
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
@@ -361,23 +361,29 @@
 </section>
 
 <!-- Section Personal Status -->
-<section class="bg-surface-50/50 rounded-lg p-8 backdrop-blur-sm mt-8">
+<section class="bg-surface-50/50 rounded-lg p-8 backdrop-blur-sm mt-8 dark:bg-surface-900/50">
 	<div class="mb-12">
-		<h2 class="text-3xl font-light text-surface-900 mb-2">Personal Statistics</h2>
+		<h2 class="text-3xl font-light text-surface-900 mb-2 dark:text-surface-50">
+			Personal Statistics
+		</h2>
 		<div class="h-1 w-20 bg-primary-500 rounded-full"></div>
 	</div>
 
 	<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
 		<!-- Average Review Time Card -->
 		<div
-			class="bg-white p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 border border-surface-200/50"
+			class="bg-white p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 border border-surface-200/50 dark:bg-surface-900"
 		>
 			<div class="flex flex-col gap-2">
-				<span class="text-sm font-medium text-surface-600">Average Review Time</span>
+				<span class="text-sm font-medium text-surface-600 dark:text-surface-300"
+					>Average Review Time</span
+				>
 				<div class="flex items-end justify-between">
 					<div class="flex items-baseline gap-1">
-						<span class="text-3xl font-light text-surface-900">{avgReviewTime.toFixed(1)}</span>
-						<span class="text-sm text-surface-600">days</span>
+						<span class="text-3xl font-light text-surface-900 dark:text-surface-50"
+							>{avgReviewTime.toFixed(1)}</span
+						>
+						<span class="text-sm text-surface-600 dark:text-surface-300">days</span>
 					</div>
 					<Icon icon="mdi-light:clock" class="text-blue-500" width="24" height="24" />
 				</div>
@@ -386,12 +392,16 @@
 
 		<!-- Total Articles Card -->
 		<div
-			class="bg-white p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 border border-surface-200/50"
+			class="bg-white p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 border border-surface-200/50 dark:bg-surface-900"
 		>
 			<div class="flex flex-col gap-2">
-				<span class="text-sm font-medium text-surface-600">Total Articles Reviewed</span>
+				<span class="text-sm font-medium text-surface-600 dark:text-surface-300"
+					>Total Articles Reviewed</span
+				>
 				<div class="flex items-end justify-between">
-					<span class="text-3xl font-light text-surface-900">{totalReviewedArticles}</span>
+					<span class="text-3xl font-light text-surface-900 dark:text-surface-50"
+						>{totalReviewedArticles}</span
+					>
 					<Icon
 						icon="material-symbols-light:article-outline"
 						class="text-blue-500"
@@ -403,11 +413,11 @@
 		</div>
 
 		<!-- Acceptance Rate Card -->
-		<!-- <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 border border-surface-200/50">
+		<!-- <div class="bg-white p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 border border-surface-200/50 dark:bg-surface-900">
             <div class="flex flex-col gap-2">
-                <span class="text-sm font-medium text-surface-600">Acceptance Rate</span>
+                <span class="text-sm font-medium text-surface-600 dark:text-surface-300">Acceptance Rate</span>
                 <div class="flex items-end justify-between">
-                    <span class="text-3xl font-light text-surface-900">{acceptanceRate.toFixed(1)}%</span>
+                    <span class="text-3xl font-light text-surface-900 dark:text-surface-50">{acceptanceRate.toFixed(1)}%</span>
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary-500" viewBox="0 0 24 24">
                         <path fill="currentColor" d="m9.55 17.308l-4.97-4.97l.714-.713l4.256 4.256l9.156-9.156l.713.714z"/>
                     </svg>
@@ -417,12 +427,16 @@
 
 		<!-- Average Feedback Card -->
 		<div
-			class="bg-white p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 border border-surface-200/50"
+			class="bg-white p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 border border-surface-200/50 dark:bg-surface-900"
 		>
 			<div class="flex flex-col gap-2">
-				<span class="text-sm font-medium text-surface-600">Average Feedback</span>
+				<span class="text-sm font-medium text-surface-600 dark:text-surface-300"
+					>Average Feedback</span
+				>
 				<div class="flex items-end justify-between">
-					<span class="text-3xl font-light text-surface-900">{averageFeedback}</span>
+					<span class="text-3xl font-light text-surface-900 dark:text-surface-50"
+						>{averageFeedback}</span
+					>
 					<Icon icon="material-symbols:star-rounded" class="text-blue-500" width="24" height="24" />
 				</div>
 			</div>
@@ -431,9 +445,9 @@
 </section>
 
 <!-- <section>
-	<div class="bg-white shadow-md rounded-sm p-6 mb-8">
+	<div class="bg-white shadow-md rounded-sm p-6 mb-8 dark:bg-surface-900">
 		<h3 class="text-xl font-bold mb-4">Your Reviews</h3>
-		<p class="text-gray-700 mb-4">
+		<p class="text-gray-700 mb-4 dark:text-surface-200">
 			Keep track of the progress of your submitted articles and check the performance of your
 			publications.
 		</p>

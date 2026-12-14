@@ -206,7 +206,7 @@
 <div class="container page p-4 m-auto">
 	<ReviewPage data={publishData}>
 		{#snippet requested()}
-			<div class="text-surface-900 w-full">
+			<div class="text-surface-900 w-full dark:text-surface-50">
 				<PaperPool rota={'/review/paperspool'} papersData={publishData} {user}></PaperPool>
 			</div>
 		{/snippet}
@@ -215,7 +215,7 @@
 <!-- <div class="container page p-4 m-auto">
 	<ReviewPage {tabs} {papers}>
 		<! -- Slot para reviewRequested -- >
-		<div slot="requested" class="text-surface-900 w-full">
+		<div slot="requested" class="text-surface-900 w-full dark:text-surface-50">
 			<PaperPool papersData={publishData} {user}></PaperPool>
 		</div>
 	</ReviewPage>

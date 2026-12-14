@@ -47,9 +47,9 @@
 	{/if}
 
 	{#if content}
-		<div class="mt-4 border rounded p-4 bg-white">
+		<div class="mt-4 border rounded p-4 bg-white dark:bg-surface-900">
 			<h2 class="font-bold mb-2">Conteúdo extraído:</h2>
-			<div class="prose max-w-none"><SafeHtml html={content} /></div>
+			<div class="prose max-w-none dark:prose-invert"><SafeHtml html={content} /></div>
 		</div>
 	{/if}
 </div>

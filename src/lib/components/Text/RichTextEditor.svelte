@@ -151,7 +151,7 @@
 	});
 </script>
 
-<div class="h-full border border-surface-300 rounded-lg mb-4">
+<div class="h-full border border-surface-300 rounded-lg mb-4 dark:border-surface-600">
 	<div {id} style="min-height: {minHeight}"></div>
 </div>
 

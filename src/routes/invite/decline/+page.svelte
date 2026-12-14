@@ -12,11 +12,13 @@
 	};
 </script>
 
-<div class="min-h-screen flex items-center justify-center bg-surface-100 px-4 py-8">
-	<div class="w-full max-w-2xl rounded-xl bg-white p-6 shadow-lg">
+<div
+	class="min-h-screen flex items-center justify-center bg-surface-100 px-4 py-8 dark:bg-surface-800"
+>
+	<div class="w-full max-w-2xl rounded-xl bg-white p-6 shadow-lg dark:bg-surface-900">
 		{#if form?.success}
-			<h1 class="text-2xl font-bold text-surface-900">Invitation Declined</h1>
-			<p class="mt-3 text-surface-600">
+			<h1 class="text-2xl font-bold text-surface-900 dark:text-surface-50">Invitation Declined</h1>
+			<p class="mt-3 text-surface-600 dark:text-surface-300">
 				Thank you for your response. The hub manager has been informed that you declined this review
 				invitation.
 			</p>
@@ -24,17 +26,21 @@
 				<a href="/" class="btn preset-filled-primary-500">Go to Home</a>
 			</div>
 		{:else if !data.valid}
-			<h1 class="text-2xl font-bold text-surface-900">Unable to Decline Invitation</h1>
-			<p class="mt-3 text-surface-600">{data.error}</p>
+			<h1 class="text-2xl font-bold text-surface-900 dark:text-surface-50">
+				Unable to Decline Invitation
+			</h1>
+			<p class="mt-3 text-surface-600 dark:text-surface-300">{data.error}</p>
 			<div class="mt-6">
 				<a href="/" class="btn preset-filled-primary-500">Go to Home</a>
 			</div>
 		{:else}
-			<h1 class="text-2xl font-bold text-surface-900">Decline Reviewer Invitation</h1>
-			<p class="mt-2 text-sm text-surface-600">
+			<h1 class="text-2xl font-bold text-surface-900 dark:text-surface-50">
+				Decline Reviewer Invitation
+			</h1>
+			<p class="mt-2 text-sm text-surface-600 dark:text-surface-300">
 				Email: <strong>{data.email}</strong>
 			</p>
-			<p class="mt-1 text-sm text-surface-600">
+			<p class="mt-1 text-sm text-surface-600 dark:text-surface-300">
 				Please help us by sharing why you cannot accept this invitation.
 			</p>
 

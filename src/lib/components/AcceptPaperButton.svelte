@@ -65,7 +65,7 @@
 	class="btn variant-filled-tertiary px-8 py-3 rounded-lg flex items-center gap-2
         {variant === 'primary'
 		? 'text-white bg-green-600 hover:bg-green-700 disabled:bg-green-400'
-		: 'text-green-700 bg-green-100 hover:bg-green-200 disabled:bg-gray-100 disabled:text-gray-400'}
+		: 'text-green-700 bg-green-100 hover:bg-green-200 disabled:bg-gray-100 disabled:text-gray-400 dark:text-green-300 dark:bg-green-900/40 dark:hover:bg-green-800/50'}
         disabled:cursor-not-allowed"
 >
 	{#if buttonLoading}

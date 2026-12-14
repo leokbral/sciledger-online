@@ -39,7 +39,7 @@
 			target="_blank"
 			rel="noopener"
 			data-sveltekit-reload
-			class="inline-flex items-center gap-1.5 rounded-full border border-surface-300 px-3 py-1.5 text-sm text-surface-700 transition hover:bg-surface-100"
+			class="inline-flex items-center gap-1.5 rounded-full border border-surface-300 px-3 py-1.5 text-sm text-surface-700 transition hover:bg-surface-100 dark:border-surface-600 dark:text-surface-200 dark:hover:bg-surface-800"
 			title="Open the formatted PDF in a new tab"
 		>
 			<Icon icon="mdi:open-in-new" width="16" height="16" />
@@ -50,7 +50,7 @@
 		<select
 			id={`pdf-template-${paperId}`}
 			bind:value={template}
-			class="rounded-full border border-surface-300 bg-white px-3 py-1.5 text-xs text-surface-600"
+			class="rounded-full border border-surface-300 bg-white px-3 py-1.5 text-xs text-surface-600 dark:border-surface-600 dark:bg-surface-900 dark:text-surface-300"
 		>
 			{#each TEMPLATES as option}
 				<option value={option.id}>{option.label}</option>

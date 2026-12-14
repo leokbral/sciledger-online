@@ -221,8 +221,8 @@
 </script>
 
 <!-- Profile Section -->
-<section class="flex items-center justify-center min-h-screen bg-gray-100">
-	<div class="p-6 mx-32 bg-white rounded-sm shadow-lg max-w-3xl w-full">
+<section class="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-surface-800">
+	<div class="p-6 mx-32 bg-white rounded-sm shadow-lg max-w-3xl w-full dark:bg-surface-900">
 		<!-- Edit Button -->
 		<div class="mt-4 flex justify-end items-center gap-2 flex-wrap">
 			{#if isEditing}
@@ -286,7 +286,7 @@
 				{:else if user?.firstName && user?.lastName}
 					<div class="relative group cursor-pointer w-32 h-32">
 						<div
-							class="w-full h-full flex items-center justify-center bg-gray-300 text-gray-600 rounded-full"
+							class="w-full h-full flex items-center justify-center bg-gray-300 text-gray-600 rounded-full dark:text-surface-300 dark:bg-surface-700"
 						>
 							<span class="text-5xl font-bold">{getInitials(user.firstName, user.lastName)}</span>
 						</div>
@@ -314,7 +314,7 @@
 				{:else}
 					<div class="relative group cursor-pointer w-32 h-32">
 						<div
-							class="w-full h-full flex items-center justify-center bg-gray-300 text-gray-600 rounded-full"
+							class="w-full h-full flex items-center justify-center bg-gray-300 text-gray-600 rounded-full dark:text-surface-300 dark:bg-surface-700"
 						>
 							<Icon icon="material-symbols:person" class="text-4xl" />
 						</div>
@@ -358,12 +358,12 @@
 						<input
 							type="text"
 							bind:value={editedPosition}
-							class="mt-2 p-2 text-gray-900 border rounded-sm w-full"
+							class="mt-2 p-2 text-gray-900 border rounded-sm w-full dark:text-surface-50"
 						/>
 						<input
 							type="text"
 							bind:value={editedInstitution}
-							class="mt-2 p-2 text-gray-900 border rounded-sm w-full"
+							class="mt-2 p-2 text-gray-900 border rounded-sm w-full dark:text-surface-50"
 						/>
 					{:else}
 						{user?.position || 'No position'} at {user?.institution || 'No institution'}
@@ -453,7 +453,7 @@
 			<h2 class="text-xl font-semibold">About</h2>
 			{#if isEditing}
 				<textarea
-					class="mt-2 p-2 text-gray-900 border rounded-sm w-full h-48"
+					class="mt-2 p-2 text-gray-900 border rounded-sm w-full h-48 dark:text-surface-50"
 					bind:value={editedBio}
 					maxlength={maxBioLength}
 				></textarea>

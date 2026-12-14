@@ -70,7 +70,7 @@
 <div
 	class="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-surface-100 to-surface-50 py-10"
 >
-	<div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8">
+	<div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 dark:bg-surface-900">
 		<img
 			src="/brand/logo/sciledger-logo.svg"
 			alt="SciLedger"
@@ -79,15 +79,20 @@
 			class="mb-6 h-auto w-40"
 		/>
 
-		<h1 class="text-3xl font-bold mb-2 text-surface-900">Complete Your Profile</h1>
-		<p class="text-surface-600 mb-6">
+		<h1 class="text-3xl font-bold mb-2 text-surface-900 dark:text-surface-50">
+			Complete Your Profile
+		</h1>
+		<p class="text-surface-600 mb-6 dark:text-surface-300">
 			We found some missing details. Please fill in the information below.
 		</p>
 
 		<form on:submit={handleSubmit} class="space-y-4">
 			<!-- First Name -->
 			<div>
-				<label for="firstName" class="block text-sm font-medium text-surface-700 mb-1">
+				<label
+					for="firstName"
+					class="block text-sm font-medium text-surface-700 mb-1 dark:text-surface-200"
+				>
 					First Name
 				</label>
 				<input
@@ -96,13 +101,16 @@
 					bind:value={firstName}
 					required
 					placeholder="João"
-					class="w-full px-4 py-2 rounded-lg border border-surface-300 focus:outline-none focus:ring-2 focus:ring-primary-500"
+					class="w-full px-4 py-2 rounded-lg border border-surface-300 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-surface-600"
 				/>
 			</div>
 
 			<!-- Last Name -->
 			<div>
-				<label for="lastName" class="block text-sm font-medium text-surface-700 mb-1">
+				<label
+					for="lastName"
+					class="block text-sm font-medium text-surface-700 mb-1 dark:text-surface-200"
+				>
 					Last Name
 				</label>
 				<input
@@ -111,35 +119,43 @@
 					bind:value={lastName}
 					required
 					placeholder="Silva"
-					class="w-full px-4 py-2 rounded-lg border border-surface-300 focus:outline-none focus:ring-2 focus:ring-primary-500"
+					class="w-full px-4 py-2 rounded-lg border border-surface-300 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-surface-600"
 				/>
 			</div>
 
 			<!-- Email (read-only: changing it requires the verified flow) -->
 			<div>
-				<span class="block text-sm font-medium text-surface-700 mb-1">Email</span>
+				<span class="block text-sm font-medium text-surface-700 mb-1 dark:text-surface-200"
+					>Email</span
+				>
 				{#if isPlaceholderEmail}
 					<p
-						class="w-full px-4 py-2 rounded-lg border border-surface-200 bg-surface-100 text-sm text-surface-500 italic break-all"
+						class="w-full px-4 py-2 rounded-lg border border-surface-200 bg-surface-100 text-sm text-surface-500 italic break-all dark:border-surface-700 dark:bg-surface-800 dark:text-surface-400"
 					>
 						No e-mail address on file
 					</p>
-					<p class="text-xs text-amber-700 mt-1">
+					<p class="text-xs text-amber-700 mt-1 dark:text-amber-300">
 						Your ORCID record does not expose a public e-mail address, so we could not import one.
-						<a href="/settings/account" class="font-medium underline hover:text-amber-800">
+						<a
+							href="/settings/account"
+							class="font-medium underline hover:text-amber-800 dark:hover:text-amber-200"
+						>
 							Add your e-mail in account settings
 						</a>
 						to enable account recovery and notifications.
 					</p>
 				{:else}
 					<p
-						class="w-full px-4 py-2 rounded-lg border border-surface-200 bg-surface-100 text-sm text-surface-700 break-all"
+						class="w-full px-4 py-2 rounded-lg border border-surface-200 bg-surface-100 text-sm text-surface-700 break-all dark:border-surface-700 dark:bg-surface-800 dark:text-surface-200"
 					>
 						{email || '—'}
 					</p>
-					<p class="text-xs text-surface-500 mt-1">
+					<p class="text-xs text-surface-500 mt-1 dark:text-surface-400">
 						This email is used for account recovery and notifications. To change it, go to
-						<a href="/settings/account" class="font-medium underline hover:text-surface-700">
+						<a
+							href="/settings/account"
+							class="font-medium underline hover:text-surface-700 dark:hover:text-surface-200"
+						>
 							account settings
 						</a>
 						— the new address has to be confirmed before it takes effect.
@@ -149,7 +165,10 @@
 
 			<!-- Country -->
 			<div>
-				<label for="country" class="block text-sm font-medium text-surface-700 mb-1">
+				<label
+					for="country"
+					class="block text-sm font-medium text-surface-700 mb-1 dark:text-surface-200"
+				>
 					Country (Optional)
 				</label>
 				<input
@@ -157,20 +176,23 @@
 					id="country"
 					bind:value={country}
 					placeholder="Brasil"
-					class="w-full px-4 py-2 rounded-lg border border-surface-300 focus:outline-none focus:ring-2 focus:ring-primary-500"
+					class="w-full px-4 py-2 rounded-lg border border-surface-300 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-surface-600"
 				/>
 			</div>
 
 			<!-- Date of Birth -->
 			<div>
-				<label for="dob" class="block text-sm font-medium text-surface-700 mb-1">
+				<label
+					for="dob"
+					class="block text-sm font-medium text-surface-700 mb-1 dark:text-surface-200"
+				>
 					Date of Birth (Optional)
 				</label>
 				<input
 					type="date"
 					id="dob"
 					bind:value={dob}
-					class="w-full px-4 py-2 rounded-lg border border-surface-300 focus:outline-none focus:ring-2 focus:ring-primary-500"
+					class="w-full px-4 py-2 rounded-lg border border-surface-300 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-surface-600"
 				/>
 			</div>
 
@@ -178,7 +200,7 @@
 			{#if formWarning}
 				<div
 					transition:fade={{ duration: 300 }}
-					class="p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg text-sm"
+					class="p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg text-sm dark:bg-red-900/40 dark:text-red-300"
 				>
 					{formWarning}
 				</div>
@@ -187,7 +209,7 @@
 			{#if formSuccess}
 				<div
 					transition:fade={{ duration: 300 }}
-					class="p-3 bg-green-100 border border-green-400 text-green-700 rounded-lg text-sm"
+					class="p-3 bg-green-100 border border-green-400 text-green-700 rounded-lg text-sm dark:bg-green-900/40 dark:text-green-300"
 				>
 					{formSuccess}
 				</div>
@@ -206,7 +228,7 @@
 				{/if}
 			</button>
 
-			<p class="text-center text-xs text-surface-500 mt-4">
+			<p class="text-center text-xs text-surface-500 mt-4 dark:text-surface-400">
 				You can update this information later in your account settings
 			</p>
 		</form>

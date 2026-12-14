@@ -23,15 +23,20 @@
 	let hasNext = $derived(page < pageCount);
 </script>
 
-<div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3">
-	<p class="text-sm text-slate-600">
+<div
+	class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 dark:border-surface-700"
+>
+	<p class="text-sm text-slate-600 dark:text-surface-300">
 		{#if total === 0}
 			No records
 		{:else}
-			Showing <span class="font-medium text-slate-900">{first}</span>–<span
-				class="font-medium text-slate-900">{last}</span
+			Showing <span class="font-medium text-slate-900 dark:text-surface-50">{first}</span>–<span
+				class="font-medium text-slate-900 dark:text-surface-50">{last}</span
 			>
-			of <span class="font-medium text-slate-900">{total.toLocaleString('en-US')}</span>
+			of
+			<span class="font-medium text-slate-900 dark:text-surface-50"
+				>{total.toLocaleString('en-US')}</span
+			>
 		{/if}
 	</p>
 
@@ -44,7 +49,7 @@
 			>
 		{/if}
 
-		<span class="text-sm text-slate-600">Page {page} of {pageCount}</span>
+		<span class="text-sm text-slate-600 dark:text-surface-300">Page {page} of {pageCount}</span>
 
 		{#if hasNext}
 			<a href={hrefForPage(page + 1)} class="btn preset-outlined">Next</a>

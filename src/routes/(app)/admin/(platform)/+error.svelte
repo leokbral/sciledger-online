@@ -25,13 +25,19 @@
 </svelte:head>
 
 <section class="mx-auto max-w-2xl py-12">
-	<div class="rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-		<p class="text-sm font-semibold uppercase tracking-wide text-slate-500">{status}</p>
-		<h1 class="mt-2 text-2xl font-semibold text-slate-950">{title}</h1>
-		<p class="mt-3 text-sm leading-6 text-slate-600">{description}</p>
+	<div
+		class="rounded-xl border border-slate-200 bg-white p-8 shadow-sm dark:border-surface-700 dark:bg-surface-900"
+	>
+		<p class="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-surface-400">
+			{status}
+		</p>
+		<h1 class="mt-2 text-2xl font-semibold text-slate-950 dark:text-surface-50">{title}</h1>
+		<p class="mt-3 text-sm leading-6 text-slate-600 dark:text-surface-300">{description}</p>
 
 		{#if page.error?.message && status >= 500}
-			<p class="mt-4 rounded-lg bg-slate-50 p-3 font-mono text-xs text-slate-700">
+			<p
+				class="mt-4 rounded-lg bg-slate-50 p-3 font-mono text-xs text-slate-700 dark:bg-surface-900 dark:text-surface-200"
+			>
 				{page.error.message}
 			</p>
 		{/if}

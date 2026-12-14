@@ -617,14 +617,18 @@
 
 <section class="space-y-6">
 	<div
-		class="flex flex-col gap-4 border-b border-surface-200 pb-5 sm:flex-row sm:items-end sm:justify-between"
+		class="flex flex-col gap-4 border-b border-surface-200 pb-5 sm:flex-row sm:items-end sm:justify-between dark:border-surface-700"
 	>
 		<div class="max-w-3xl">
-			{#if !publicView}<p class="text-xs font-medium uppercase tracking-wide text-surface-500">
+			{#if !publicView}<p
+					class="text-xs font-medium uppercase tracking-wide text-surface-500 dark:text-surface-400"
+				>
 					Manuscript workspace
 				</p>{/if}
-			<h2 class="mt-2 text-2xl font-semibold tracking-tight text-surface-950">Manuscripts</h2>
-			<p class="mt-1 text-sm leading-6 text-surface-600">
+			<h2 class="mt-2 text-2xl font-semibold tracking-tight text-surface-950 dark:text-surface-50">
+				Manuscripts
+			</h2>
+			<p class="mt-1 text-sm leading-6 text-surface-600 dark:text-surface-300">
 				{publicView
 					? 'Published research connected to this Hub.'
 					: 'Submissions, reviews, and publication decisions connected to this Hub.'}
@@ -634,7 +638,7 @@
 			<a
 				href="/paper-template.docx"
 				download="SciLedger_Paper_Template.docx"
-				class="btn inline-flex items-center justify-center gap-2 rounded-full border border-surface-200 bg-white px-3.5 py-2 text-sm font-medium text-surface-700 transition hover:border-surface-300 hover:bg-surface-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/20"
+				class="btn inline-flex items-center justify-center gap-2 rounded-full border border-surface-200 bg-white px-3.5 py-2 text-sm font-medium text-surface-700 transition hover:border-surface-300 hover:bg-surface-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/20 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-200 dark:hover:border-surface-600 dark:hover:bg-surface-900"
 			>
 				<Icon icon="mdi:download" class="size-4" />
 				<span>Template</span>
@@ -652,10 +656,12 @@
 	</div>
 
 	{#if visiblePapers && visiblePapers.length > 0}
-		<div class="overflow-hidden rounded-xl border border-surface-200 bg-white">
+		<div
+			class="overflow-hidden rounded-xl border border-surface-200 bg-white dark:border-surface-700 dark:bg-surface-900"
+		>
 			{#each visiblePapers as paper}
 				<article
-					class="border-b border-l-2 border-b-surface-100 border-l-transparent p-5 transition duration-150 last:border-b-0 hover:bg-surface-50/80 sm:p-6"
+					class="border-b border-l-2 border-b-surface-100 border-l-transparent p-5 transition duration-150 last:border-b-0 hover:bg-surface-50/80 sm:p-6 dark:hover:bg-surface-900/80"
 					class:border-l-red-300={paper.status === 'rejected' || paper.rejectedByHub}
 					class:border-l-amber-300={paper.status !== 'published' &&
 						paper.status !== 'rejected' &&
@@ -667,7 +673,7 @@
 				>
 					{#if paper.status === 'rejected'}
 						<div
-							class="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-900"
+							class="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-900 dark:border-red-800 dark:bg-red-950/40 dark:text-red-100"
 						>
 							<Icon icon="mdi:close-circle" class="mt-0.5 size-5 flex-shrink-0 text-red-600" />
 							<div class="flex-1">
@@ -685,7 +691,7 @@
 					{:else if paper.status !== 'published'}
 						{#if isDesignatedReviewer(paper)}
 							<div
-								class="mb-4 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm font-medium text-blue-900"
+								class="mb-4 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm font-medium text-blue-900 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-100"
 							>
 								<Icon icon="mdi:account-check" class="size-5 text-blue-600" />
 								<span>
@@ -695,7 +701,7 @@
 							</div>
 						{:else if shouldHighlight(paper)}
 							<div
-								class="mb-4 rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm font-medium text-yellow-900"
+								class="mb-4 rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm font-medium text-yellow-900 dark:border-yellow-800 dark:bg-yellow-950/40 dark:text-yellow-100"
 							>
 								{#if isHubManager || isHubReviewer}
 									This article has <strong>not been published</strong> yet and is visible to you as
@@ -711,7 +717,9 @@
 					<div class="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
 						<div class="min-w-0 flex-1">
 							<div class="flex flex-wrap items-center gap-2">
-								<p class="text-[11px] font-semibold uppercase tracking-wide text-surface-500">
+								<p
+									class="text-[11px] font-semibold uppercase tracking-wide text-surface-500 dark:text-surface-400"
+								>
 									{hub.type ? `${hub.type} paper` : 'Manuscript'}
 								</p>
 								<span
@@ -723,19 +731,22 @@
 								</span>
 							</div>
 							<h3
-								class="mt-3 text-xl font-semibold leading-snug tracking-tight text-surface-950 sm:text-2xl"
+								class="mt-3 text-xl font-semibold leading-snug tracking-tight text-surface-950 sm:text-2xl dark:text-surface-50"
 							>
-								<a href={getReadMoreHref(paper)} class="transition hover:text-primary-700">
+								<a
+									href={getReadMoreHref(paper)}
+									class="transition hover:text-primary-700 dark:hover:text-primary-300"
+								>
 									<SafeHtml html={paper.title} mode="inline" />
 								</a>
 							</h3>
 							<div
-								class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-surface-500"
+								class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-surface-500 dark:text-surface-400"
 							>
 								{#if paper.mainAuthor}
 									<a
 										href={`/profile/${paper.mainAuthor.username}`}
-										class="font-medium text-surface-800 transition hover:text-primary-700"
+										class="font-medium text-surface-800 transition hover:text-primary-700 dark:text-surface-100 dark:hover:text-primary-300"
 									>
 										{paper.mainAuthor.firstName + ' ' + paper.mainAuthor.lastName}
 									</a>
@@ -743,7 +754,7 @@
 								{#if paper.createdAt}<span>{new Date(paper.createdAt).toLocaleDateString()}</span
 									>{/if}
 								<button
-									class="btn btn-xs rounded-full border border-surface-200 bg-white text-surface-600 transition hover:border-surface-300 hover:bg-surface-50 hover:text-surface-950"
+									class="btn btn-xs rounded-full border border-surface-200 bg-white text-surface-600 transition hover:border-surface-300 hover:bg-surface-50 hover:text-surface-950 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-300 dark:hover:border-surface-600 dark:hover:bg-surface-900 dark:hover:text-surface-50"
 									onclick={() => openAuthorsDialog(paper)}
 								>
 									<Icon icon="mdi:account-details" width="16" height="16" />
@@ -752,7 +763,9 @@
 							</div>
 
 							{#if paper.abstract}
-								<p class="mt-5 max-w-4xl line-clamp-2 text-sm leading-6 text-surface-700">
+								<p
+									class="mt-5 max-w-4xl line-clamp-2 text-sm leading-6 text-surface-700 dark:text-surface-200"
+								>
 									<SafeHtml html={paper.abstract} />
 								</p>
 							{/if}
@@ -766,7 +779,7 @@
 								<div class="flex gap-2 mt-2 flex-wrap">
 									{#each paper.keywords as keyword}
 										<span
-											class="rounded-full bg-surface-100 px-2.5 py-1 text-xs font-medium text-surface-600"
+											class="rounded-full bg-surface-100 px-2.5 py-1 text-xs font-medium text-surface-600 dark:bg-surface-800 dark:text-surface-300"
 										>
 											{keyword}
 										</span>
@@ -780,7 +793,7 @@
 							{#if isPlatformAdmin}
 								<a
 									href={`/review/inreview/${getPaperSlug(paper)}?preview=1`}
-									class="btn btn-sm flex items-center gap-1 rounded-full border border-surface-200 bg-white text-surface-700 transition hover:bg-surface-50"
+									class="btn btn-sm flex items-center gap-1 rounded-full border border-surface-200 bg-white text-surface-700 transition hover:bg-surface-50 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-200 dark:hover:bg-surface-900"
 								>
 									<Icon icon="mdi:file-eye-outline" width="20" height="20" />
 									View as reviewer
@@ -798,7 +811,7 @@
 								{/if}
 								{#if paper.rejectedByHub}
 									<span
-										class="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-3 py-1.5 text-sm font-medium text-red-800"
+										class="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-3 py-1.5 text-sm font-medium text-red-800 dark:bg-red-900/40 dark:text-red-200"
 									>
 										<Icon icon="mdi:close-circle" width="18" height="18" />
 										Declined
@@ -815,14 +828,14 @@
 								{/if}
 								{#if paper.reviewers && paper.reviewers.length > 0}
 									<button
-										class="btn btn-sm flex items-center gap-1 rounded-full border border-surface-200 bg-white text-surface-700 transition hover:border-surface-300 hover:bg-surface-50"
+										class="btn btn-sm flex items-center gap-1 rounded-full border border-surface-200 bg-white text-surface-700 transition hover:border-surface-300 hover:bg-surface-50 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-200 dark:hover:border-surface-600 dark:hover:bg-surface-900"
 										onclick={() => openManageReviewersDialog(paper)}
 									>
 										<Icon icon="mdi:account-cog" width="20" height="20" />
 										Manage Reviewers
 									</button>
 									<button
-										class="btn btn-sm flex items-center gap-1 rounded-full border border-surface-200 bg-white text-surface-700 transition hover:border-surface-300 hover:bg-surface-50"
+										class="btn btn-sm flex items-center gap-1 rounded-full border border-surface-200 bg-white text-surface-700 transition hover:border-surface-300 hover:bg-surface-50 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-200 dark:hover:border-surface-600 dark:hover:bg-surface-900"
 										onclick={() => openManageDeadlinesDialog(paper)}
 									>
 										<Icon icon="mdi:calendar-clock" width="20" height="20" />
@@ -833,7 +846,7 @@
 							{#if paper?.status === 'published'}
 								<a
 									href={`/api/papers/${paper.id}/pdf`}
-									class="btn btn-sm flex items-center gap-1 rounded-full border border-surface-200 bg-white text-surface-700 transition hover:border-surface-300 hover:bg-surface-50"
+									class="btn btn-sm flex items-center gap-1 rounded-full border border-surface-200 bg-white text-surface-700 transition hover:border-surface-300 hover:bg-surface-50 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-200 dark:hover:border-surface-600 dark:hover:bg-surface-900"
 									title="Download the published article as a SciLedger PDF"
 								>
 									<Icon icon="mdi:file-pdf-box" width="20" height="20" />
@@ -843,7 +856,7 @@
 							{#if canGeneratePaperPdf(paper)}
 								<button
 									type="button"
-									class="btn btn-sm flex items-center gap-1 rounded-full border border-surface-200 bg-white text-surface-700 transition hover:border-surface-300 hover:bg-surface-50 disabled:opacity-60"
+									class="btn btn-sm flex items-center gap-1 rounded-full border border-surface-200 bg-white text-surface-700 transition hover:border-surface-300 hover:bg-surface-50 disabled:opacity-60 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-200 dark:hover:border-surface-600 dark:hover:bg-surface-900"
 									onclick={() => generatePaperPdf(paper)}
 									disabled={generatingPdfFor !== null}
 									title="Generate the manuscript PDF from its current content"
@@ -854,7 +867,7 @@
 							{/if}
 							<a
 								href={getReadMoreHref(paper)}
-								class="btn btn-sm flex items-center gap-1 rounded-full bg-primary-50 text-primary-700 transition hover:bg-primary-100 hover:text-primary-800"
+								class="btn btn-sm flex items-center gap-1 rounded-full bg-primary-50 text-primary-700 transition hover:bg-primary-100 hover:text-primary-800 dark:bg-primary-950/40 dark:text-primary-300 dark:hover:bg-primary-900/40 dark:hover:text-primary-200"
 							>
 								Open manuscript
 								<Icon icon="mdi:arrow-right" width="20" height="20" />
@@ -865,12 +878,14 @@
 			{/each}
 		</div>
 	{:else}
-		<div class="rounded-xl border border-dashed border-surface-300 bg-white px-6 py-14 text-center">
+		<div
+			class="rounded-xl border border-dashed border-surface-300 bg-white px-6 py-14 text-center dark:border-surface-600 dark:bg-surface-900"
+		>
 			<Icon icon="mdi:file-document-outline" class="mx-auto size-10 text-surface-300" />
-			<p class="mt-3 text-sm font-semibold text-surface-700">
+			<p class="mt-3 text-sm font-semibold text-surface-700 dark:text-surface-200">
 				{publicView ? 'No papers published yet.' : 'No manuscripts submitted yet.'}
 			</p>
-			<p class="mt-1 text-sm text-surface-500">
+			<p class="mt-1 text-sm text-surface-500 dark:text-surface-400">
 				{publicView
 					? 'Published papers from this Hub will appear here.'
 					: 'New submissions for this Hub will appear here.'}
@@ -896,7 +911,7 @@
 						</p>
 					</div>
 					<button class="btn-icon btn-icon-sm" onclick={() => (openAuthorsModal = false)}>
-						<Icon icon="mdi:close" class="text-gray-600" />
+						<Icon icon="mdi:close" class="text-gray-600 dark:text-surface-300" />
 					</button>
 				</div>
 
@@ -914,8 +929,10 @@
 										size="w-9"
 									/>
 								{:else}
-									<div class="w-9 h-9 rounded-full bg-gray-300 flex items-center justify-center">
-										<span class="text-xs font-bold text-gray-600">
+									<div
+										class="w-9 h-9 rounded-full bg-gray-300 flex items-center justify-center dark:bg-surface-700"
+									>
+										<span class="text-xs font-bold text-gray-600 dark:text-surface-300">
 											{getInitials(authorItem.firstName, authorItem.lastName)}
 										</span>
 									</div>
@@ -923,35 +940,41 @@
 								<div class="leading-tight">
 									<a
 										href={`/profile/${authorItem.username}`}
-										class="text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline"
+										class="text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline dark:hover:text-blue-200"
 									>
 										{authorItem.firstName}
 										{authorItem.lastName}
 									</a>
-									<p class="text-xs text-gray-500">Author profile</p>
+									<p class="text-xs text-gray-500 dark:text-surface-400">Author profile</p>
 								</div>
 							</div>
 							{#if academicInfo.department || academicInfo.university}
 								<details class="text-right">
 									<summary
-										class="text-xs text-primary-700 hover:text-primary-800 cursor-pointer select-none"
+										class="text-xs text-primary-700 hover:text-primary-800 cursor-pointer select-none dark:text-primary-300 dark:hover:text-primary-200"
 										>Details</summary
 									>
 									<div class="mt-1 flex flex-col items-end gap-1">
 										{#if academicInfo.department}
-											<span class="px-2 py-1 rounded-full text-xs bg-primary-100 text-primary-800">
+											<span
+												class="px-2 py-1 rounded-full text-xs bg-primary-100 text-primary-800 dark:bg-primary-900/40 dark:text-primary-200"
+											>
 												{academicInfo.department}
 											</span>
 										{/if}
 										{#if academicInfo.university}
-											<span class="px-2 py-1 rounded-full text-xs bg-sky-100 text-sky-800">
+											<span
+												class="px-2 py-1 rounded-full text-xs bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200"
+											>
 												{academicInfo.university}
 											</span>
 										{/if}
 									</div>
 								</details>
 							{:else}
-								<span class="px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-500">
+								<span
+									class="px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-500 dark:bg-surface-800 dark:text-surface-400"
+								>
 									No academic data
 								</span>
 							{/if}
@@ -975,7 +998,7 @@
 				<div class="flex justify-between items-center">
 					<h3 class="text-xl font-bold text-gray-900 dark:text-white">Manage Reviewers</h3>
 					<button class="btn-icon btn-icon-sm" onclick={() => (openManageReviewersModal = false)}>
-						<Icon icon="mdi:close" class="text-gray-500" />
+						<Icon icon="mdi:close" class="text-gray-500 dark:text-surface-400" />
 					</button>
 				</div>
 
@@ -1012,7 +1035,7 @@
 													{rev.firstName}
 													{rev.lastName}
 												</div>
-												<div class="text-sm text-gray-500">{rev.email}</div>
+												<div class="text-sm text-gray-500 dark:text-surface-400">{rev.email}</div>
 											</div>
 										</div>
 										<button
@@ -1034,7 +1057,7 @@
 							{/each}
 						</div>
 					{:else}
-						<p class="text-gray-500 text-sm">No reviewers assigned yet.</p>
+						<p class="text-gray-500 text-sm dark:text-surface-400">No reviewers assigned yet.</p>
 					{/if}
 				</div>
 			</div>
@@ -1061,11 +1084,11 @@
 				</p>
 			</div>
 
-			<div class="flex border-b border-surface-300 mb-6">
+			<div class="flex border-b border-surface-300 mb-6 dark:border-surface-600">
 				<button
 					class="px-4 py-2 flex items-center gap-2 transition-colors {inviteTab === 'hub'
 						? 'border-b-2 border-primary-500 text-primary-500 font-semibold'
-						: 'text-surface-600 hover:text-surface-900'}"
+						: 'text-surface-600 hover:text-surface-900 dark:text-surface-300 dark:hover:text-surface-50'}"
 					onclick={() => (inviteTab = 'hub')}
 				>
 					<Icon icon="mdi:account-group" class="size-5" />
@@ -1074,7 +1097,7 @@
 				<button
 					class="px-4 py-2 flex items-center gap-2 transition-colors {inviteTab === 'email'
 						? 'border-b-2 border-primary-500 text-primary-500 font-semibold'
-						: 'text-surface-600 hover:text-surface-900'}"
+						: 'text-surface-600 hover:text-surface-900 dark:text-surface-300 dark:hover:text-surface-50'}"
 					onclick={() => (inviteTab = 'email')}
 				>
 					<Icon icon="mdi:email-plus" class="size-5" />
@@ -1158,7 +1181,10 @@
 													/>
 												{:else}
 													<div class="w-full h-full flex items-center justify-center">
-														<Icon icon="mdi:account" class="text-2xl text-gray-500" />
+														<Icon
+															icon="mdi:account"
+															class="text-2xl text-gray-500 dark:text-surface-400"
+														/>
 													</div>
 												{/if}
 											</div>
@@ -1167,7 +1193,7 @@
 													{rev.firstName}
 													{rev.lastName}
 												</div>
-												<div class="text-sm text-gray-500">{rev.email}</div>
+												<div class="text-sm text-gray-500 dark:text-surface-400">{rev.email}</div>
 											</div>
 										</div>
 										<input
@@ -1198,12 +1224,16 @@
 				{/if}
 			{:else}
 				<div class="space-y-4">
-					<div class="bg-primary-50 border-l-4 border-primary-500 p-4 rounded">
+					<div
+						class="bg-primary-50 border-l-4 border-primary-500 p-4 rounded dark:bg-primary-950/40"
+					>
 						<div class="flex items-start gap-3">
 							<Icon icon="mdi:information" class="size-6 text-primary-500 flex-shrink-0 mt-0.5" />
 							<div>
-								<p class="font-semibold text-primary-900 mb-1">Invite a Reviewer by Email</p>
-								<p class="text-sm text-primary-700">
+								<p class="font-semibold text-primary-900 mb-1 dark:text-primary-100">
+									Invite a Reviewer by Email
+								</p>
+								<p class="text-sm text-primary-700 dark:text-primary-300">
 									Send an invitation to someone who doesn't have an account yet. They will receive
 									an email with a registration link to join the platform as a reviewer for this hub
 									and paper.
@@ -1224,7 +1254,7 @@
 							class="input"
 							disabled={loading}
 						/>
-						<p class="text-xs text-surface-500 mt-1">
+						<p class="text-xs text-surface-500 mt-1 dark:text-surface-400">
 							The reviewer will receive an invitation email with a registration link
 						</p>
 					</div>
@@ -1289,7 +1319,7 @@
 						</p>
 					</div>
 					<button class="btn-icon btn-icon-sm" onclick={() => (openManageDeadlinesModal = false)}>
-						<Icon icon="mdi:close" class="text-gray-600" />
+						<Icon icon="mdi:close" class="text-gray-600 dark:text-surface-300" />
 					</button>
 				</div>
 
@@ -1403,7 +1433,7 @@
 				<div class="flex justify-between items-center">
 					<h3 class="text-xl font-bold text-error-600 dark:text-error-400">Decline Decision</h3>
 					<button class="btn-icon btn-icon-sm" onclick={() => (openRejectModal = false)}>
-						<Icon icon="mdi:close" class="text-gray-500" />
+						<Icon icon="mdi:close" class="text-gray-500 dark:text-surface-400" />
 					</button>
 				</div>
 

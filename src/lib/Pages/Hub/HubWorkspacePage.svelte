@@ -234,10 +234,15 @@
 
 {#snippet hubManagementPanel()}
 	{#if isHubManager || canManageRoles}
-		<section id="reviewers" class="scroll-mt-28 border-t border-surface-200 pt-8">
+		<section
+			id="reviewers"
+			class="scroll-mt-28 border-t border-surface-200 pt-8 dark:border-surface-700"
+		>
 			<div class="mb-5 max-w-3xl">
-				<h2 class="text-lg font-semibold tracking-tight text-surface-950">Review Operations</h2>
-				<p class="mt-1 text-sm leading-6 text-surface-600">
+				<h2 class="text-lg font-semibold tracking-tight text-surface-950 dark:text-surface-50">
+					Review Operations
+				</h2>
+				<p class="mt-1 text-sm leading-6 text-surface-600 dark:text-surface-300">
 					Reviewer invitations and assignment controls for this Hub.
 				</p>
 			</div>
@@ -264,21 +269,27 @@
 {/snippet}
 
 {#snippet hubMembersPanel()}
-	<section class="flex h-full flex-col bg-white">
-		<header class="border-b border-surface-200 px-6 py-6">
+	<section class="flex h-full flex-col bg-white dark:bg-surface-900">
+		<header class="border-b border-surface-200 px-6 py-6 dark:border-surface-700">
 			<div class="flex items-start justify-between gap-4">
 				<div>
-					<p class="text-[11px] font-medium uppercase tracking-wide text-surface-500">
+					<p
+						class="text-[11px] font-medium uppercase tracking-wide text-surface-500 dark:text-surface-400"
+					>
 						{hub.title}
 					</p>
-					<h2 class="mt-1.5 text-2xl font-semibold tracking-tight text-surface-950">Members</h2>
-					<p class="mt-2 text-sm leading-6 text-surface-500">
+					<h2
+						class="mt-1.5 text-2xl font-semibold tracking-tight text-surface-950 dark:text-surface-50"
+					>
+						Members
+					</h2>
+					<p class="mt-2 text-sm leading-6 text-surface-500 dark:text-surface-400">
 						{getAllHubMemberRows().length} people with roles in this Hub.
 					</p>
 				</div>
 				<button
 					type="button"
-					class="inline-flex h-9 w-9 items-center justify-center rounded-full text-surface-500 transition hover:bg-surface-100 hover:text-surface-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/20"
+					class="inline-flex h-9 w-9 items-center justify-center rounded-full text-surface-500 transition hover:bg-surface-100 hover:text-surface-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/20 dark:hover:bg-surface-800 dark:hover:text-surface-50 dark:text-surface-400"
 					aria-label="Close members drawer"
 					onclick={closeMembersDrawer}
 				>
@@ -294,18 +305,20 @@
 					type="text"
 					bind:value={memberDashboardSearch}
 					placeholder="Find a member..."
-					class="w-full rounded-lg border border-surface-200 bg-surface-50 py-3 pl-9 pr-3 text-sm text-surface-800 transition placeholder:text-surface-400 hover:border-surface-300 focus:border-surface-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/15"
+					class="w-full rounded-lg border border-surface-200 bg-surface-50 py-3 pl-9 pr-3 text-sm text-surface-800 transition placeholder:text-surface-400 hover:border-surface-300 focus:border-surface-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/15 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-100 dark:hover:border-surface-600 dark:focus:border-surface-600 dark:focus:bg-surface-900"
 				/>
 			</div>
 		</header>
 
-		<div class="flex flex-wrap items-center gap-1.5 border-b border-surface-100 px-6 py-4">
+		<div
+			class="flex flex-wrap items-center gap-1.5 border-b border-surface-100 px-6 py-4 dark:border-surface-800"
+		>
 			<button
 				type="button"
 				class="rounded-full px-3 py-1.5 text-xs font-medium transition {memberDashboardFilter ===
 				'all'
 					? 'bg-surface-950 text-white'
-					: 'text-surface-600 hover:bg-surface-100 hover:text-surface-950'}"
+					: 'text-surface-600 hover:bg-surface-100 hover:text-surface-950 dark:text-surface-300 dark:hover:bg-surface-800 dark:hover:text-surface-50'}"
 				onclick={() => (memberDashboardFilter = 'all')}>All</button
 			>
 			<button
@@ -313,7 +326,7 @@
 				class="rounded-full px-3 py-1.5 text-xs font-medium transition {memberDashboardFilter ===
 				'HubOwner'
 					? 'bg-surface-950 text-white'
-					: 'text-surface-600 hover:bg-surface-100 hover:text-surface-950'}"
+					: 'text-surface-600 hover:bg-surface-100 hover:text-surface-950 dark:text-surface-300 dark:hover:bg-surface-800 dark:hover:text-surface-50'}"
 				onclick={() => (memberDashboardFilter = 'HubOwner')}>Owners</button
 			>
 			<button
@@ -321,7 +334,7 @@
 				class="rounded-full px-3 py-1.5 text-xs font-medium transition {memberDashboardFilter ===
 				'EditorChief'
 					? 'bg-surface-950 text-white'
-					: 'text-surface-600 hover:bg-surface-100 hover:text-surface-950'}"
+					: 'text-surface-600 hover:bg-surface-100 hover:text-surface-950 dark:text-surface-300 dark:hover:bg-surface-800 dark:hover:text-surface-50'}"
 				onclick={() => (memberDashboardFilter = 'EditorChief')}>Editor Chief</button
 			>
 			<button
@@ -329,7 +342,7 @@
 				class="rounded-full px-3 py-1.5 text-xs font-medium transition {memberDashboardFilter ===
 				'AssociateEditor'
 					? 'bg-surface-950 text-white'
-					: 'text-surface-600 hover:bg-surface-100 hover:text-surface-950'}"
+					: 'text-surface-600 hover:bg-surface-100 hover:text-surface-950 dark:text-surface-300 dark:hover:bg-surface-800 dark:hover:text-surface-50'}"
 				onclick={() => (memberDashboardFilter = 'AssociateEditor')}>Associate Editor</button
 			>
 			<button
@@ -337,7 +350,7 @@
 				class="rounded-full px-3 py-1.5 text-xs font-medium transition {memberDashboardFilter ===
 				'Reviewer'
 					? 'bg-surface-950 text-white'
-					: 'text-surface-600 hover:bg-surface-100 hover:text-surface-950'}"
+					: 'text-surface-600 hover:bg-surface-100 hover:text-surface-950 dark:text-surface-300 dark:hover:bg-surface-800 dark:hover:text-surface-50'}"
 				onclick={() => (memberDashboardFilter = 'Reviewer')}>Reviewers</button
 			>
 		</div>
@@ -346,7 +359,7 @@
 			{#if getHubMemberRows().length > 0}
 				{#each getHubMemberRows() as row (row.id)}
 					<div
-						class="flex items-center gap-4 border-b border-surface-100 px-6 py-4 transition last:border-b-0 hover:bg-surface-50"
+						class="flex items-center gap-4 border-b border-surface-100 px-6 py-4 transition last:border-b-0 hover:bg-surface-50 dark:border-surface-800 dark:hover:bg-surface-900"
 					>
 						{#if row.avatarUrl}
 							<img
@@ -356,7 +369,7 @@
 							/>
 						{:else}
 							<div
-								class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-surface-100 text-sm font-semibold text-surface-600 ring-1 ring-surface-200"
+								class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-surface-100 text-sm font-semibold text-surface-600 ring-1 ring-surface-200 dark:bg-surface-800 dark:text-surface-300"
 							>
 								{getInitials(
 									row.member?.firstName || row.member?.name || 'M',
@@ -365,10 +378,12 @@
 							</div>
 						{/if}
 						<div class="min-w-0 flex-1">
-							<p class="truncate text-sm font-semibold text-surface-950">
+							<p class="truncate text-sm font-semibold text-surface-950 dark:text-surface-50">
 								{memberName(row.member)}
 							</p>
-							<p class="mt-0.5 truncate text-xs text-surface-500">{memberEmail(row.member)}</p>
+							<p class="mt-0.5 truncate text-xs text-surface-500 dark:text-surface-400">
+								{memberEmail(row.member)}
+							</p>
 						</div>
 						<div class="shrink-0">
 							<RoleBadge assignments={row.assignments} />
@@ -378,7 +393,7 @@
 			{:else}
 				<div class="flex flex-col items-center justify-center gap-2 px-6 py-16 text-center">
 					<Icon icon="mdi:account-search-outline" class="size-9 text-surface-300" />
-					<p class="text-sm font-medium text-surface-600">No members found</p>
+					<p class="text-sm font-medium text-surface-600 dark:text-surface-300">No members found</p>
 					<p class="text-xs text-surface-400">Try a different search or filter.</p>
 				</div>
 			{/if}
@@ -429,7 +444,7 @@
 			transition:fade={{ duration: 120 }}
 		></button>
 		<aside
-			class="relative h-full w-full max-w-lg border-l border-surface-200 bg-white shadow-2xl"
+			class="relative h-full w-full max-w-lg border-l border-surface-200 bg-white shadow-2xl dark:border-surface-700 dark:bg-surface-900"
 			aria-label="Hub members"
 			transition:fly={{ x: 40, duration: 180 }}
 		>

@@ -29,15 +29,17 @@
 
 <section class="space-y-4">
 	<div>
-		<h2 class="text-lg font-semibold text-slate-900">Reviews</h2>
-		<p class="mt-1 text-sm text-slate-600">
+		<h2 class="text-lg font-semibold text-slate-900 dark:text-surface-50">Reviews</h2>
+		<p class="mt-1 text-sm text-slate-600 dark:text-surface-300">
 			Operational view of review assignments: who is reviewing what, in which hub, and against which
 			deadline.
 		</p>
 	</div>
 
-	<div class="rounded-xl border border-blue-200 bg-blue-50 p-5">
-		<p class="text-sm leading-6 text-blue-900">
+	<div
+		class="rounded-xl border border-blue-200 bg-blue-50 p-5 dark:border-blue-800 dark:bg-blue-950/40"
+	>
+		<p class="text-sm leading-6 text-blue-900 dark:text-blue-100">
 			Scientific content is deliberately out of scope here. Scores, recommendations, qualitative
 			assessments and attachments are not loaded by this screen, and platform administration gives
 			no ability to alter the content of a review.
@@ -66,7 +68,7 @@
 			<td class="px-4 py-3">
 				<a
 					href={`/publish/view/${review.paperId}`}
-					class="font-medium text-primary-700 hover:text-primary-800"
+					class="font-medium text-primary-700 hover:text-primary-800 dark:text-primary-300 dark:hover:text-primary-200"
 				>
 					{truncate(review.paperTitle ?? review.paperId, 44)}
 				</a>
@@ -81,7 +83,7 @@
 				{#if review.reviewerId}
 					<a
 						href={`/admin/users/${review.reviewerId}`}
-						class="text-primary-700 hover:text-primary-800"
+						class="text-primary-700 hover:text-primary-800 dark:text-primary-300 dark:hover:text-primary-200"
 					>
 						{review.reviewer ?? review.reviewerId}
 					</a>
@@ -89,27 +91,34 @@
 					<span class="text-xs text-slate-400">—</span>
 				{/if}
 			</td>
-			<td class="px-4 py-3 text-slate-600">
+			<td class="px-4 py-3 text-slate-600 dark:text-surface-300">
 				{#if review.hubId}
-					<a href={`/hub/view/${review.hubId}`} class="text-primary-700 hover:text-primary-800">
+					<a
+						href={`/hub/view/${review.hubId}`}
+						class="text-primary-700 hover:text-primary-800 dark:text-primary-300 dark:hover:text-primary-200"
+					>
 						{truncate(review.hubTitle ?? review.hubId, 24)}
 					</a>
 				{:else}
-					<span class="text-xs text-slate-500">No hub</span>
+					<span class="text-xs text-slate-500 dark:text-surface-400">No hub</span>
 				{/if}
 			</td>
 			<td class="px-4 py-3"><StatusBadge status={review.status} /></td>
 			<td class="px-4 py-3">
 				<StatusBadge status={review.reviewStatus} fallback="Not started" />
 				{#if review.reviewRound}
-					<p class="mt-1 text-xs text-slate-500">Round {review.reviewRound}</p>
+					<p class="mt-1 text-xs text-slate-500 dark:text-surface-400">
+						Round {review.reviewRound}
+					</p>
 				{/if}
 			</td>
-			<td class="whitespace-nowrap px-4 py-3 text-slate-500"
+			<td class="whitespace-nowrap px-4 py-3 text-slate-500 dark:text-surface-400"
 				>{formatAdminDate(review.assignedAt)}</td
 			>
-			<td class="whitespace-nowrap px-4 py-3 text-slate-500">{formatAdminDate(review.deadline)}</td>
-			<td class="whitespace-nowrap px-4 py-3 text-slate-500">
+			<td class="whitespace-nowrap px-4 py-3 text-slate-500 dark:text-surface-400"
+				>{formatAdminDate(review.deadline)}</td
+			>
+			<td class="whitespace-nowrap px-4 py-3 text-slate-500 dark:text-surface-400">
 				{formatAdminDate(review.completedAt)}
 			</td>
 		{/snippet}

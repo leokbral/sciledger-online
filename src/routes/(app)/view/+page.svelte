@@ -40,7 +40,7 @@
 	<div class="mb-8">
 		<div class="mb-8">
 			<!-- <h2 class="text-xl font-semibold mb-2"></h2> -->
-			<div class="border border-gray-300 p-4 h-[80vh] w-full">
+			<div class="border border-gray-300 p-4 h-[80vh] w-full dark:border-surface-600">
 				<iframe {src} title="Arquivo" frameborder="1" class="h-full w-full"></iframe>
 			</div>
 		</div>

@@ -22,10 +22,10 @@
 
 	<section class="space-y-5">
 		<div class="max-w-3xl">
-			<h2 class="text-xl font-semibold tracking-tight text-surface-950">
+			<h2 class="text-xl font-semibold tracking-tight text-surface-950 dark:text-surface-50">
 				What can you read in this Hub?
 			</h2>
-			<p class="mt-1 text-sm leading-6 text-surface-500">
+			<p class="mt-1 text-sm leading-6 text-surface-500 dark:text-surface-400">
 				Published and visible research from {hubTitle}.
 			</p>
 		</div>

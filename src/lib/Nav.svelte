@@ -127,7 +127,9 @@
 				{#if user.profilePictureUrl}
 					<Avatar src={user.profilePictureUrl} name={user.firstName} size="w-9" />
 				{:else}
-					<div class="w-9 h-9 flex items-center justify-center bg-gray-300 text-white rounded-full">
+					<div
+						class="w-9 h-9 flex items-center justify-center bg-primary-500 text-white rounded-full"
+					>
 						<span class="text-xl font-bold">{getInitials(user.firstName, user.lastName)}</span>
 					</div>
 				{/if}
@@ -144,7 +146,7 @@
 							/>
 						{:else}
 							<div
-								class="w-16 h-16 flex items-center justify-center bg-gray-300 text-white rounded-full"
+								class="w-16 h-16 flex items-center justify-center bg-primary-500 text-white rounded-full"
 							>
 								<span class="text-xl font-bold">{getInitials(user.firstName, user.lastName)}</span>
 							</div>

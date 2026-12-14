@@ -179,7 +179,7 @@
 				class="px-8 pb-8 pt-2 flex justify-end gap-3 border-t border-slate-100 dark:border-slate-800 bg-gradient-to-t from-slate-100/60 to-transparent dark:from-slate-900/40"
 			>
 				<button
-					class="btn btn-md rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 hover:dark:bg-slate-800 transition-all shadow-sm"
+					class="btn btn-md rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 hover:dark:bg-slate-800 transition-all shadow-sm dark:hover:bg-surface-900"
 					onclick={() => (openModal = false)}
 				>
 					Cancel

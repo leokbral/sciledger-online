@@ -43,7 +43,7 @@
 		<select
 			id="peer_review"
 			name="peer_review"
-			class="w-full p-2 border border-surface-300 rounded-lg"
+			class="w-full p-2 border border-surface-300 rounded-lg dark:border-surface-600"
 			bind:value={peer_review}
 		>
 			<option value="" disabled selected>Select peer review option</option>

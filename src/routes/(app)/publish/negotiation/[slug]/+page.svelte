@@ -314,24 +314,33 @@
 
 {#if showSendToReviewConfirm}
 	<div class="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
-		<div class="w-full max-w-md rounded border border-slate-200 bg-white p-5 shadow-xl">
-			<h2 class="text-lg font-semibold text-slate-950">Confirm Review Start</h2>
-			<p class="mt-3 text-sm text-slate-700">
+		<div
+			class="w-full max-w-md rounded border border-slate-200 bg-white p-5 shadow-xl dark:border-surface-700 dark:bg-surface-900"
+		>
+			<h2 class="text-lg font-semibold text-slate-950 dark:text-surface-50">
+				Confirm Review Start
+			</h2>
+			<p class="mt-3 text-sm text-slate-700 dark:text-surface-200">
 				Once submitted to review, the paper enters the editorial workflow. Do you want to continue?
 			</p>
-			<p class="mt-2 text-sm font-semibold text-red-700">This operation is irreversible.</p>
-			<label class="mt-4 block text-sm font-medium text-slate-700" for="send-review-confirmation">
+			<p class="mt-2 text-sm font-semibold text-red-700 dark:text-red-300">
+				This operation is irreversible.
+			</p>
+			<label
+				class="mt-4 block text-sm font-medium text-slate-700 dark:text-surface-200"
+				for="send-review-confirmation"
+			>
 				Type {SEND_TO_REVIEW_CONFIRMATION_WORD} to confirm
 			</label>
 			<input
 				id="send-review-confirmation"
-				class="mt-2 w-full rounded border border-slate-300 px-3 py-2 text-sm"
+				class="mt-2 w-full rounded border border-slate-300 px-3 py-2 text-sm dark:border-surface-600"
 				bind:value={sendToReviewConfirmation}
 				autocomplete="off"
 			/>
 			<div class="mt-5 flex justify-end gap-2">
 				<button
-					class="rounded border border-slate-300 px-3 py-2 text-sm text-slate-700"
+					class="rounded border border-slate-300 px-3 py-2 text-sm text-slate-700 dark:border-surface-600 dark:text-surface-200"
 					onclick={() => {
 						showSendToReviewConfirm = false;
 						sendToReviewConfirmation = '';
@@ -356,10 +365,13 @@
 		<h4 class="h4 px-4 text-primary-500 font font-semibold">Reviewer Assignment</h4>
 		<hr class="mt-2 mb-4 border-t-2!" />
 		{#if requiresPaymentBeforeInviting}
-			<div class="mb-4 rounded-lg border-l-4 border-amber-500 bg-amber-50 p-4">
+			<div class="mb-4 rounded-lg border-l-4 border-amber-500 bg-amber-50 p-4 dark:bg-amber-950/40">
 				<div class="flex gap-3">
-					<Icon icon="mdi:credit-card-lock-outline" class="h-5 w-5 flex-shrink-0 text-amber-700" />
-					<div class="text-sm text-amber-900">
+					<Icon
+						icon="mdi:credit-card-lock-outline"
+						class="h-5 w-5 flex-shrink-0 text-amber-700 dark:text-amber-300"
+					/>
+					<div class="text-sm text-amber-900 dark:text-amber-100">
 						<strong>Payment required before reviewer invitations</strong>
 						<p class="mt-1">Payment must be completed before inviting reviewers for this paper.</p>
 						<div class="mt-3">
@@ -373,10 +385,13 @@
 			</div>
 		{/if}
 		{#if hasPaperPaymentCaptured}
-			<div class="mb-4 rounded-lg border-l-4 border-green-500 bg-green-50 p-4">
+			<div class="mb-4 rounded-lg border-l-4 border-green-500 bg-green-50 p-4 dark:bg-green-950/40">
 				<div class="flex gap-3">
-					<Icon icon="mdi:check-decagram-outline" class="h-5 w-5 flex-shrink-0 text-green-700" />
-					<div class="text-sm text-green-900">
+					<Icon
+						icon="mdi:check-decagram-outline"
+						class="h-5 w-5 flex-shrink-0 text-green-700 dark:text-green-300"
+					/>
+					<div class="text-sm text-green-900 dark:text-green-100">
 						<strong>Payment already confirmed</strong>
 						<p class="mt-1">
 							The required paper payment is complete. You can proceed to invite reviewers.
@@ -386,17 +401,17 @@
 			</div>
 		{/if}
 		{#if paper.hubId}
-			<div class="mb-4 rounded-lg border-l-4 border-blue-500 bg-blue-50 p-4">
+			<div class="mb-4 rounded-lg border-l-4 border-blue-500 bg-blue-50 p-4 dark:bg-blue-950/40">
 				<div class="flex gap-3">
 					<Icon icon="mdi:information" class="h-5 w-5 flex-shrink-0 text-blue-600" />
-					<div class="text-sm text-blue-900">
+					<div class="text-sm text-blue-900 dark:text-blue-100">
 						<strong>Status: Reviewer Assignment (Hub)</strong>
 						<p class="mt-1">
 							This paper is linked to a hub. Reviewer assignment is handled by the hub manager or
 							editor-in-chief.
 						</p>
 						{#if !canManageHub}
-							<p class="mt-2 font-medium text-blue-950">
+							<p class="mt-2 font-medium text-blue-950 dark:text-blue-100">
 								Please wait for the hub manager or editor-in-chief to choose the reviewers.
 							</p>
 						{/if}
@@ -405,8 +420,10 @@
 			</div>
 
 			{#if isHubOwner && (paper as any)?.reviewRound === 2}
-				<div class="mb-4 rounded-lg border-l-4 border-green-500 bg-green-50 p-4">
-					<div class="text-sm text-green-900">
+				<div
+					class="mb-4 rounded-lg border-l-4 border-green-500 bg-green-50 p-4 dark:bg-green-950/40"
+				>
+					<div class="text-sm text-green-900 dark:text-green-100">
 						<strong>Publication approval</strong>
 						<p class="mt-1">
 							The author requested permission to publish this paper. Approving will set the status
@@ -444,7 +461,9 @@
 						<div
 							class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"
 						></div>
-						<span class="ml-3 text-sm font-medium text-gray-900">Link to Hub/Event</span>
+						<span class="ml-3 text-sm font-medium text-gray-900 dark:text-surface-50"
+							>Link to Hub/Event</span
+						>
 					</label>
 				</div>
 
@@ -459,7 +478,7 @@
 								></div>
 							</div>
 						{:else if availableHubs.length === 0}
-							<p class="text-gray-500 p-4">No available hubs found</p>
+							<p class="text-gray-500 p-4 dark:text-surface-400">No available hubs found</p>
 						{:else}
 							<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 								{#each availableHubs as hub}
@@ -542,7 +561,7 @@
 			</div>
 			<input
 				type="number"
-				class="w-full p-2 border border-surface-300 rounded-lg"
+				class="w-full p-2 border border-surface-300 rounded-lg dark:border-surface-600"
 				bind:value={paper.price}
 				placeholder="Amount"
 			/>
@@ -553,7 +572,7 @@
 		<!-- <div class="mt-4">
 			<h5 class="text-lg font-semibold mb-2">Paper Images</h5>
 			<div class="grid grid-cols-2 gap-4">
-				<div class="border-2 border-dashed border-surface-300 rounded-lg p-4">
+				<div class="border-2 border-dashed border-surface-300 rounded-lg p-4 dark:border-surface-600">
 					<FileUpload
 						name="paper-images"
 						onFileChange={handleImageUpload}
@@ -612,7 +631,7 @@
 			<select
 				id="peer_review"
 				name="peer_review"
-				class="w-full p-2 border border-surface-300 rounded-lg"
+				class="w-full p-2 border border-surface-300 rounded-lg dark:border-surface-600"
 				bind:value={peer_review}
 				disabled={requiresPaymentBeforeInviting}
 			>
@@ -624,7 +643,7 @@
 			{#if peer_review === 'selected'}
 				{#if requiresPaymentBeforeInviting}
 					<div
-						class="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+						class="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
 					>
 						Invitations are locked until payment is confirmed for this paper.
 					</div>
@@ -698,14 +717,14 @@
 
 						{#if !hasEnoughReviewers}
 							<div
-								class="mt-3 p-2 bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-300 rounded text-yellow-800 dark:text-yellow-200 text-sm"
+								class="mt-3 p-2 bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-300 rounded text-yellow-800 dark:text-yellow-200 text-sm dark:border-yellow-800"
 							>
 								⚠️ You need at least {minAcceptedReviewers} reviewer(s) to accept before submitting to
 								review. Currently {acceptedReviewerCount}/{minAcceptedReviewers} accepted.
 							</div>
 						{:else}
 							<div
-								class="mt-3 p-2 bg-green-100 dark:bg-green-900/30 border border-green-300 rounded text-green-800 dark:text-green-200 text-sm"
+								class="mt-3 p-2 bg-green-100 dark:bg-green-900/30 border border-green-300 rounded text-green-800 dark:text-green-200 text-sm dark:border-green-800"
 							>
 								✅ You have enough reviewers to submit for review!
 							</div>
@@ -793,7 +812,9 @@
 																: `(${Math.abs(daysRemaining)} days overdue)`}
 														</p>
 													{:else}
-														<p class="text-xs mt-1 text-gray-500">No deadline set yet</p>
+														<p class="text-xs mt-1 text-gray-500 dark:text-surface-400">
+															No deadline set yet
+														</p>
 													{/if}
 												</div>
 											</div>
@@ -810,7 +831,7 @@
 						</div>
 					{:else}
 						<div
-							class="mt-4 p-3 bg-red-50 dark:bg-red-900/20 rounded border border-red-300 text-sm"
+							class="mt-4 p-3 bg-red-50 dark:bg-red-900/20 rounded border border-red-300 text-sm dark:border-red-800"
 						>
 							<p><strong>Section not showing because:</strong></p>
 							<ul class="list-disc ml-5">
@@ -832,8 +853,12 @@
 				{/if}
 			{/if}
 		{:else if paper?.hubId}
-			<div class="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
-				<p class="font-semibold text-slate-900">Reviewer assignment is locked</p>
+			<div
+				class="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-200"
+			>
+				<p class="font-semibold text-slate-900 dark:text-surface-50">
+					Reviewer assignment is locked
+				</p>
 				<p class="mt-1">
 					This paper is attached to a hub. Only the hub manager or editor-in-chief can choose
 					reviewers. Please wait for them to complete the assignment.

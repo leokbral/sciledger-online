@@ -60,7 +60,7 @@
 			{#each otherViews as other (other.href)}
 				<a
 					href={other.href}
-					class="rounded-full border border-primary-300 bg-white px-3 py-1 text-xs font-medium text-primary-800 transition hover:bg-primary-100 dark:border-primary-700 dark:bg-surface-900 dark:text-primary-200"
+					class="rounded-full border border-primary-300 bg-white px-3 py-1 text-xs font-medium text-primary-800 transition hover:bg-primary-100 dark:border-primary-700 dark:bg-surface-900 dark:text-primary-200 dark:hover:bg-primary-900/40"
 				>
 					{other.label}
 				</a>

@@ -92,8 +92,8 @@
 	authorsOptions={userProfiles}
 /> -->
 
-<div class="mb-4 rounded-lg border-l-4 border-blue-500 bg-blue-50 p-4">
-	<p class="text-sm text-blue-900">
+<div class="mb-4 rounded-lg border-l-4 border-blue-500 bg-blue-50 p-4 dark:bg-blue-950/40">
+	<p class="text-sm text-blue-900 dark:text-blue-100">
 		Need help with submission?
 		<a class="font-semibold underline hover:opacity-80" href="/help/how-to-submit"
 			>Read the guide: How to Submit</a

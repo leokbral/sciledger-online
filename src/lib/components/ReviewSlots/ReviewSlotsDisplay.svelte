@@ -52,7 +52,7 @@
 					? 'bg-green-100 border-green-500 text-green-700 dark:bg-green-900 dark:text-green-200'
 					: slot?.status === 'pending'
 						? 'bg-yellow-100 border-yellow-500 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200'
-						: 'bg-surface-100 border-surface-300 text-surface-500 dark:bg-surface-700 dark:border-surface-600'}"
+						: 'bg-surface-100 border-surface-300 text-surface-500 dark:bg-surface-700 dark:border-surface-600 dark:text-surface-400'}"
 			>
 				{#if slot?.status === 'occupied'}
 					<Icon icon="mdi:check-circle" class="{sizeClasses.icon} mr-1" />
@@ -71,7 +71,7 @@
 	{#if showLegend}
 		<div class="flex gap-3 {sizeClasses.text} text-surface-600 dark:text-surface-400">
 			<div class="flex items-center gap-1">
-				<div class="w-3 h-3 rounded-full bg-surface-300"></div>
+				<div class="w-3 h-3 rounded-full bg-surface-300 dark:bg-surface-700"></div>
 				Available ({availableSlotsCount})
 			</div>
 			{#if pendingSlotsCount > 0}

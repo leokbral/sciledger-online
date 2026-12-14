@@ -199,7 +199,7 @@
 
 			{#if submittedReviewsThisRound.length === 0}
 				<div
-					class="p-4 bg-surface-100 dark:bg-surface-800 rounded-lg text-sm text-surface-600 border border-surface-300"
+					class="p-4 bg-surface-100 dark:bg-surface-800 rounded-lg text-sm text-surface-600 border border-surface-300 dark:text-surface-300 dark:border-surface-600"
 				>
 					<div class="flex items-center gap-2 mb-1">
 						<Icon icon="mdi:clock-outline" width="18" height="18" />
@@ -235,7 +235,7 @@
 												? `${reviewerObj.firstName} ${reviewerObj.lastName}`
 												: 'Reviewer'}
 										</p>
-										<p class="text-xs text-surface-500">
+										<p class="text-xs text-surface-500 dark:text-surface-400">
 											✓ Submitted {review.submissionDate
 												? new Date(review.submissionDate).toLocaleString()
 												: 'just now'}
@@ -299,7 +299,7 @@
 												Attached review file
 											</p>
 											<a
-												class="text-sm font-medium text-blue-700 dark:text-blue-300 underline hover:text-blue-900"
+												class="text-sm font-medium text-blue-700 dark:text-blue-300 underline hover:text-blue-900 dark:hover:text-blue-100"
 												href={getReviewAttachmentUrl(review.reviewAttachment)}
 												target="_blank"
 												rel="noreferrer"

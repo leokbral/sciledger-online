@@ -125,12 +125,12 @@
 								<input
 									type="text"
 									bind:value={editedTitle}
-									class="mt-2 p-2 text-surface-900 border rounded-sm w-full"
+									class="mt-2 p-2 text-surface-900 border rounded-sm w-full dark:text-surface-50"
 								/>
 								<input
 									type="text"
 									bind:value={editedInstitution}
-									class="mt-2 p-2 text-surface-900 border rounded-sm w-full"
+									class="mt-2 p-2 text-surface-900 border rounded-sm w-full dark:text-surface-50"
 								/>
 							{:else}
 								{user.title} at {user.institution}
@@ -205,12 +205,12 @@
 							{#each userAditionalInfo.performanceReviews as review}
 								<li>
 									<div class="font-semibold">{review.reviewer}</div>
-									<div class="text-sm text-gray-600">{review.comments}</div>
+									<div class="text-sm text-gray-600 dark:text-surface-300">{review.comments}</div>
 								</li>
 							{/each}
 						</ul>
 					{:else}
-						<div class="text-gray-500">No performance reviews available.</div>
+						<div class="text-gray-500 dark:text-surface-400">No performance reviews available.</div>
 					{/if}
 				</div> -->
 
@@ -222,11 +222,11 @@
 							{#each userAditionalInfo.peerRecommendations as recommendation}
 								<li>
 									<div class="font-semibold">{recommendation.recommender}</div>
-									<div class="text-sm text-gray-600">{recommendation.comment}</div>
+									<div class="text-sm text-gray-600 dark:text-surface-300">{recommendation.comment}</div>
 								</li>
 							{/each}
 						</ul>
 					{:else}
-						<div class="text-gray-500">No peer recommendations available.</div>
+						<div class="text-gray-500 dark:text-surface-400">No peer recommendations available.</div>
 					{/if}
 				</div> -->
