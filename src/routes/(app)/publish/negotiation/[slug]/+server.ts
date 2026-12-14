@@ -3,9 +3,9 @@ import { json } from '@sveltejs/kit';
 import { start_mongo } from '$lib/db/mongooseConnection';
 import Papers from '$lib/db/models/Paper';
 import '$lib/db/models/User';
-import type { User } from '$lib/types/User';
 import Hubs from '$lib/db/models/Hub';
 import { authorizeReviewerAssignment } from '$lib/server/authorization/authorizationService';
+import { normalizeEntityId } from '$lib/server/authorization/roleResolver';
 import {
 	countAcceptedReviewers,
 	hasEnoughAcceptedReviewers
@@ -17,64 +17,67 @@ import {
 } from '$lib/server/authorization/editorialTransitionService';
 import { normalizePaperCoverIds } from '$lib/utils/paperFileValidation';
 
-export const POST: RequestHandler = async ({ request, locals }) => {
+/**
+ * Loads the paper of the URL and checks that the signed-in user may manage its
+ * reviewers (Hub editors, platform admins, or a standalone paper's authors).
+ */
+async function loadManageablePaper(paperId: string | undefined, user: any) {
+	if (!user) {
+		return { response: json({ error: 'User not authenticated' }, { status: 401 }) };
+	}
+	if (!paperId) {
+		return { response: json({ error: 'Paper ID is required' }, { status: 400 }) };
+	}
+
+	const paper: any = await Papers.findOne({ $or: [{ id: paperId }, { _id: paperId }] })
+		.lean()
+		.exec();
+	if (!paper) {
+		return { response: json({ error: 'Paper not found' }, { status: 404 }) };
+	}
+
+	const authorization = await authorizeReviewerAssignment(user, paper);
+	if (!authorization.allowed) {
+		return {
+			response: json(
+				{ error: 'Insufficient permissions', reason: authorization.reason },
+				{ status: 403 }
+			)
+		};
+	}
+
+	return { paper };
+}
+
+/**
+ * Save Draft, Submit to Review and Hub linking on the negotiation page.
+ *
+ * Only the fields this page edits are written. Authorship, title, abstract,
+ * keywords, the PDF and `peer_review` (reviewer responses, payouts) are
+ * server-owned: the page sends the whole paper back, but those values are
+ * ignored, so nobody can rewrite them through this route.
+ */
+export const POST: RequestHandler = async ({ request, locals, params }) => {
 	await start_mongo();
 
 	try {
-		const {
-			id,
-			mainAuthor,
-			correspondingAuthor,
-			title,
-			abstract,
-			keywords,
-			pdfUrl,
-			submittedBy,
-			price,
-			coAuthors,
-			status,
-			authors,
-			peer_review,
-			selectedReviewers,
-			paperPictures,
-			hubId,
-			isLinkedToHub
-		} = await request.json();
-
-		const existingPaper = await Papers.findById(id).lean().exec();
-		if (!existingPaper) {
-			return json({ error: 'Paper not found' }, { status: 404 });
-		}
-
 		const user = locals.user;
-		if (!user) {
-			return json({ error: 'User not authenticated' }, { status: 401 });
+		const body = await request.json().catch(() => null);
+		if (!body || typeof body !== 'object') {
+			return json({ error: 'Invalid request body' }, { status: 400 });
 		}
 
-		const authorization = await authorizeReviewerAssignment(user, existingPaper);
-		if (!authorization.allowed) {
-			return json(
-				{ error: 'Insufficient permissions', reason: authorization.reason },
-				{ status: 403 }
-			);
+		const paperId = params.slug;
+		if (body.id && paperId && String(body.id) !== String(paperId)) {
+			return json({ error: 'Paper ID does not match the URL' }, { status: 400 });
 		}
 
-		if (
-			!mainAuthor ||
-			!correspondingAuthor ||
-			!title ||
-			!abstract ||
-			!keywords ||
-			!pdfUrl ||
-			!submittedBy
-		) {
-			return json({ error: 'Todos os campos são obrigatórios.' }, { status: 400 });
-		}
+		const loaded = await loadManageablePaper(paperId, user);
+		if (loaded.response) return loaded.response;
+		const existingPaper = loaded.paper;
 
-		const _coAuthors = coAuthors.map((a: User) => a.id);
-		const _authors = authors.map((a: User) => a.id);
-		const previousStatus = String((existingPaper as any).status || '');
-		const requestedStatus = String(status || previousStatus);
+		const previousStatus = String(existingPaper.status || '');
+		const requestedStatus = String(body.status || previousStatus);
 		const shouldSendToReview =
 			previousStatus === 'reviewer assignment' && requestedStatus === 'in review';
 
@@ -100,40 +103,53 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			);
 		}
 
-		let paper: any = await Papers.findByIdAndUpdate(
-			id,
-			{
-				mainAuthor: mainAuthor.id,
-				authors: _authors,
-				correspondingAuthor,
-				coAuthors: _coAuthors,
-				status: shouldSendToReview ? previousStatus : requestedStatus,
-				title,
-				abstract,
-				keywords,
-				pdfUrl,
-				submittedBy,
-				price,
-				peer_review,
-				selectedReviewers,
-				paperPictures: normalizePaperCoverIds(paperPictures),
-				hubId: hubId ?? null,
-				isLinkedToHub: !!hubId && isLinkedToHub === true,
-				updatedAt: new Date().toISOString()
-			},
+		const update: Record<string, unknown> = { updatedAt: new Date().toISOString() };
+
+		if (body.price !== undefined) {
+			const price = Number(body.price);
+			if (!Number.isFinite(price) || price < 0) {
+				return json({ error: 'Price must be a number of 0 or more.' }, { status: 400 });
+			}
+			update.price = price;
+		}
+
+		if (body.paperPictures !== undefined) {
+			update.paperPictures = normalizePaperCoverIds(body.paperPictures);
+		}
+
+		const hubIdProvided = Object.prototype.hasOwnProperty.call(body, 'hubId');
+		const hubId = hubIdProvided ? (normalizeEntityId(body.hubId) ?? null) : undefined;
+		if (hubIdProvided) {
+			// Linking to a different Hub: it must exist and accept submissions.
+			if (hubId && hubId !== normalizeEntityId(existingPaper.hubId)) {
+				const hub = await Hubs.findOne({ $or: [{ id: hubId }, { _id: hubId }], status: 'open' })
+					.select('_id')
+					.lean()
+					.exec();
+				if (!hub) {
+					return json({ error: 'Hub not found or not open for submissions.' }, { status: 400 });
+				}
+			}
+			update.hubId = hubId;
+			update.isLinkedToHub = !!hubId && body.isLinkedToHub === true;
+		}
+
+		let paper: any = await Papers.findOneAndUpdate(
+			{ $or: [{ id: paperId }, { _id: paperId }] },
+			{ $set: update },
 			{ new: true, runValidators: true }
 		)
 			.lean()
 			.exec();
 
 		if (!paper) {
-			throw new Error('Paper not found');
+			return json({ error: 'Paper not found' }, { status: 404 });
 		}
 
 		if (shouldSendToReview) {
 			paper = await transitionPaperStatus({
 				user,
-				paperId: id,
+				paperId: String(paper.id || paper._id),
 				action: 'paper.sendToReview',
 				expectedStatus: previousStatus,
 				metadata: {
@@ -142,11 +158,11 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			});
 		}
 
-		// Se foi vinculado a um hub, atualiza o hub também
-		if (hubId && isLinkedToHub === true) {
+		// A newly linked Hub lists the paper among its submissions.
+		if (hubId && update.isLinkedToHub === true) {
 			await Hubs.findByIdAndUpdate(
 				hubId,
-				{ $addToSet: { submittedPapers: paper._id } }, // evita duplicação
+				{ $addToSet: { submittedPapers: paper._id } },
 				{ new: true }
 			).exec();
 		}
@@ -163,20 +179,22 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 				{ status: error.status }
 			);
 		}
-		console.error('Erro ao registrar paper:', error);
-		return json({ error: 'Erro interno do servidor.' }, { status: 500 });
+		console.error('Error saving paper negotiation:', error);
+		return json({ error: 'Internal server error' }, { status: 500 });
 	}
 };
 
-export const PUT: RequestHandler = async ({ request, params }) => {
+/** Replaces the paper's cover images. */
+export const PUT: RequestHandler = async ({ request, params, locals }) => {
 	await start_mongo();
 
 	try {
-		const { paperPictures } = await request.json();
-		const paperId = params.slug;
+		const loaded = await loadManageablePaper(params.slug, locals.user);
+		if (loaded.response) return loaded.response;
 
-		const paper = await Papers.findByIdAndUpdate(
-			paperId,
+		const { paperPictures } = await request.json().catch(() => ({}));
+		const paper = await Papers.findOneAndUpdate(
+			{ $or: [{ id: params.slug }, { _id: params.slug }] },
 			{ $set: { paperPictures: normalizePaperCoverIds(paperPictures) } },
 			{ new: true, runValidators: true }
 		)
@@ -194,15 +212,21 @@ export const PUT: RequestHandler = async ({ request, params }) => {
 	}
 };
 
-export const DELETE: RequestHandler = async ({ request, params }) => {
+/** Removes one cover image from the paper. */
+export const DELETE: RequestHandler = async ({ request, params, locals }) => {
 	await start_mongo();
 
 	try {
-		const { imageId } = await request.json();
-		const paperId = params.slug;
+		const loaded = await loadManageablePaper(params.slug, locals.user);
+		if (loaded.response) return loaded.response;
 
-		const paper = await Papers.findByIdAndUpdate(
-			paperId,
+		const { imageId } = await request.json().catch(() => ({}));
+		if (!imageId || typeof imageId !== 'string') {
+			return json({ error: 'imageId is required' }, { status: 400 });
+		}
+
+		const paper = await Papers.findOneAndUpdate(
+			{ $or: [{ id: params.slug }, { _id: params.slug }] },
 			{ $pull: { paperPictures: imageId } },
 			{ new: true, runValidators: true }
 		)
