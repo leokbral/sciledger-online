@@ -1,12 +1,8 @@
 <script lang="ts">
-	import Icon from "@iconify/svelte";
+	import Icon from '@iconify/svelte';
 
-	const { images } = $props();
-
-	interface PaperImage {
-		id: number;
-		imageUrl: string;
-	}
+	/** Image ids, served from /api/images/:id. */
+	const { images }: { images?: string[] } = $props();
 
 	let elemPaperImages = $state<HTMLDivElement | undefined>(undefined);
 
@@ -36,7 +32,9 @@
 </script>
 
 <section class="my-8">
-	<h2 class="text-xl font-bold mb-4">Paper Cover Image <span class="text-primary-600 dark:text-primary-400">(Main/Featured)</span></h2>
+	<h2 class="text-xl font-bold mb-4">
+		Paper Cover Image <span class="text-primary-600 dark:text-primary-400">(Main/Featured)</span>
+	</h2>
 
 	<div class="grid grid-cols-[auto_1fr_auto] gap-4 items-center">
 		<!-- Button: Left -->
@@ -76,7 +74,7 @@
 			aria-label="Scroll Right"
 		>
 			<!-- <i class="fa-solid fa-arrow-right"></i> -->
-			 <Icon icon="weui:arrow-filled" width="12" height="24" />
+			<Icon icon="weui:arrow-filled" width="12" height="24" />
 		</button>
 	</div>
 </section>

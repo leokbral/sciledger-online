@@ -35,12 +35,7 @@
 
 	let { data, form }: Props = $props();
 
-	const nonRemovableRoleKeys = new Set([
-		'HubOwner',
-		'EditorChief',
-		'AssociateEditor',
-		'Reviewer'
-	]);
+	const nonRemovableRoleKeys = new Set(['HubOwner', 'EditorChief', 'AssociateEditor', 'Reviewer']);
 
 	function normalizeValue(value: any) {
 		if (!value) return '';
@@ -59,7 +54,8 @@
 		const normalizedUserId = normalizeValue(userId);
 		return data.users.find(
 			(item: any) =>
-				normalizeValue(item.id) === normalizedUserId || normalizeValue(item._id) === normalizedUserId
+				normalizeValue(item.id) === normalizedUserId ||
+				normalizeValue(item._id) === normalizedUserId
 		);
 	}
 
@@ -97,7 +93,9 @@
 	}
 
 	function activeRoles() {
-		return data.roles.filter((role: any) => role.isActive !== false && role.key !== 'ManagingEditor');
+		return data.roles.filter(
+			(role: any) => role.isActive !== false && role.key !== 'ManagingEditor'
+		);
 	}
 
 	function canRemoveRole(role: any) {
@@ -115,12 +113,10 @@
 	}
 
 	function displayAssignmentsForUser(assignments: any[]) {
-		return assignments
-			.map(decorateAssignment)
-			.sort((left, right) => {
-				const priorityDifference = (right.priority ?? 0) - (left.priority ?? 0);
-				return priorityDifference || roleName(left.roleKey).localeCompare(roleName(right.roleKey));
-			});
+		return assignments.map(decorateAssignment).sort((left, right) => {
+			const priorityDifference = (right.priority ?? 0) - (left.priority ?? 0);
+			return priorityDifference || roleName(left.roleKey).localeCompare(roleName(right.roleKey));
+		});
 	}
 
 	function effectiveAssignment(assignments: any[]) {
@@ -156,16 +152,24 @@
 	<title>Hub RBAC - SciLedger</title>
 </svelte:head>
 
-	{#if !data.authorized}
+{#if !data.authorized}
 	<section class="mx-auto max-w-3xl py-12">
-		<a href="/hub/view/{data.hub._id || data.hub.id}" class="text-sm text-primary-700">Back to hub</a>
+		<a href="/hub/view/{data.hub._id || data.hub.id}" class="text-sm text-primary-700"
+			>Back to hub</a
+		>
 		<h1 class="mt-4 text-2xl font-semibold text-slate-900">Hub RBAC</h1>
-		<p class="mt-3 text-sm text-slate-600">You do not have permission to manage roles for this hub.</p>
+		<p class="mt-3 text-sm text-slate-600">
+			You do not have permission to manage roles for this hub.
+		</p>
 	</section>
 {:else}
 	<section class="space-y-8">
 		{#if form?.message || data.statusMessage}
-			<div class="rounded border px-3 py-2 text-sm {(form?.success ?? !!data.statusMessage) ? 'border-green-200 bg-green-50 text-green-800' : 'border-red-200 bg-red-50 text-red-800'}">
+			<div
+				class="rounded border px-3 py-2 text-sm {(form?.success ?? !!data.statusMessage)
+					? 'border-green-200 bg-green-50 text-green-800'
+					: 'border-red-200 bg-red-50 text-red-800'}"
+			>
 				{form?.message || data.statusMessage}
 			</div>
 		{/if}
@@ -181,7 +185,8 @@
 							Remove {form.roleRemoval.roleName}
 						</h2>
 						<p class="mt-1 text-sm text-slate-600">
-							{form.roleRemoval.assignments.length} assignment(s) must be revoked before this custom role can be removed.
+							{form.roleRemoval.assignments.length} assignment(s) must be revoked before this custom
+							role can be removed.
 						</p>
 					</div>
 
@@ -203,7 +208,9 @@
 										<td class="px-3 py-2 text-slate-600">{assignment.email || '-'}</td>
 										<td class="px-3 py-2 text-slate-600">{assignment.hubName}</td>
 										<td class="px-3 py-2 text-slate-600">{assignment.roleName}</td>
-										<td class="px-3 py-2 text-slate-600">{formatAssignedAt(assignment.assignedAt)}</td>
+										<td class="px-3 py-2 text-slate-600"
+											>{formatAssignedAt(assignment.assignedAt)}</td
+										>
 									</tr>
 								{/each}
 							</tbody>
@@ -211,7 +218,10 @@
 					</div>
 
 					<div class="flex flex-wrap justify-end gap-2 border-t border-slate-200 px-5 py-4">
-						<a href="?" class="rounded border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700">
+						<a
+							href="?"
+							class="rounded border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700"
+						>
 							Cancel
 						</a>
 						<form method="POST" action="?/revokeAssignmentsAndDeleteRole">
@@ -227,14 +237,18 @@
 
 		<header class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
 			<div>
-				<a href="/hub/view/{data.hub._id || data.hub.id}" class="text-sm text-primary-700">Back to hub</a>
+				<a href="/hub/view/{data.hub._id || data.hub.id}" class="text-sm text-primary-700"
+					>Back to hub</a
+				>
 				<h1 class="mt-2 text-2xl font-semibold text-slate-950">Hub Roles</h1>
 				<p class="text-sm text-slate-600">{data.hub.title}</p>
 			</div>
-			<form method="POST" action="?/restoreDefaultEditorialRoles" class="rounded border border-slate-200 bg-white p-3 shadow-sm">
-				<p class="mb-2 text-xs text-slate-500">
-					Restore default editorial roles.
-				</p>
+			<form
+				method="POST"
+				action="?/restoreDefaultEditorialRoles"
+				class="rounded border border-slate-200 bg-white p-3 shadow-sm"
+			>
+				<p class="mb-2 text-xs text-slate-500">Restore default editorial roles.</p>
 				<button class="rounded bg-slate-900 px-3 py-2 text-sm font-semibold text-white">
 					Restore Default Roles
 				</button>
@@ -269,12 +283,16 @@
 								<p class="text-sm text-slate-600">{profile.summary}</p>
 								{#if role.inheritsFrom?.length}
 									<p class="text-xs text-slate-500">
-										Inherits {role.inheritsFrom.map((roleKey: string) => roleName(roleKey)).join(', ')}
+										Inherits {role.inheritsFrom
+											.map((roleKey: string) => roleName(roleKey))
+											.join(', ')}
 									</p>
 								{/if}
 							</div>
 							{#if role.isProtected}
-								<span class="rounded border border-amber-200 bg-amber-50 px-2 py-1 text-xs text-amber-800">
+								<span
+									class="rounded border border-amber-200 bg-amber-50 px-2 py-1 text-xs text-amber-800"
+								>
 									Protected
 								</span>
 							{:else if role.isSystem}
@@ -332,7 +350,9 @@
 					{#if canRemoveRole(role)}
 						<form method="POST" action="?/deleteRole" class="-mt-3">
 							<input type="hidden" name="roleId" value={role.id || role._id} />
-							<button class="rounded border border-red-200 px-3 py-2 text-sm font-semibold text-red-700">
+							<button
+								class="rounded border border-red-200 px-3 py-2 text-sm font-semibold text-red-700"
+							>
 								Remove Role
 							</button>
 						</form>
@@ -348,13 +368,27 @@
 				action="?/createRole"
 				class="grid gap-3 rounded border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-3"
 			>
-				<input name="key" placeholder="Role key" class="rounded border border-slate-300 px-3 py-2 text-sm" />
-				<input name="name" placeholder="Role name" class="rounded border border-slate-300 px-3 py-2 text-sm" />
-				<input name="description" placeholder="Description" class="rounded border border-slate-300 px-3 py-2 text-sm" />
+				<input
+					name="key"
+					placeholder="Role key"
+					class="rounded border border-slate-300 px-3 py-2 text-sm"
+				/>
+				<input
+					name="name"
+					placeholder="Role name"
+					class="rounded border border-slate-300 px-3 py-2 text-sm"
+				/>
+				<input
+					name="description"
+					placeholder="Description"
+					class="rounded border border-slate-300 px-3 py-2 text-sm"
+				/>
 				<div class="space-y-4 md:col-span-3">
 					{#each permissionGroups() as group}
 						<div class="space-y-2">
-							<p class="text-xs font-semibold uppercase tracking-wide text-slate-500">{group.label}</p>
+							<p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+								{group.label}
+							</p>
 							<div class="grid gap-2 sm:grid-cols-3 lg:grid-cols-4">
 								{#each group.permissions as permission}
 									<label class="flex items-center gap-2 text-sm text-slate-700">
@@ -419,8 +453,14 @@
 									<div class="flex flex-wrap gap-2">
 										{#each group.assignments as assignment}
 											<form method="POST" action="?/revokeAssignment">
-												<input type="hidden" name="assignmentId" value={assignment.id || assignment._id} />
-												<button class="rounded border border-slate-300 px-2 py-1 text-xs text-slate-700">
+												<input
+													type="hidden"
+													name="assignmentId"
+													value={assignment.id || assignment._id}
+												/>
+												<button
+													class="rounded border border-slate-300 px-2 py-1 text-xs text-slate-700"
+												>
 													Revoke {roleName(assignment.roleKey)}
 												</button>
 											</form>

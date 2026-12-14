@@ -1,15 +1,13 @@
 import type { PaperPublishStoreData } from '$lib/types/PaperPublishStoreData';
 
-export function validateTask(
-	store: PaperPublishStoreData
-) {
+export function validateTask(store: PaperPublishStoreData) {
 	const validateResult = {
 		title: false,
 		abstract: false,
 		keywords: false,
 		mainAuthor: false
 	};
- 
+
 	if (store.title) {
 		validateResult.title = true;
 	}

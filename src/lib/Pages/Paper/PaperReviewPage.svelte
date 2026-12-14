@@ -1,13 +1,10 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import { page } from '$app/state';
 	import { onMount, onDestroy } from 'svelte';
 
-	//AKIIIIIIIIIIIIIII
-	import ReviewChat from '$lib/components/review/ReviewChat.svelte';
 	// import { Types } from 'mongoose';
 
-	import type { MessageFeed } from '$lib/types/MessageFeed';
-	import type { Paper } from '$lib/types/Paper';
 	import type { User } from '$lib/types/User';
 	import { createEventDispatcher } from 'svelte';
 	import ReviewForms from '../Review/ReviewForms.svelte';
@@ -114,8 +111,6 @@
 	// 	]
 	// };
 
-	let currentMessage = '';
-
 	// export let data = {
 	// 	messageFeed,
 	// 	currentMessage
@@ -135,7 +130,6 @@
 	}
 
 	let {
-		messageFeed,
 		paper,
 		editable = false,
 		currentUser,
@@ -230,9 +224,8 @@
 		isReviewCollapsed = event.detail?.collapsed ?? false;
 	}
 
-	function hdlSaveDraft(e: any) {
-		//Fz um put que atualiza currentMessage
-		currentMessage = e.detail.currentMessage;
+	function hdlSaveDraft() {
+		// Saving a review draft from this button is not implemented yet.
 	}
 
 	// 	dispatch('sendMessage');
@@ -241,7 +234,7 @@
 	// }
 	//
 
-	function hdlSubmitReview(event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
+	function hdlSubmitReview() {
 		throw new Error('Function not implemented.');
 	}
 
@@ -320,11 +313,23 @@
 		{/if}
 
 		{#if (paper.reviewRound || 1) >= 2 && paper.responseToReviewers}
-			<section class="mb-6 rounded-xl border border-primary-200 bg-primary-50/60 p-4 dark:border-primary-800 dark:bg-primary-950/20 sm:p-5" aria-labelledby="response-to-reviewers-heading">
-				<h2 id="response-to-reviewers-heading" class="text-base font-semibold text-primary-900 dark:text-primary-200">Response to Reviewers</h2>
-				<p class="mt-1 mb-3 text-xs text-surface-600 dark:text-surface-300">The author's response to feedback from the previous round.</p>
-				<div class="text-sm leading-relaxed text-surface-800 dark:text-surface-100 [&_p]:mb-2 [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-5 [&_ol]:pl-5">
-					{@html paper.responseToReviewers}
+			<section
+				class="mb-6 rounded-xl border border-primary-200 bg-primary-50/60 p-4 dark:border-primary-800 dark:bg-primary-950/20 sm:p-5"
+				aria-labelledby="response-to-reviewers-heading"
+			>
+				<h2
+					id="response-to-reviewers-heading"
+					class="text-base font-semibold text-primary-900 dark:text-primary-200"
+				>
+					Response to Reviewers
+				</h2>
+				<p class="mt-1 mb-3 text-xs text-surface-600 dark:text-surface-300">
+					The author's response to feedback from the previous round.
+				</p>
+				<div
+					class="text-sm leading-relaxed text-surface-800 dark:text-surface-100 [&_p]:mb-2 [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-5 [&_ol]:pl-5"
+				>
+					<SafeHtml html={paper.responseToReviewers} />
 				</div>
 			</section>
 		{/if}
@@ -347,7 +352,11 @@
 					Reviewer preview · {paper.status} · Read-only
 				</p>
 			{/if}
-			<div class="mb-8 {isHubAdmin || reviewerPreview ? 'w-full' : 'flex flex-col gap-4 w-full xl:flex-row'}">
+			<div
+				class="mb-8 {isHubAdmin || reviewerPreview
+					? 'w-full'
+					: 'flex flex-col gap-4 w-full xl:flex-row'}"
+			>
 				<!-- PDF à esquerda -->
 				<section
 					class={isHubAdmin || reviewerPreview
@@ -478,9 +487,12 @@
 										</div>
 									</div>
 									<div class="rounded-md bg-white p-3">
-										<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Scores</div>
+										<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+											Scores
+										</div>
 										<div class="mt-1 text-sm text-slate-800">
-											Average: {review?.averageScore ?? '-'} | Weighted: {review?.weightedScore ?? '-'}
+											Average: {review?.averageScore ?? '-'} | Weighted: {review?.weightedScore ??
+												'-'}
 										</div>
 									</div>
 								</div>
@@ -493,7 +505,9 @@
 										<div class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
 											{#each quantitativeFields as field}
 												<div class="rounded-md border border-slate-200 bg-slate-50 px-3 py-2">
-													<div class="text-xs uppercase tracking-wide text-slate-500">{field.label}</div>
+													<div class="text-xs uppercase tracking-wide text-slate-500">
+														{field.label}
+													</div>
 													<div class="mt-1 text-sm font-medium text-slate-900">
 														{review?.quantitativeEvaluation?.[field.key] ?? '—'}/5
 													</div>
@@ -503,13 +517,17 @@
 									</div>
 
 									<div class="rounded-md bg-white p-3">
-										<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Strengths</div>
+										<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+											Strengths
+										</div>
 										<p class="mt-1 whitespace-pre-wrap text-sm text-slate-700">
 											{review?.qualitativeEvaluation?.strengths || '-'}
 										</p>
 									</div>
 									<div class="rounded-md bg-white p-3">
-										<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Weaknesses</div>
+										<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+											Weaknesses
+										</div>
 										<p class="mt-1 whitespace-pre-wrap text-sm text-slate-700">
 											{review?.qualitativeEvaluation?.weaknesses || '-'}
 										</p>
@@ -518,12 +536,20 @@
 
 								<div class="mt-3 grid gap-3 md:grid-cols-2">
 									<div class="rounded-md bg-white p-3">
-										<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Ethics - Human research</div>
-										<div class="mt-1 text-sm text-slate-800">{getEthicsLabel(review?.ethics?.involvesHumanResearch)}</div>
+										<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+											Ethics - Human research
+										</div>
+										<div class="mt-1 text-sm text-slate-800">
+											{getEthicsLabel(review?.ethics?.involvesHumanResearch)}
+										</div>
 									</div>
 									<div class="rounded-md bg-white p-3">
-										<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Ethics - Approval</div>
-										<div class="mt-1 text-sm text-slate-800">{getEthicsLabel(review?.ethics?.ethicsApproval ?? '')}</div>
+										<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+											Ethics - Approval
+										</div>
+										<div class="mt-1 text-sm text-slate-800">
+											{getEthicsLabel(review?.ethics?.ethicsApproval ?? '')}
+										</div>
 									</div>
 								</div>
 
@@ -544,7 +570,9 @@
 								{/if}
 
 								<div class="mt-3 rounded-md bg-slate-100 p-3">
-									<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Submission date</div>
+									<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+										Submission date
+									</div>
 									<div class="mt-1 text-sm text-slate-800">
 										{#if review?.submissionDate}
 											{new Date(review.submissionDate).toLocaleString()}
@@ -558,12 +586,10 @@
 					</div>
 				</div>
 			{/if}
-		{:else}
-			{#if !canSubmitReview && !reviewerPreview}
-				<div class="mb-8">
-					<PublishedPaperView {paper} showReviewedBadge={false} />
-				</div>
-			{/if}
+		{:else if !canSubmitReview && !reviewerPreview}
+			<div class="mb-8">
+				<PublishedPaperView {paper} showReviewedBadge={false} />
+			</div>
 		{/if}
 	</fieldset>
 </main>

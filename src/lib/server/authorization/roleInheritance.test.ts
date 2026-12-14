@@ -40,14 +40,16 @@ describe('role hierarchy inheritance', () => {
 	});
 
 	it('grants permissions through inherited roles in the same scope', () => {
-		const rolesByScopeKey = new Map(hubRoles.map((role) => [getRoleDefinitionScopeKey(role), role]));
+		const rolesByScopeKey = new Map(
+			hubRoles.map((role) => [getRoleDefinitionScopeKey(role), role])
+		);
 
 		expect(
 			roleGrantsPermissionThroughHierarchy(hubRoles[0], 'review.submit', rolesByScopeKey)
 		).toBe(true);
-		expect(
-			roleGrantsPermissionThroughHierarchy(hubRoles[1], 'paper.accept', rolesByScopeKey)
-		).toBe(false);
+		expect(roleGrantsPermissionThroughHierarchy(hubRoles[1], 'paper.accept', rolesByScopeKey)).toBe(
+			false
+		);
 	});
 
 	it('does not leak inherited permissions across hub scopes', () => {

@@ -5,7 +5,6 @@
 	}
 
 	let { item }: Props = $props();
-	let description = item.description;
 	let name = item.name;
 </script>
 

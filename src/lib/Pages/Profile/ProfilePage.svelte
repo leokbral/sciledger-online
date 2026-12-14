@@ -1,11 +1,9 @@
 <script lang="ts">
-	import AuthorDashboard from '$lib/AuthorDashboard.svelte';
 	import MyPapers from '$lib/MyPapers.svelte';
 	import { Tabs } from '@skeletonlabs/skeleton-svelte';
 	import Icon from '@iconify/svelte';
 	import { userProfiles } from '../../../routes/(app)/UserProfile';
 
-	let tabSet: string = $state('');
 	let user = userProfiles[0];
 
 	let group = $state('plane');
@@ -64,7 +62,7 @@
 						</div>
 					</div>
 				</Tabs.Panel>
-				
+
 				<!-- {/each} -->
 			</div>
 		{/snippet}

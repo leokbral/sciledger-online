@@ -22,21 +22,31 @@ describe('paper file validation', () => {
 	it('validates supplementary files by cumulative total, not per-file only', () => {
 		const mb = 1024 * 1024;
 
-		expect(validateSupplementaryFilesTotal([{ fileSize: 8 * mb }, { fileSize: 6 * mb }])).toMatchObject({
+		expect(
+			validateSupplementaryFilesTotal([{ fileSize: 8 * mb }, { fileSize: 6 * mb }])
+		).toMatchObject({
 			ok: true,
 			totalSize: 14 * mb,
 			maxBytes: SUPPLEMENTARY_FILES_MAX_TOTAL_BYTES
 		});
 
 		expect(
-			validateSupplementaryFilesTotal([{ fileSize: 8 * mb }, { fileSize: 6 * mb }, { fileSize: 6 * mb }])
+			validateSupplementaryFilesTotal([
+				{ fileSize: 8 * mb },
+				{ fileSize: 6 * mb },
+				{ fileSize: 6 * mb }
+			])
 		).toMatchObject({
 			ok: true,
 			totalSize: 20 * mb
 		});
 
 		expect(
-			validateSupplementaryFilesTotal([{ fileSize: 8 * mb }, { fileSize: 6 * mb }, { fileSize: 7 * mb }])
+			validateSupplementaryFilesTotal([
+				{ fileSize: 8 * mb },
+				{ fileSize: 6 * mb },
+				{ fileSize: 7 * mb }
+			])
 		).toMatchObject({
 			ok: false,
 			code: 'supplementary_total_limit_exceeded',

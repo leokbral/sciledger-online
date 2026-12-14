@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import PaperAuthorsSection from '$lib/components/Paper/PaperAuthorsSection.svelte';
 	import PlatformAdminNotice from '$lib/components/PlatformAdmin/PlatformAdminNotice.svelte';
 	import DownloadArticlePdf from '$lib/components/Paper/DownloadArticlePdf.svelte';
@@ -6,7 +7,7 @@
 	import SupplementaryFiles from '$lib/components/SupplementaryFiles.svelte';
 	import type { PageData } from './$types';
 	import { onMount } from 'svelte';
- 	import { enhancePaperReferenceLinks } from '$lib/utils/paperHtmlPresentation';
+	import { enhancePaperReferenceLinks } from '$lib/utils/paperHtmlPresentation';
 
 	// Receber os dados do servidor
 	export let data: PageData;
@@ -14,7 +15,6 @@
 	// Usar o paper diretamente (não filtrar por status)
 	let paper: any = null;
 	$: paper = data.paper as any;
-	let currentUser: any = data.user as any;
 	let canViewCorrections = data.canViewCorrections === true;
 
 	/**
@@ -133,21 +133,45 @@
 			{#if paper.status !== 'published'}
 				<div class="mb-4">
 					{#if paper.rejectedByHub || paper.status === 'rejected'}
-						<span class="inline-flex items-center gap-2 px-3 py-1.5 bg-red-100 text-red-800 text-sm font-medium rounded-lg">
-							<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-								<path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+						<span
+							class="inline-flex items-center gap-2 px-3 py-1.5 bg-red-100 text-red-800 text-sm font-medium rounded-lg"
+						>
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								class="h-5 w-5"
+								viewBox="0 0 20 20"
+								fill="currentColor"
+							>
+								<path
+									fill-rule="evenodd"
+									d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+									clip-rule="evenodd"
+								/>
 							</svg>
 							Paper Declined
 						</span>
 					{:else if paper.status === 'reviewer assignment'}
-						<span class="inline-flex items-center gap-2 px-3 py-1.5 bg-yellow-100 text-yellow-800 text-sm font-medium rounded-lg">
-							<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-								<path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+						<span
+							class="inline-flex items-center gap-2 px-3 py-1.5 bg-yellow-100 text-yellow-800 text-sm font-medium rounded-lg"
+						>
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								class="h-5 w-5"
+								viewBox="0 0 20 20"
+								fill="currentColor"
+							>
+								<path
+									fill-rule="evenodd"
+									d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+									clip-rule="evenodd"
+								/>
 							</svg>
 							Reviewer Assignment
 						</span>
 					{:else}
-						<span class="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-100 text-blue-800 text-sm font-medium rounded-lg">
+						<span
+							class="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-100 text-blue-800 text-sm font-medium rounded-lg"
+						>
 							Status: {paper.status}
 						</span>
 					{/if}
@@ -189,9 +213,11 @@
 			{/if}
 
 			<!-- Título do Paper -->
-			<h2 class="text-3xl font-semibold text-gray-800 mb-4">{@html paper.title}</h2>
+			<h2 class="text-3xl font-semibold text-gray-800 mb-4">
+				<SafeHtml html={paper.title} mode="inline" />
+			</h2>
 
-			<PaperAuthorsSection paper={paper} rootClass="mb-4" />
+			<PaperAuthorsSection {paper} rootClass="mb-4" />
 			<DownloadArticlePdf paperId={paper.id} status={paper.status} class="mb-4" />
 
 			<span class="text-xs">Created: {new Date(paper.createdAt).toDateString()}</span>
@@ -216,14 +242,14 @@
 			<h2 class="mt-4 text-surface-900 font-bold prose text-2xl max-w-none">Abstract</h2>
 
 			<div class="mt-4 text-surface-950 prose prose-m max-w-none [&>p]:text-lg paper-content">
-				{@html paper.abstract}
+				<SafeHtml html={paper.abstract} />
 			</div>
 
 			<!-- Corpo do Texto (Content) -->
 			<div
 				class="mt-4 text-surface-950 prose prose-m max-w-none [&>p]:text-lg [&>ol>li]:text-base [&>ol>li]:marker:text-primary-500 paper-content"
 			>
-				{@html paper.content}
+				<SafeHtml html={paper.content} />
 			</div>
 
 			<!-- Supplementary Materials Section -->
@@ -234,14 +260,14 @@
 			{/if}
 
 			<!-- Tags/Keywords -->
-						<!-- Supplementary Files Section -->
-						{#if paper.supplementaryFiles && paper.supplementaryFiles.length > 0}
-							<div class="mt-6">
-								<SupplementaryFiles files={paper.supplementaryFiles} allowDownload={true} />
-							</div>
-						{/if}
+			<!-- Supplementary Files Section -->
+			{#if paper.supplementaryFiles && paper.supplementaryFiles.length > 0}
+				<div class="mt-6">
+					<SupplementaryFiles files={paper.supplementaryFiles} allowDownload={true} />
+				</div>
+			{/if}
 
-						<!-- Tags/Keywords -->
+			<!-- Tags/Keywords -->
 			{#if paper.keywords && paper.keywords.length > 0}
 				<div class="mt-4 flex flex-wrap gap-2">
 					{#each paper.keywords as keyword}
@@ -281,9 +307,12 @@
 									</div>
 								</div>
 								<div class="rounded-md bg-white p-3">
-									<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Scores</div>
+									<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+										Scores
+									</div>
 									<div class="mt-1 text-sm text-slate-800">
-										Average: {review?.averageScore ?? '-'} | Weighted: {review?.weightedScore ?? '-'}
+										Average: {review?.averageScore ?? '-'} | Weighted: {review?.weightedScore ??
+											'-'}
 									</div>
 								</div>
 							</div>
@@ -296,7 +325,9 @@
 									<div class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
 										{#each quantitativeFields as field}
 											<div class="rounded-md border border-slate-200 bg-slate-50 px-3 py-2">
-												<div class="text-xs uppercase tracking-wide text-slate-500">{field.label}</div>
+												<div class="text-xs uppercase tracking-wide text-slate-500">
+													{field.label}
+												</div>
 												<div class="mt-1 text-sm font-medium text-slate-900">
 													{review?.quantitativeEvaluation?.[field.key] ?? '—'}/5
 												</div>
@@ -306,13 +337,17 @@
 								</div>
 
 								<div class="rounded-md bg-white p-3">
-									<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Strengths</div>
+									<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+										Strengths
+									</div>
 									<p class="mt-1 whitespace-pre-wrap text-sm text-slate-700">
 										{review?.qualitativeEvaluation?.strengths || '-'}
 									</p>
 								</div>
 								<div class="rounded-md bg-white p-3">
-									<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Weaknesses</div>
+									<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+										Weaknesses
+									</div>
 									<p class="mt-1 whitespace-pre-wrap text-sm text-slate-700">
 										{review?.qualitativeEvaluation?.weaknesses || '-'}
 									</p>
@@ -321,17 +356,27 @@
 
 							<div class="mt-3 grid gap-3 md:grid-cols-2">
 								<div class="rounded-md bg-white p-3">
-									<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Ethics - Human research</div>
-									<div class="mt-1 text-sm text-slate-800">{getEthicsLabel(review?.ethics?.involvesHumanResearch)}</div>
+									<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+										Ethics - Human research
+									</div>
+									<div class="mt-1 text-sm text-slate-800">
+										{getEthicsLabel(review?.ethics?.involvesHumanResearch)}
+									</div>
 								</div>
 								<div class="rounded-md bg-white p-3">
-									<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Ethics - Approval</div>
-									<div class="mt-1 text-sm text-slate-800">{getEthicsLabel(review?.ethics?.ethicsApproval ?? '')}</div>
+									<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+										Ethics - Approval
+									</div>
+									<div class="mt-1 text-sm text-slate-800">
+										{getEthicsLabel(review?.ethics?.ethicsApproval ?? '')}
+									</div>
 								</div>
 							</div>
 
 							<div class="mt-3 rounded-md bg-slate-100 p-3">
-								<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Submission date</div>
+								<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+									Submission date
+								</div>
 								<div class="mt-1 text-sm text-slate-800">
 									{#if review?.submissionDate}
 										{new Date(review.submissionDate).toLocaleString()}
@@ -343,7 +388,9 @@
 
 							{#if review?.reviewAttachment}
 								<div class="mt-3 rounded-md bg-white p-3">
-									<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">Attachment</div>
+									<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+										Attachment
+									</div>
 									<a
 										href={getReviewAttachmentUrl(review.reviewAttachment)}
 										target="_blank"

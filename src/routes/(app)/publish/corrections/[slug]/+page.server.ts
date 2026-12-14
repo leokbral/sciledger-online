@@ -31,9 +31,7 @@ function getIdAliases(value: unknown): string[] {
 		toString?: () => string;
 	};
 
-	const aliases = [candidate.id, candidate._id]
-		.filter(Boolean)
-		.map((alias) => String(alias));
+	const aliases = [candidate.id, candidate._id].filter(Boolean).map((alias) => String(alias));
 
 	const stringified = candidate.toString?.();
 	if (stringified && stringified !== '[object Object]') {
@@ -53,22 +51,22 @@ function sanitize(obj: unknown): unknown {
 	if (obj === null || obj === undefined) {
 		return obj;
 	}
-	
+
 	if (Array.isArray(obj)) {
 		return obj.map(sanitize);
 	}
-	
+
 	if (obj && typeof obj === 'object') {
 		// Handle MongoDB ObjectId
 		if (obj.constructor?.name === 'ObjectId' && typeof (obj as ObjectId).toString === 'function') {
 			return (obj as ObjectId).toString();
 		}
-		
+
 		// Handle Date objects
 		if (obj instanceof Date) {
 			return obj.toISOString();
 		}
-		
+
 		// Handle regular objects
 		const clean: Record<string, unknown> = {};
 		for (const key in obj) {
@@ -79,7 +77,7 @@ function sanitize(obj: unknown): unknown {
 		}
 		return clean;
 	}
-	
+
 	return obj;
 }
 
@@ -90,10 +88,10 @@ export async function load({ locals, params }) {
 
 	// Buscar o Paper baseado no ID
 	let paperDoc = await Papers.findOne({ id }, {})
-		.populate("authors")
-		.populate("mainAuthor")
-		.populate("coAuthors")
-		.populate("hubId")
+		.populate('authors')
+		.populate('mainAuthor')
+		.populate('coAuthors')
+		.populate('hubId')
 		.populate({
 			path: 'peer_review.reviews',
 			populate: {
@@ -106,10 +104,10 @@ export async function load({ locals, params }) {
 
 	if (!paperDoc && isValidObjectId(id)) {
 		paperDoc = await Papers.findOne({ _id: id }, {})
-			.populate("authors")
-			.populate("mainAuthor")
-			.populate("coAuthors")
-			.populate("hubId")
+			.populate('authors')
+			.populate('mainAuthor')
+			.populate('coAuthors')
+			.populate('hubId')
 			.populate({
 				path: 'peer_review.reviews',
 				populate: {
@@ -142,11 +140,14 @@ export async function load({ locals, params }) {
 	}
 
 	// Verificar se é autor do paper (main author ou co-author)
-	const isMainAuthor = paperDoc.mainAuthor?._id?.toString() === locals.user.id || 
+	const isMainAuthor =
+		paperDoc.mainAuthor?._id?.toString() === locals.user.id ||
 		paperDoc.mainAuthor?.id === locals.user.id;
-	const isCoAuthor = paperDoc.coAuthors && paperDoc.coAuthors.some((author: any) => 
-		author._id?.toString() === locals.user.id || author.id === locals.user.id
-	);
+	const isCoAuthor =
+		paperDoc.coAuthors &&
+		paperDoc.coAuthors.some(
+			(author: any) => author._id?.toString() === locals.user.id || author.id === locals.user.id
+		);
 	const isAuthor = isMainAuthor || isCoAuthor;
 
 	// Only authors can view/edit correction papers
@@ -164,28 +165,30 @@ export async function load({ locals, params }) {
 				averageScore: paperDoc.peer_review.averageScore ?? 0,
 				reviewCount: paperDoc.peer_review.reviewCount ?? 0,
 				reviewStatus: paperDoc.peer_review.reviewStatus ?? 'not_started'
-		  }
+			}
 		: {
-				reviewType: "open",
+				reviewType: 'open',
 				assignedReviewers: [],
 				responses: [],
 				reviews: [],
 				averageScore: 0,
 				reviewCount: 0,
-				reviewStatus: "not_started"
-		  };
+				reviewStatus: 'not_started'
+			};
 
 	const paper = {
 		...paperDoc,
 		peer_review,
-		correctionProgress: paperDoc.correctionProgress instanceof Map
-			? Object.fromEntries(paperDoc.correctionProgress) 
-			: paperDoc.correctionProgress || {}
+		correctionProgress:
+			paperDoc.correctionProgress instanceof Map
+				? Object.fromEntries(paperDoc.correctionProgress)
+				: paperDoc.correctionProgress || {}
 	};
 
 	// Buscar o MessageFeed
 	const messageFeedDoc = await MessageFeeds.findOne(
-		{ id: "597c84b3-d2a8-4fcc-950e-7ffff8739650" }, {}
+		{ id: '597c84b3-d2a8-4fcc-950e-7ffff8739650' },
+		{}
 	)
 		.populate('messages.sender')
 		.lean()

@@ -19,31 +19,72 @@ export type EccLevel = 'L' | 'M' | 'Q' | 'H';
 /** [ecCodewordsPorBloco, blocosG1, dadosG1, blocosG2, dadosG2] por versão 1..10. */
 const EC_TABLE: Record<EccLevel, number[][]> = {
 	L: [
-		[], [7, 1, 19, 0, 0], [10, 1, 34, 0, 0], [15, 1, 55, 0, 0], [20, 1, 80, 0, 0],
-		[26, 1, 108, 0, 0], [18, 2, 68, 0, 0], [20, 2, 78, 0, 0], [24, 2, 97, 0, 0],
-		[30, 2, 116, 0, 0], [18, 2, 68, 2, 69]
+		[],
+		[7, 1, 19, 0, 0],
+		[10, 1, 34, 0, 0],
+		[15, 1, 55, 0, 0],
+		[20, 1, 80, 0, 0],
+		[26, 1, 108, 0, 0],
+		[18, 2, 68, 0, 0],
+		[20, 2, 78, 0, 0],
+		[24, 2, 97, 0, 0],
+		[30, 2, 116, 0, 0],
+		[18, 2, 68, 2, 69]
 	],
 	M: [
-		[], [10, 1, 16, 0, 0], [16, 1, 28, 0, 0], [26, 1, 44, 0, 0], [18, 2, 32, 0, 0],
-		[24, 2, 43, 0, 0], [16, 4, 27, 0, 0], [18, 4, 31, 0, 0], [22, 2, 38, 2, 39],
-		[22, 3, 36, 2, 37], [26, 4, 43, 1, 44]
+		[],
+		[10, 1, 16, 0, 0],
+		[16, 1, 28, 0, 0],
+		[26, 1, 44, 0, 0],
+		[18, 2, 32, 0, 0],
+		[24, 2, 43, 0, 0],
+		[16, 4, 27, 0, 0],
+		[18, 4, 31, 0, 0],
+		[22, 2, 38, 2, 39],
+		[22, 3, 36, 2, 37],
+		[26, 4, 43, 1, 44]
 	],
 	Q: [
-		[], [13, 1, 13, 0, 0], [22, 1, 22, 0, 0], [18, 2, 17, 0, 0], [26, 2, 24, 0, 0],
-		[18, 2, 15, 2, 16], [24, 4, 19, 0, 0], [18, 2, 14, 4, 15], [22, 4, 18, 2, 19],
-		[20, 4, 16, 4, 17], [24, 6, 19, 2, 20]
+		[],
+		[13, 1, 13, 0, 0],
+		[22, 1, 22, 0, 0],
+		[18, 2, 17, 0, 0],
+		[26, 2, 24, 0, 0],
+		[18, 2, 15, 2, 16],
+		[24, 4, 19, 0, 0],
+		[18, 2, 14, 4, 15],
+		[22, 4, 18, 2, 19],
+		[20, 4, 16, 4, 17],
+		[24, 6, 19, 2, 20]
 	],
 	H: [
-		[], [17, 1, 9, 0, 0], [28, 1, 16, 0, 0], [22, 2, 13, 0, 0], [16, 4, 9, 0, 0],
-		[22, 2, 11, 2, 12], [28, 4, 15, 0, 0], [26, 4, 13, 1, 14], [26, 4, 14, 2, 15],
-		[24, 4, 12, 4, 13], [28, 6, 15, 2, 16]
+		[],
+		[17, 1, 9, 0, 0],
+		[28, 1, 16, 0, 0],
+		[22, 2, 13, 0, 0],
+		[16, 4, 9, 0, 0],
+		[22, 2, 11, 2, 12],
+		[28, 4, 15, 0, 0],
+		[26, 4, 13, 1, 14],
+		[26, 4, 14, 2, 15],
+		[24, 4, 12, 4, 13],
+		[28, 6, 15, 2, 16]
 	]
 };
 
 /** Centros dos padrões de alinhamento por versão 1..10. */
 const ALIGN_POS = [
-	[], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
-	[6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]
+	[],
+	[],
+	[6, 18],
+	[6, 22],
+	[6, 26],
+	[6, 30],
+	[6, 34],
+	[6, 22, 38],
+	[6, 24, 42],
+	[6, 26, 46],
+	[6, 28, 50]
 ];
 
 const ECC_BITS: Record<EccLevel, number> = { L: 0b01, M: 0b00, Q: 0b11, H: 0b10 };
@@ -182,7 +223,8 @@ function placeFinder(m: Matrix, row: number, col: number) {
 			const rr = row + r;
 			const cc = col + c;
 			if (rr < 0 || cc < 0 || rr >= m.size || cc >= m.size) continue;
-			const inRing = (r >= 0 && r <= 6 && (c === 0 || c === 6)) || (c >= 0 && c <= 6 && (r === 0 || r === 6));
+			const inRing =
+				(r >= 0 && r <= 6 && (c === 0 || c === 6)) || (c >= 0 && c <= 6 && (r === 0 || r === 6));
 			const inCore = r >= 2 && r <= 4 && c >= 2 && c <= 4;
 			set(m, rr, cc, inRing || inCore ? 1 : 0);
 		}
@@ -191,7 +233,11 @@ function placeFinder(m: Matrix, row: number, col: number) {
 
 function buildMatrix(version: number, ecc: EccLevel, codewords: Uint8Array, mask: number): Matrix {
 	const size = version * 4 + 17;
-	const m: Matrix = { size, mods: new Int8Array(size * size).fill(-1), fixed: new Uint8Array(size * size) };
+	const m: Matrix = {
+		size,
+		mods: new Int8Array(size * size).fill(-1),
+		fixed: new Uint8Array(size * size)
+	};
 
 	placeFinder(m, 0, 0);
 	placeFinder(m, 0, size - 7);
@@ -269,14 +315,22 @@ function buildMatrix(version: number, ecc: EccLevel, codewords: Uint8Array, mask
 
 function maskFn(mask: number, r: number, c: number): boolean {
 	switch (mask) {
-		case 0: return (r + c) % 2 === 0;
-		case 1: return r % 2 === 0;
-		case 2: return c % 3 === 0;
-		case 3: return (r + c) % 3 === 0;
-		case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
-		case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
-		case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
-		default: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+		case 0:
+			return (r + c) % 2 === 0;
+		case 1:
+			return r % 2 === 0;
+		case 2:
+			return c % 3 === 0;
+		case 3:
+			return (r + c) % 3 === 0;
+		case 4:
+			return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+		case 5:
+			return ((r * c) % 2) + ((r * c) % 3) === 0;
+		case 6:
+			return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+		default:
+			return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
 	}
 }
 
@@ -414,7 +468,10 @@ export function qrMatrix(text: string, ecc: EccLevel = 'M'): boolean[][] {
  * SVG do QR, em path único (arquivo pequeno e nítido em qualquer DPI).
  * `quiet` = zona silenciosa em módulos; o padrão exige 4.
  */
-export function qrSvg(text: string, opts: { ecc?: EccLevel; quiet?: number; dark?: string; light?: string } = {}): string {
+export function qrSvg(
+	text: string,
+	opts: { ecc?: EccLevel; quiet?: number; dark?: string; light?: string } = {}
+): string {
 	const { ecc = 'M', quiet = 2, dark = '#0B1533', light = '#FFFFFF' } = opts;
 	const m = qrMatrix(text, ecc);
 	const n = m.length;

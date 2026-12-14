@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import type { FormType } from '$lib/types/FormType';
 	import { createEventDispatcher, onMount } from 'svelte';
 	import type { Paper } from '$lib/types/Paper';
@@ -657,7 +658,9 @@
 			<div class="flex items-start justify-between gap-4">
 				<div class="min-w-0">
 					<h1 class="text-2xl font-bold">Scientific Article Review Form</h1>
-					<h2 class="text-lg mt-2 opacity-90 truncate">{@html paperTitle}</h2>
+					<h2 class="text-lg mt-2 opacity-90 truncate">
+						<SafeHtml html={paperTitle} mode="inline" />
+					</h2>
 				</div>
 				<button
 					class="shrink-0 rounded-md border border-white/30 px-3 py-1 text-sm font-medium text-white/95 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/40"
@@ -720,7 +723,8 @@
 			{#if hasSubmittedInCurrentRound}
 				<div class="mt-3 bg-yellow-100 text-yellow-900 p-3 rounded border border-yellow-300">
 					<p class="text-sm font-medium">
-						{@html `You have already submitted a review for round ${currentRound}. You can only submit another review in the next round.`}
+						You have already submitted a review for round {currentRound}. You can only submit
+						another review in the next round.
 					</p>
 				</div>
 			{/if}

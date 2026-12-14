@@ -20,7 +20,6 @@
 		.filter((paper: { status: string }) => paper.status === 'published');
 
 	let user = data.user;
-
 </script>
 
 <div class="container page p-4 m-auto">
@@ -56,7 +55,7 @@
 						<Icon icon="mdi:download" style="font-size: 1.25rem;" />
 						<span>Download Paper Template</span>
 					</a>
-					
+
 					<!-- Submit New Article Button -->
 					<a
 						data-sveltekit-reload

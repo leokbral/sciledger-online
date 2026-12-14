@@ -71,7 +71,9 @@ describe('PaperPublishPage author ordering', () => {
 		// are chosen. And above the input, so the list reads as the result and
 		// the box below it as the way to add to it.
 		const authorsArea = pageSource.indexOf('<section id="authors"');
-		const affiliationsArea = pageSource.indexOf('Add at least one author to fill affiliation details');
+		const affiliationsArea = pageSource.indexOf(
+			'Add at least one author to fill affiliation details'
+		);
 		const dragChip = pageSource.indexOf('draggable="true"');
 		const searchBox = pageSource.indexOf('<TagsInput');
 
@@ -132,7 +134,9 @@ describe('PaperPublishPage author ordering', () => {
 	it('keeps affiliations keyed by username, not by position', () => {
 		// This is why a reorder cannot lose affiliations: the record is not
 		// indexed by order, so moving the array leaves it untouched.
-		expect(pageSource).toContain('authorAffiliations = $state<Record<string, AuthorAffiliationForm>>');
+		expect(pageSource).toContain(
+			'authorAffiliations = $state<Record<string, AuthorAffiliationForm>>'
+		);
 		expect(pageSource).toContain('authorAffiliations[username]');
 	});
 

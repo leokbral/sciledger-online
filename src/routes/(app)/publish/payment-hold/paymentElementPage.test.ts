@@ -7,11 +7,11 @@ const pageSource = readFileSync(fileURLToPath(new URL('./+page.svelte', import.m
 describe('paper payment page', () => {
 	it('uses Stripe Payment Element instead of the legacy split Card Elements', () => {
 		expect(pageSource).toContain("elements.create('payment'");
-		expect(pageSource).toContain("stripe.confirmPayment");
-		expect(pageSource).not.toContain("confirmCardPayment");
-		expect(pageSource).not.toContain("cardNumber");
-		expect(pageSource).not.toContain("cardExpiry");
-		expect(pageSource).not.toContain("cardCvc");
+		expect(pageSource).toContain('stripe.confirmPayment');
+		expect(pageSource).not.toContain('confirmCardPayment');
+		expect(pageSource).not.toContain('cardNumber');
+		expect(pageSource).not.toContain('cardExpiry');
+		expect(pageSource).not.toContain('cardCvc');
 	});
 
 	it('collects billing details with Stripe elements and keeps backend reconciliation', () => {

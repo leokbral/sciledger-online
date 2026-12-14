@@ -1,5 +1,5 @@
-import type { Paper } from "./Paper";
-import type { User } from "./User";
+import type { Paper } from './Paper';
+import type { User } from './User';
 
 export interface SupplementaryFile {
 	id: string;
@@ -37,10 +37,11 @@ export interface SupplementaryMaterial {
 	updatedAt?: Date; // Last update
 }
 
-export interface PaperPublishStoreData extends Omit<Paper, 'mainAuthor' | 'createdAt' | 'updatedAt'> {
+export interface PaperPublishStoreData
+	extends Omit<Paper, 'mainAuthor' | 'createdAt' | 'updatedAt'> {
 	// authors: User[],
 	// peer_review?: string,
-	mainAuthor: User | null,
-	supplementaryMaterials?: SupplementaryMaterial[],
-	supplementaryFiles?: SupplementaryFile[]
+	mainAuthor: User | null;
+	supplementaryMaterials?: SupplementaryMaterial[];
+	supplementaryFiles?: SupplementaryFile[];
 }

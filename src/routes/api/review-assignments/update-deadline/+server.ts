@@ -53,11 +53,11 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 		// Buscar ou criar ReviewAssignment
 		let reviewAssignment;
-		
+
 		if (reviewAssignmentId) {
 			// Atualizar ReviewAssignment existente
-			reviewAssignment = await ReviewAssignment.findOne({ 
-				$or: [{ _id: reviewAssignmentId }, { id: reviewAssignmentId }] 
+			reviewAssignment = await ReviewAssignment.findOne({
+				$or: [{ _id: reviewAssignmentId }, { id: reviewAssignmentId }]
 			});
 
 			if (!reviewAssignment) {
@@ -66,25 +66,27 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 					paperId: paperId,
 					reviewerId: reviewerId
 				});
-				
+
 				if (!reviewAssignment) {
 					return json({ error: 'Review assignment not found' }, { status: 404 });
 				}
 			}
 
 			// Usar findOneAndUpdate para garantir que persista
-			const updateQuery = reviewAssignment._id ? { _id: reviewAssignment._id } : { id: reviewAssignment.id };
+			const updateQuery = reviewAssignment._id
+				? { _id: reviewAssignment._id }
+				: { id: reviewAssignment.id };
 			const updated = await ReviewAssignment.findOneAndUpdate(
 				updateQuery,
-				{ 
-					$set: { 
+				{
+					$set: {
 						deadline: newDeadline,
 						updatedAt: new Date()
 					}
 				},
 				{ new: true } // Retorna o documento atualizado
 			);
-			
+
 			reviewAssignment = updated || reviewAssignment;
 		} else {
 			// Buscar ReviewAssignment pelo paperId e reviewerId
@@ -95,18 +97,20 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 			if (reviewAssignment) {
 				// Usar findOneAndUpdate para garantir que persista
-				const updateQuery = reviewAssignment._id ? { _id: reviewAssignment._id } : { id: reviewAssignment.id };
+				const updateQuery = reviewAssignment._id
+					? { _id: reviewAssignment._id }
+					: { id: reviewAssignment.id };
 				const updated = await ReviewAssignment.findOneAndUpdate(
 					updateQuery,
-					{ 
-						$set: { 
+					{
+						$set: {
 							deadline: newDeadline,
 							updatedAt: new Date()
 						}
 					},
 					{ new: true }
 				);
-				
+
 				reviewAssignment = updated || reviewAssignment;
 			} else {
 				// Criar novo ReviewAssignment (caso ainda não exista)
@@ -131,7 +135,10 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 					assignedAt: new Date(),
 					acceptedAt: new Date(),
 					deadline: newDeadline,
-					hubId: typeof paper.hubId === 'object' && paper.hubId ? (paper.hubId._id || paper.hubId.id) : paper.hubId || undefined,
+					hubId:
+						typeof paper.hubId === 'object' && paper.hubId
+							? paper.hubId._id || paper.hubId.id
+							: paper.hubId || undefined,
 					isLinkedToHub: !!paper.hubId
 				});
 				await reviewAssignment.save();
@@ -165,7 +172,9 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 				actorId: user.id,
 				recipients: [String(reviewerId)],
 				entityType: 'review',
-				entityId: String(finalCheck?.id || finalCheck?._id || reviewAssignment.id || reviewAssignment._id),
+				entityId: String(
+					finalCheck?.id || finalCheck?._id || reviewAssignment.id || reviewAssignment._id
+				),
 				metadata: {
 					paperId,
 					paperTitle: paper.title,

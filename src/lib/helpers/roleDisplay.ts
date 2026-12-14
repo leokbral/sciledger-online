@@ -90,7 +90,10 @@ export function getRoleBadgeClass(roleKey: string | null | undefined) {
 	);
 }
 
-export function getRoleDisplay(roleKey: string | null | undefined, overrides?: Partial<RoleDisplayConfig>) {
+export function getRoleDisplay(
+	roleKey: string | null | undefined,
+	overrides?: Partial<RoleDisplayConfig>
+) {
 	const displayRoleKey = getDisplayRoleKey(roleKey);
 	return {
 		key: displayRoleKey ?? null,
@@ -127,7 +130,7 @@ export function getDisplayRoles(assignments: RoleAssignmentLike[]) {
 		const role = getRoleDisplay(roleKey, {
 			label:
 				rawRoleKey === roleKey
-					? assignment.label ?? assignment.roleName ?? assignment.name ?? getRoleLabel(roleKey)
+					? (assignment.label ?? assignment.roleName ?? assignment.name ?? getRoleLabel(roleKey))
 					: getRoleLabel(roleKey),
 			priority
 		});

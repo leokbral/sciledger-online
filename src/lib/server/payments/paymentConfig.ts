@@ -10,7 +10,9 @@ function readPositiveInteger(value: string | undefined, fallback: number) {
 }
 
 function normalizeCurrency(value: string | undefined, fallback: string) {
-	const normalized = String(value ?? '').trim().toLowerCase();
+	const normalized = String(value ?? '')
+		.trim()
+		.toLowerCase();
 	return /^[a-z]{3}$/.test(normalized) ? normalized : fallback;
 }
 

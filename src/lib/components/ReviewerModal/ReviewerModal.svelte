@@ -21,7 +21,7 @@
 	function filterUsers() {
 		const currentUserId = $page.data.user?.id || $page.data.user?._id;
 
-		filteredUsers = users.filter(user => {
+		filteredUsers = users.filter((user) => {
 			const name = `${user.firstName} ${user.lastName}`.toLowerCase();
 			const reviewerId = user._id || user.id;
 			const isCurrentUser = !!currentUserId && reviewerId === currentUserId;
@@ -99,7 +99,9 @@
 		{#if filteredUsers.length > 0}
 			<div class="max-h-64 overflow-y-auto space-y-2">
 				{#each filteredUsers as user}
-					<label class="flex items-center justify-between bg-gray-50 p-3 rounded hover:bg-gray-100 dark:bg-surface-700 dark:hover:bg-surface-600">
+					<label
+						class="flex items-center justify-between bg-gray-50 p-3 rounded hover:bg-gray-100 dark:bg-surface-700 dark:hover:bg-surface-600"
+					>
 						<div>
 							<p class="font-medium">{user.firstName} {user.lastName}</p>
 							<p class="text-sm text-gray-500">{user.email}</p>
@@ -109,7 +111,7 @@
 							checked={selectedUsers.includes(user._id)}
 							on:change={() => {
 								if (selectedUsers.includes(user._id)) {
-									selectedUsers = selectedUsers.filter(id => id !== user._id);
+									selectedUsers = selectedUsers.filter((id) => id !== user._id);
 								} else {
 									selectedUsers = [...selectedUsers, user._id];
 								}

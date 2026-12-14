@@ -68,7 +68,9 @@ describe('review invitation event templates', () => {
 		const emailTemplate = getEventEmailTemplate('review.invitation.accepted');
 
 		for (const role of ['reviewer', 'editor', 'author']) {
-			expect(await notificationTemplate?.(contextFor('review.invitation.accepted', role))).toBeTruthy();
+			expect(
+				await notificationTemplate?.(contextFor('review.invitation.accepted', role))
+			).toBeTruthy();
 			expect(await emailTemplate?.(contextFor('review.invitation.accepted', role))).toBeTruthy();
 		}
 	});

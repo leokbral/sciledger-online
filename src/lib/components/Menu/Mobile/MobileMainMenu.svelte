@@ -9,7 +9,6 @@
 
 	let w = 0;
 
-
 	interface Props {
 		selected: number;
 		items: Menuitem[];

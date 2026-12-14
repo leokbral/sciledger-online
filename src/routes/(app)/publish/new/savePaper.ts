@@ -1,17 +1,15 @@
 import SERVER from '$lib/Pages/config';
 import type { PaperPublishStoreData } from '$lib/types/PaperPublishStoreData';
 
-export async function saveTask(
-	data: PaperPublishStoreData
-) {
-	const res = await fetch(`${SERVER}/tasks/`, {
+export async function saveTask(data: PaperPublishStoreData) {
+	await fetch(`${SERVER}/tasks/`, {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json'
 		},
 		body: JSON.stringify({
 			id: crypto.randomUUID(),
-			title: data.title,
+			title: data.title
 			// skills: data.skills,
 			// body: data.body,
 			// command: data.command,

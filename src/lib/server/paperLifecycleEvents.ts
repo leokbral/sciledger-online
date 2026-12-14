@@ -291,7 +291,9 @@ export async function emitPaperLifecycleEvent(
 	const actorId = options.actorId ? idOf(options.actorId) : null;
 	const [actor, hub] = await Promise.all([findUser(actorId || ''), findHub(getPaperHubId(paper))]);
 	const defaultGroups = await defaultPaperRecipients(type, paper, options);
-	const recipients = uniqueIds(options.recipients?.length ? options.recipients : defaultGroups.recipients);
+	const recipients = uniqueIds(
+		options.recipients?.length ? options.recipients : defaultGroups.recipients
+	);
 
 	if (recipients.length === 0) {
 		return null;

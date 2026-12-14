@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import Icon from '@iconify/svelte';
 	import { Avatar, Modal } from '@skeletonlabs/skeleton-svelte';
 	import { getInitials } from '$lib/utils/GetInitials';
@@ -47,7 +48,9 @@
 	}: Props = $props();
 
 	let hubId = $derived(hub._id);
-	let visiblePapers = $derived(publicView ? papers.filter(paper => paper.status === 'published') : papers);
+	let visiblePapers = $derived(
+		publicView ? papers.filter((paper) => paper.status === 'published') : papers
+	);
 	let reviewerDirectory = $derived(effectiveReviewers);
 
 	function getPaperSlug(paper: any): string {
@@ -115,15 +118,8 @@
 		 * unica estendida para o papel de plataforma. Paper publicado continua indo
 		 * para a rota publica, que ja aceita qualquer usuario autenticado.
 		 */
-		if (
-			isPlatformAdmin &&
-			!isHubManager &&
-			!isPaperAuthor(paper) &&
-			!isDesignatedReviewer(paper)
-		) {
-			return paper?.status === 'published'
-				? `/publish/published/${slug}`
-				: `/publish/view/${slug}`;
+		if (isPlatformAdmin && !isHubManager && !isPaperAuthor(paper) && !isDesignatedReviewer(paper)) {
+			return paper?.status === 'published' ? `/publish/published/${slug}` : `/publish/view/${slug}`;
 		}
 
 		// Hub admin: publication approval requested after round 2
@@ -184,10 +180,6 @@
 		});
 	}
 
-	function canUseReviewerView(paper: Paper): boolean {
-		return isCreator || isHubReviewer || isDesignatedReviewer(paper);
-	}
-
 	let selectedPaper: Paper | null = $state(null);
 	let selectedAuthorsPaper: Paper | null = $state(null);
 	let selectedReviewers: string[] = $state([]);
@@ -220,10 +212,6 @@
 		}
 
 		return Array.from(new Set(aliases));
-	}
-
-	function intersectsAliases(source: any, blockedIds: Set<string>): boolean {
-		return getIdAliases(source).some((alias) => blockedIds.has(alias));
 	}
 
 	// Filtrar revisores disponíveis que ainda não foram convidados
@@ -592,11 +580,13 @@
 	>
 		<div class="max-w-3xl">
 			{#if !publicView}<p class="text-xs font-medium uppercase tracking-wide text-surface-500">
-				Manuscript workspace
-			</p>{/if}
+					Manuscript workspace
+				</p>{/if}
 			<h2 class="mt-2 text-2xl font-semibold tracking-tight text-surface-950">Manuscripts</h2>
 			<p class="mt-1 text-sm leading-6 text-surface-600">
-				{publicView ? 'Published research connected to this Hub.' : 'Submissions, reviews, and publication decisions connected to this Hub.'}
+				{publicView
+					? 'Published research connected to this Hub.'
+					: 'Submissions, reviews, and publication decisions connected to this Hub.'}
 			</p>
 		</div>
 		<div class="flex flex-wrap items-center gap-2">
@@ -695,7 +685,7 @@
 								class="mt-3 text-xl font-semibold leading-snug tracking-tight text-surface-950 sm:text-2xl"
 							>
 								<a href={getReadMoreHref(paper)} class="transition hover:text-primary-700">
-									{@html paper.title}
+									<SafeHtml html={paper.title} mode="inline" />
 								</a>
 							</h3>
 							<div
@@ -709,7 +699,8 @@
 										{paper.mainAuthor.firstName + ' ' + paper.mainAuthor.lastName}
 									</a>
 								{/if}
-								{#if paper.createdAt}<span>{new Date(paper.createdAt).toLocaleDateString()}</span>{/if}
+								{#if paper.createdAt}<span>{new Date(paper.createdAt).toLocaleDateString()}</span
+									>{/if}
 								<button
 									class="btn btn-xs rounded-full border border-surface-200 bg-white text-surface-600 transition hover:border-surface-300 hover:bg-surface-50 hover:text-surface-950"
 									onclick={() => openAuthorsDialog(paper)}
@@ -721,7 +712,7 @@
 
 							{#if paper.abstract}
 								<p class="mt-5 max-w-4xl line-clamp-2 text-sm leading-6 text-surface-700">
-									{@html paper.abstract}
+									<SafeHtml html={paper.abstract} />
 								</p>
 							{/if}
 						</div>
@@ -823,8 +814,14 @@
 	{:else}
 		<div class="rounded-xl border border-dashed border-surface-300 bg-white px-6 py-14 text-center">
 			<Icon icon="mdi:file-document-outline" class="mx-auto size-10 text-surface-300" />
-			<p class="mt-3 text-sm font-semibold text-surface-700">{publicView ? 'No papers published yet.' : 'No manuscripts submitted yet.'}</p>
-			<p class="mt-1 text-sm text-surface-500">{publicView ? 'Published papers from this Hub will appear here.' : 'New submissions for this Hub will appear here.'}</p>
+			<p class="mt-3 text-sm font-semibold text-surface-700">
+				{publicView ? 'No papers published yet.' : 'No manuscripts submitted yet.'}
+			</p>
+			<p class="mt-1 text-sm text-surface-500">
+				{publicView
+					? 'Published papers from this Hub will appear here.'
+					: 'New submissions for this Hub will appear here.'}
+			</p>
 		</div>
 	{/if}
 </section>
@@ -842,7 +839,7 @@
 					<div>
 						<h3 class="text-xl font-bold text-gray-900 dark:text-white">Authors</h3>
 						<p class="text-xs text-gray-600 dark:text-gray-400 mt-1">
-							{@html selectedAuthorsPaper.title}
+							<SafeHtml html={selectedAuthorsPaper.title} mode="inline" />
 						</p>
 					</div>
 					<button class="btn-icon btn-icon-sm" onclick={() => (openAuthorsModal = false)}>
@@ -930,7 +927,7 @@
 				</div>
 
 				<p class="text-sm text-gray-600 dark:text-gray-400">
-					Paper: <strong>{@html selectedPaper.title}</strong>
+					Paper: <strong><SafeHtml html={selectedPaper.title} mode="inline" /></strong>
 				</p>
 
 				<div class="space-y-2">
@@ -1006,7 +1003,9 @@
 		{#if selectedPaper}
 			<div class="mb-4 p-3 bg-primary-50 dark:bg-primary-900/20 rounded-lg">
 				<p class="text-sm text-gray-600 dark:text-gray-400">Paper:</p>
-				<p class="font-medium text-gray-900 dark:text-white">{@html selectedPaper.title}</p>
+				<p class="font-medium text-gray-900 dark:text-white">
+					<SafeHtml html={selectedPaper.title} mode="inline" />
+				</p>
 			</div>
 
 			<div class="flex border-b border-surface-300 mb-6">
@@ -1233,7 +1232,7 @@
 					<div>
 						<h3 class="text-xl font-bold text-gray-900 dark:text-white">Manage Review Deadlines</h3>
 						<p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
-							{@html selectedPaper.title}
+							<SafeHtml html={selectedPaper.title} mode="inline" />
 						</p>
 					</div>
 					<button class="btn-icon btn-icon-sm" onclick={() => (openManageDeadlinesModal = false)}>
@@ -1243,7 +1242,7 @@
 
 				{#if selectedPaper.reviewers && selectedPaper.reviewers.length > 0}
 					<div class="space-y-3">
-						{#each selectedPaper.reviewers as reviewerRef, idx}
+						{#each selectedPaper.reviewers as reviewerRef}
 							{@const reviewer =
 								typeof reviewerRef === 'object'
 									? reviewerRef
@@ -1367,7 +1366,8 @@
 
 				<div>
 					<p class="text-sm text-gray-600 dark:text-gray-400 mb-2">
-						Paper: <strong class="text-gray-900 dark:text-white">{@html selectedPaper.title}</strong
+						Paper: <strong class="text-gray-900 dark:text-white"
+							><SafeHtml html={selectedPaper.title} mode="inline" /></strong
 						>
 					</p>
 				</div>

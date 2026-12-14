@@ -33,9 +33,7 @@ function getIdAliases(value: unknown): string[] {
 		toString?: () => string;
 	};
 
-	const aliases = [candidate.id, candidate._id]
-		.filter(Boolean)
-		.map((alias) => String(alias));
+	const aliases = [candidate.id, candidate._id].filter(Boolean).map((alias) => String(alias));
 
 	const stringified = candidate.toString?.();
 	if (stringified && stringified !== '[object Object]') {
@@ -50,10 +48,15 @@ function matchesCurrentUser(value: unknown, userId: string): boolean {
 }
 
 function isPaperAuthor(paperDoc: Record<string, unknown>, userId: string): boolean {
-	return [paperDoc.submittedBy, paperDoc.mainAuthor, paperDoc.correspondingAuthor]
-		.some((value) => matchesCurrentUser(value, userId)) ||
-		(Array.isArray(paperDoc.coAuthors) && paperDoc.coAuthors.some((value) => matchesCurrentUser(value, userId))) ||
-		(Array.isArray(paperDoc.authors) && paperDoc.authors.some((value) => matchesCurrentUser(value, userId)));
+	return (
+		[paperDoc.submittedBy, paperDoc.mainAuthor, paperDoc.correspondingAuthor].some((value) =>
+			matchesCurrentUser(value, userId)
+		) ||
+		(Array.isArray(paperDoc.coAuthors) &&
+			paperDoc.coAuthors.some((value) => matchesCurrentUser(value, userId))) ||
+		(Array.isArray(paperDoc.authors) &&
+			paperDoc.authors.some((value) => matchesCurrentUser(value, userId)))
+	);
 }
 
 type Sanitized<T> = T extends Date
@@ -70,22 +73,22 @@ function sanitize<T>(obj: T): Sanitized<T> {
 	if (obj === null || obj === undefined) {
 		return obj as Sanitized<T>;
 	}
-	
+
 	if (Array.isArray(obj)) {
 		return obj.map((item) => sanitize(item)) as Sanitized<T>;
 	}
-	
+
 	if (obj && typeof obj === 'object') {
 		// Handle MongoDB ObjectId
 		if (obj.constructor?.name === 'ObjectId' && typeof (obj as ObjectId).toString === 'function') {
 			return (obj as ObjectId).toString() as Sanitized<T>;
 		}
-		
+
 		// Handle Date objects
 		if (obj instanceof Date) {
 			return obj.toISOString() as Sanitized<T>;
 		}
-		
+
 		// Handle regular objects
 		const clean: Record<string, unknown> = {};
 		for (const key in obj) {
@@ -96,7 +99,7 @@ function sanitize<T>(obj: T): Sanitized<T> {
 		}
 		return clean as Sanitized<T>;
 	}
-	
+
 	return obj as Sanitized<T>;
 }
 
@@ -143,7 +146,7 @@ export async function load({ locals, params, url }) {
 			matchesCurrentUser(r.reviewerId, userId) &&
 			(r.status === 'accepted' || r.status === 'completed')
 	);
-	
+
 	// Verificar se aceitou via ReviewQueue (novo sistema)
 	const ReviewQueue = (await import('$lib/db/models/ReviewQueue')).default;
 	const hasAcceptedViaQueue = await ReviewQueue.findOne({
@@ -151,7 +154,7 @@ export async function load({ locals, params, url }) {
 		reviewer: userId,
 		status: 'accepted'
 	}).lean();
-	
+
 	// Dono do hub pode ver (mas não necessariamente revisar)
 	const effectiveHubRoles =
 		typeof paperDoc.hubId === 'object' && paperDoc.hubId
@@ -246,10 +249,12 @@ export async function load({ locals, params, url }) {
 	const reviewAssignments = await ReviewAssignment.find({
 		reviewerId: userId,
 		status: { $in: ['accepted', 'pending'] }
-	}).lean().exec();
-	
+	})
+		.lean()
+		.exec();
+
 	// Converter para formato serializável
-	const serializedAssignments = reviewAssignments.map(a => ({
+	const serializedAssignments = reviewAssignments.map((a) => ({
 		_id: a._id,
 		id: a.id,
 		paperId: a.paperId,

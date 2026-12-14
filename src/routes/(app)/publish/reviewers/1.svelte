@@ -5,39 +5,15 @@
 	import type { KnowledgeArea } from '$lib/types/KnowledgeArea';
 
 	let averageReview: number = 10;
-	let tabSet: number = 0;
-	let maxBioLength = 1000;
 	let user = userProfiles[3];
 	let isEditing = false;
-	let editedBio = user.bio;
 	let editedTitle = $state(user.title);
 	let editedInstitution = $state(user.institution);
-	let profilePicture = user.profilePicture;
 	let imageSize = 100; // Tamanho inicial da imagem em pixels
 	let imagePositionX = 0;
 	let imagePositionY = 0;
 	let selectedReviewers: string[] = $state([]);
-	
-	let tabs = [
-		{
-			name: 'Publications',
-			icon: 'material-symbols-light:draft-outline-rounded'
-		},
-		{
-			name: 'Interest Areas',
-			icon: 'hugeicons:conversation'
-		},
-		{
-			name: 'Contact Info',
-			icon: 'material-symbols-light:rate-review-outline-rounded'
-		}
-	];
 
-	// Função para obter o nome da área por ID
-	function getAreaNameById(id: string): string {
-		const area = knowledgeAreas.find((area) => area.id === id);
-		return area ? area.name : 'Area not found';
-	}
 	const areaIdToShow = '1.3'; // Defina o ID da área que você quer mostrar
 
 	// Encontre a área específica com base no ID

@@ -1,8 +1,9 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import { Avatar } from '@skeletonlabs/skeleton-svelte';
 	import type { PageData } from './$types';
 	import { onMount } from 'svelte';
- 	import { enhancePaperReferenceLinks } from '$lib/utils/paperHtmlPresentation';
+	import { enhancePaperReferenceLinks } from '$lib/utils/paperHtmlPresentation';
 
 	// Receive data from server
 	export let data: PageData;
@@ -36,7 +37,9 @@
 						✓ REVIEWED BY YOU
 					</span>
 					{#if paper.hubId && paper.isLinkedToHub}
-						<span class="text-xs font-medium text-primary-700 bg-primary-100 px-2 py-1 rounded w-fit">
+						<span
+							class="text-xs font-medium text-primary-700 bg-primary-100 px-2 py-1 rounded w-fit"
+						>
 							{typeof paper.hubId === 'object' && paper.hubId !== null && 'type' in paper.hubId
 								? paper.hubId.type.toUpperCase() + ' PAPER'
 								: 'Hub'}
@@ -46,11 +49,11 @@
 
 				<!-- Title of the Paper -->
 				<h2 class="text-2xl font-semibold text-gray-800 mb-3">
-					<a 
+					<a
 						href={`/review/published/${paper.id}`}
 						class="hover:text-primary-600 transition-colors"
 					>
-						{@html paper.title}
+						<SafeHtml html={paper.title} mode="inline" />
 					</a>
 				</h2>
 
@@ -95,8 +98,12 @@
 									style="width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; background-color: silver; color: white; border-radius: 9999px;"
 								/>
 							{/if}
-							<a class="text-primary-500 text-sm hover:text-primary-700" href="/profile/{ca.username}">
-								{ca.firstName} {ca.lastName}
+							<a
+								class="text-primary-500 text-sm hover:text-primary-700"
+								href="/profile/{ca.username}"
+							>
+								{ca.firstName}
+								{ca.lastName}
 							</a>
 						</div>
 					{/each}
@@ -105,7 +112,9 @@
 					{/if}
 				</div>
 
-				<span class="text-xs text-gray-500">Published: {new Date(paper.createdAt).toDateString()}</span>
+				<span class="text-xs text-gray-500"
+					>Published: {new Date(paper.createdAt).toDateString()}</span
+				>
 
 				<!-- Information about the Review -->
 				{#if paper.peer_review}
@@ -121,7 +130,7 @@
 
 				<!-- Abstract (truncated) -->
 				<div class="mt-4 text-gray-700 text-sm line-clamp-3">
-					{@html paper.abstract}
+					<SafeHtml html={paper.abstract} />
 				</div>
 
 				<!-- Tags/Keywords (limited) -->
@@ -146,7 +155,12 @@
 					>
 						Read full paper
 						<svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M9 5l7 7-7 7"
+							/>
 						</svg>
 					</a>
 				</div>
@@ -158,8 +172,18 @@
 	{#if reviewedPublishedPapers.length === 0}
 		<div class="text-center py-16">
 			<div class="max-w-md mx-auto">
-				<svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+				<svg
+					class="w-16 h-16 mx-auto text-gray-400 mb-4"
+					fill="none"
+					stroke="currentColor"
+					viewBox="0 0 24 24"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+					/>
 				</svg>
 				<h3 class="text-lg font-medium text-gray-900 mb-2">No published papers found</h3>
 				<p class="text-gray-600">You haven't reviewed any papers that are now published.</p>

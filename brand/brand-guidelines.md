@@ -20,16 +20,16 @@ A relação com colaboração e rastreabilidade é uma interpretação visual. O
 
 ## Cores
 
-| Papel | HEX | RGB | Uso |
-| --- | --- | --- | --- |
-| Primary | `#2563EB` | 37, 99, 235 | Símbolo principal e fundo do favicon |
-| Secondary | `#0EA5E9` | 14, 165, 233 | Apoio em materiais da marca |
-| Accent | `#6366F1` | 99, 102, 241 | Destaques ocasionais em materiais |
-| Dark | `#111827` | 17, 24, 39 | Wordmark e fundos escuros |
-| Light | `#F9FAFB` | 249, 250, 251 | Superfícies claras |
-| Reverse blue | `#60A5FA` | 96, 165, 250 | Símbolo sobre Dark |
-| Monochrome black | `#000000` | 0, 0, 0 | Reprodução em uma tinta |
-| Monochrome white | `#FFFFFF` | 255, 255, 255 | Reprodução reversa em uma tinta |
+| Papel            | HEX       | RGB           | Uso                                  |
+| ---------------- | --------- | ------------- | ------------------------------------ |
+| Primary          | `#2563EB` | 37, 99, 235   | Símbolo principal e fundo do favicon |
+| Secondary        | `#0EA5E9` | 14, 165, 233  | Apoio em materiais da marca          |
+| Accent           | `#6366F1` | 99, 102, 241  | Destaques ocasionais em materiais    |
+| Dark             | `#111827` | 17, 24, 39    | Wordmark e fundos escuros            |
+| Light            | `#F9FAFB` | 249, 250, 251 | Superfícies claras                   |
+| Reverse blue     | `#60A5FA` | 96, 165, 250  | Símbolo sobre Dark                   |
+| Monochrome black | `#000000` | 0, 0, 0       | Reprodução em uma tinta              |
+| Monochrome white | `#FFFFFF` | 255, 255, 255 | Reprodução reversa em uma tinta      |
 
 Esses valores sRGB consolidam a família de cores existente. Primary, Secondary, Accent e Reverse blue retomam valores explícitos do tema legado `src/sciLedger.ts`; o tema ativo `src/sciLedger.css` usa OKLCH com a mesma organização azul/ciano/índigo. Os valores acima são decisões de padronização da marca, não conversões exatas do OKLCH atual. Nenhum token da aplicação foi alterado.
 
@@ -45,17 +45,17 @@ Todos os SVGs finais têm letras em paths e funcionam sem instalar fontes. O arq
 
 ## Versões e escolha do arquivo
 
-| Necessidade | Arquivo SVG | Orientação |
-| --- | --- | --- |
-| Assinatura principal | [sciledger-logo.svg](logo/sciledger-logo.svg) | Símbolo azul e nome Dark |
-| Fundo claro | [sciledger-logo-light.svg](logo/sciledger-logo-light.svg) | Idêntica à principal; alias explícito de contexto |
-| Fundo escuro | [sciledger-logo-dark.svg](logo/sciledger-logo-dark.svg) | Símbolo azul claro e nome branco |
-| Uma tinta preta | [sciledger-logo-monochrome.svg](logo/sciledger-logo-monochrome.svg) | Todos os elementos pretos |
-| Uma tinta branca | [sciledger-logo-white.svg](logo/sciledger-logo-white.svg) | Todos os elementos brancos |
-| Símbolo isolado | [sciledger-symbol.svg](logo/sciledger-symbol.svg) | Variantes dark, monochrome e white também disponíveis |
-| Somente nome | [sciledger-wordmark.svg](logo/sciledger-wordmark.svg) | Variante white disponível |
-| Composição compacta | [sciledger-compact.svg](logo/sciledger-compact.svg) | Símbolo acima do nome; variante dark disponível |
-| Favicon | [sciledger-favicon.svg](logo/sciledger-favicon.svg) | Branco sobre quadrado azul, abertura interna ampliada |
+| Necessidade          | Arquivo SVG                                                         | Orientação                                            |
+| -------------------- | ------------------------------------------------------------------- | ----------------------------------------------------- |
+| Assinatura principal | [sciledger-logo.svg](logo/sciledger-logo.svg)                       | Símbolo azul e nome Dark                              |
+| Fundo claro          | [sciledger-logo-light.svg](logo/sciledger-logo-light.svg)           | Idêntica à principal; alias explícito de contexto     |
+| Fundo escuro         | [sciledger-logo-dark.svg](logo/sciledger-logo-dark.svg)             | Símbolo azul claro e nome branco                      |
+| Uma tinta preta      | [sciledger-logo-monochrome.svg](logo/sciledger-logo-monochrome.svg) | Todos os elementos pretos                             |
+| Uma tinta branca     | [sciledger-logo-white.svg](logo/sciledger-logo-white.svg)           | Todos os elementos brancos                            |
+| Símbolo isolado      | [sciledger-symbol.svg](logo/sciledger-symbol.svg)                   | Variantes dark, monochrome e white também disponíveis |
+| Somente nome         | [sciledger-wordmark.svg](logo/sciledger-wordmark.svg)               | Variante white disponível                             |
+| Composição compacta  | [sciledger-compact.svg](logo/sciledger-compact.svg)                 | Símbolo acima do nome; variante dark disponível       |
+| Favicon              | [sciledger-favicon.svg](logo/sciledger-favicon.svg)                 | Branco sobre quadrado azul, abertura interna ampliada |
 
 Os sufixos `-light` e `-dark` indicam **o fundo de aplicação**, não a cor do arquivo. Os assets têm fundo transparente, exceto o campo azul intencional do favicon. As pranchas de apresentação incluem fundos para mostrar uso.
 
@@ -71,13 +71,13 @@ O espaçamento entre símbolo e nome faz parte do master. Não aproximar ou sepa
 
 ## Tamanhos mínimos
 
-| Versão | Digital, tamanho do arquivo aplicado | Impressão, ponto de partida |
-| --- | --- | --- |
-| Horizontal | 160 px de largura; 190 px recomendado em navbar | 30 mm de largura |
-| Wordmark | 110 px de largura | 22 mm de largura |
-| Compacta | 140 px de largura | 26 mm de largura |
-| Símbolo | 24 × 24 px; preferir 32 px | 6 × 6 mm |
-| Favicon específico | 16 × 16 px | Não usar como master de impressão |
+| Versão             | Digital, tamanho do arquivo aplicado            | Impressão, ponto de partida       |
+| ------------------ | ----------------------------------------------- | --------------------------------- |
+| Horizontal         | 160 px de largura; 190 px recomendado em navbar | 30 mm de largura                  |
+| Wordmark           | 110 px de largura                               | 22 mm de largura                  |
+| Compacta           | 140 px de largura                               | 26 mm de largura                  |
+| Símbolo            | 24 × 24 px; preferir 32 px                      | 6 × 6 mm                          |
+| Favicon específico | 16 × 16 px                                      | Não usar como master de impressão |
 
 As medidas digitais foram avaliadas em renderização Chromium a 1×. O favicon tem haste de 16 unidades e abertura interna horizontal de 16, em vez das 12 do master; isso preserva a leitura pequena. Usar os PNGs no tamanho nativo quando necessário e evitar posições em frações de pixel. Os mínimos de impressão são orientações iniciais; o resultado depende do processo e do suporte. Não foi feita prova física.
 

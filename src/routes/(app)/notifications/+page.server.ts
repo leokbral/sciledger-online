@@ -32,10 +32,7 @@ export const load: PageServerLoad = async ({ parent, locals }) => {
 
 		// Buscar convites de revisão de papers pendentes
 		const paperReviewInvitationsRaw = await PaperReviewInvitation.find({
-			$or: [
-				{ reviewerId: { $in: reviewerQueryIds } },
-				{ reviewer: { $in: reviewerQueryIds } }
-			],
+			$or: [{ reviewerId: { $in: reviewerQueryIds } }, { reviewer: { $in: reviewerQueryIds } }],
 			status: 'pending'
 		})
 			.populate({

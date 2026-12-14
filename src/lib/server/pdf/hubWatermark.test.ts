@@ -163,11 +163,12 @@ describe('isolamento entre hubs', () => {
 			{ publicationWatermark: { enabled: true, text: 'Hub A stamp', opacity: 0.2 } },
 			'Hub A'
 		);
-		const b = resolveHubWatermark(
-			{ publicationWatermark: { enabled: false } },
-			'Hub B'
+		const b = resolveHubWatermark({ publicationWatermark: { enabled: false } }, 'Hub B');
+		const c = resolveHubWatermark(
+			{ publicationWatermark: { mode: 'logo' } },
+			'Hub C',
+			'data:image/png;base64,BBB'
 		);
-		const c = resolveHubWatermark({ publicationWatermark: { mode: 'logo' } }, 'Hub C', 'data:image/png;base64,BBB');
 
 		expect(a?.text).toBe('Hub A stamp');
 		expect(a?.opacity).toBe(0.2);
@@ -184,7 +185,11 @@ describe('isolamento entre hubs', () => {
 
 	it('o logo de um hub nao aparece na marca de outro', () => {
 		const comLogo = buildHubWatermarkMarkup(
-			resolveHubWatermark({ publicationWatermark: { mode: 'logo' } }, 'Hub A', 'data:image/png;base64,AAA')
+			resolveHubWatermark(
+				{ publicationWatermark: { mode: 'logo' } },
+				'Hub A',
+				'data:image/png;base64,AAA'
+			)
 		);
 		const semLogo = buildHubWatermarkMarkup(
 			resolveHubWatermark({ publicationWatermark: { mode: 'text' } }, 'Hub B')

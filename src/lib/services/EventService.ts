@@ -261,11 +261,7 @@ export class EventService {
 					: [];
 
 				dispatchResults.push(
-					...sideEffectSkipResults(
-						dispatcher.channel,
-						skippedRecipients,
-						'duplicate_event_key'
-					)
+					...sideEffectSkipResults(dispatcher.channel, skippedRecipients, 'duplicate_event_key')
 				);
 
 				if (recipientsForDispatcher.length === 0) {

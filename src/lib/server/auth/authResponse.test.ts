@@ -28,7 +28,7 @@ describe('authenticated response session cookie', () => {
 	it('creates a normal login session with a 30 day cookie', async () => {
 		const now = new Date('2026-07-03T12:00:00.000Z');
 		const createSession = vi.fn(
-			async (input: { userId: string; rememberMe: boolean; ip: string; userAgent: string }) => ({
+			async (_input: { userId: string; rememberMe: boolean; ip: string; userAgent: string }) => ({
 				sessionToken: 'normal-session-token',
 				session: {
 					createdAt: now,
@@ -72,7 +72,7 @@ describe('authenticated response session cookie', () => {
 	it('creates a rememberMe login session with a 90 day cookie', async () => {
 		const now = new Date('2026-07-03T12:00:00.000Z');
 		const createSession = vi.fn(
-			async (input: { userId: string; rememberMe: boolean; ip: string; userAgent: string }) => ({
+			async (_input: { userId: string; rememberMe: boolean; ip: string; userAgent: string }) => ({
 				sessionToken: 'remember-session-token',
 				session: {
 					createdAt: now,

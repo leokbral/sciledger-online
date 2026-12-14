@@ -40,15 +40,22 @@ const MM_TO_PT = 72 / 25.4;
 export function toPoints(value: string | number | undefined): number {
 	if (value === undefined) return 0;
 	if (typeof value === 'number') return value * 0.75; // px
-	const match = String(value).trim().match(/^([\d.]+)\s*(mm|cm|in|pt|px)?$/i);
+	const match = String(value)
+		.trim()
+		.match(/^([\d.]+)\s*(mm|cm|in|pt|px)?$/i);
 	if (!match) return 0;
 	const n = Number(match[1]);
 	switch ((match[2] ?? 'px').toLowerCase()) {
-		case 'mm': return n * MM_TO_PT;
-		case 'cm': return n * MM_TO_PT * 10;
-		case 'in': return n * 72;
-		case 'pt': return n;
-		default: return n * 0.75;
+		case 'mm':
+			return n * MM_TO_PT;
+		case 'cm':
+			return n * MM_TO_PT * 10;
+		case 'in':
+			return n * 72;
+		case 'pt':
+			return n;
+		default:
+			return n * 0.75;
 	}
 }
 
@@ -76,18 +83,20 @@ export function fixPdfDestinations(pdf: Buffer, shiftPt: number): Buffer {
 
 	// 3 · reescreve cada "/XYZ x y zoom" mantendo o comprimento
 	let failed = false;
-	const patched = raw.slice(start, end).replace(
-		/\/XYZ\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/g,
-		(whole, x: string, y: string, zoom: string) => {
-			const corrected = Math.max(0, Number(y) - shiftPt + LEAD_PT);
-			const next = `/XYZ ${x} ${trimNumber(corrected)} ${zoom}`;
-			if (next.length > whole.length) {
-				failed = true;
-				return whole;
+	const patched = raw
+		.slice(start, end)
+		.replace(
+			/\/XYZ\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/g,
+			(whole, x: string, y: string, zoom: string) => {
+				const corrected = Math.max(0, Number(y) - shiftPt + LEAD_PT);
+				const next = `/XYZ ${x} ${trimNumber(corrected)} ${zoom}`;
+				if (next.length > whole.length) {
+					failed = true;
+					return whole;
+				}
+				return next.padEnd(whole.length, ' ');
 			}
-			return next.padEnd(whole.length, ' ');
-		}
-	);
+		);
 
 	if (failed) return pdf;
 

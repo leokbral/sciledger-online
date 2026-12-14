@@ -59,12 +59,16 @@
 	<section class="space-y-8">
 		<header class="flex flex-col gap-2 border-b border-slate-200 pb-4">
 			<h1 class="text-2xl font-semibold text-slate-950">Platform RBAC</h1>
-			<p class="text-sm text-slate-600">Manage global platform roles. Hub roles are managed inside each hub.</p>
+			<p class="text-sm text-slate-600">
+				Manage global platform roles. Hub roles are managed inside each hub.
+			</p>
 		</header>
 
 		<section class="space-y-4">
 			<h2 class="text-lg font-semibold text-slate-900">User logins</h2>
-			<p class="text-sm text-slate-600">Last successful login. Times shown in Brasília time (America/Sao_Paulo).</p>
+			<p class="text-sm text-slate-600">
+				Last successful login. Times shown in Brasília time (America/Sao_Paulo).
+			</p>
 			<div class="overflow-x-auto rounded border border-slate-200 bg-white">
 				<table class="min-w-full text-left text-sm">
 					<thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
@@ -142,14 +146,32 @@
 
 		<section class="space-y-4">
 			<h2 class="text-lg font-semibold text-slate-900">Create Role</h2>
-			<form method="POST" action="?/createRole" class="grid gap-3 rounded border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-3">
-				<input name="key" placeholder="Role key" class="rounded border border-slate-300 px-3 py-2 text-sm" />
-				<input name="name" placeholder="Role name" class="rounded border border-slate-300 px-3 py-2 text-sm" />
-				<input name="description" placeholder="Description" class="rounded border border-slate-300 px-3 py-2 text-sm" />
+			<form
+				method="POST"
+				action="?/createRole"
+				class="grid gap-3 rounded border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-3"
+			>
+				<input
+					name="key"
+					placeholder="Role key"
+					class="rounded border border-slate-300 px-3 py-2 text-sm"
+				/>
+				<input
+					name="name"
+					placeholder="Role name"
+					class="rounded border border-slate-300 px-3 py-2 text-sm"
+				/>
+				<input
+					name="description"
+					placeholder="Description"
+					class="rounded border border-slate-300 px-3 py-2 text-sm"
+				/>
 				<div class="space-y-4 md:col-span-3">
 					{#each permissionGroups() as group}
 						<div class="space-y-2">
-							<p class="text-xs font-semibold uppercase tracking-wide text-slate-500">{group.label}</p>
+							<p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+								{group.label}
+							</p>
 							<div class="grid gap-2 sm:grid-cols-3 lg:grid-cols-4">
 								{#each group.permissions as permission}
 									<label class="flex items-center gap-2 text-sm text-slate-700">
@@ -174,7 +196,11 @@
 
 		<section class="space-y-4">
 			<h2 class="text-lg font-semibold text-slate-900">Assignments</h2>
-			<form method="POST" action="?/assignRole" class="grid gap-3 rounded border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-3">
+			<form
+				method="POST"
+				action="?/assignRole"
+				class="grid gap-3 rounded border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-3"
+			>
 				<select name="userId" class="rounded border border-slate-300 px-3 py-2 text-sm">
 					{#each data.users as user}
 						<option value={user.id}>{userLabel(user.id)}</option>
@@ -208,8 +234,14 @@
 								<td class="px-3 py-2">{assignment.scopeType}: {hubLabel(assignment.scopeId)}</td>
 								<td class="px-3 py-2">
 									<form method="POST" action="?/revokeAssignment">
-										<input type="hidden" name="assignmentId" value={assignment.id || assignment._id} />
-										<button class="rounded border border-slate-300 px-2 py-1 text-xs text-slate-700">
+										<input
+											type="hidden"
+											name="assignmentId"
+											value={assignment.id || assignment._id}
+										/>
+										<button
+											class="rounded border border-slate-300 px-2 py-1 text-xs text-slate-700"
+										>
 											Revoke
 										</button>
 									</form>

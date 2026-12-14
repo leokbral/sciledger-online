@@ -33,9 +33,7 @@ function getIdAliases(value: unknown): string[] {
 		toString?: () => string;
 	};
 
-	const aliases = [candidate.id, candidate._id]
-		.filter(Boolean)
-		.map((alias) => String(alias));
+	const aliases = [candidate.id, candidate._id].filter(Boolean).map((alias) => String(alias));
 
 	const stringified = candidate.toString?.();
 	if (stringified && stringified !== '[object Object]') {
@@ -187,8 +185,7 @@ export async function load({ locals }) {
 					const userId = user.id;
 					const responses = paper.peer_review?.responses ?? [];
 					const acceptedOrCompleted = responses.filter(
-						(response: any) =>
-							response.status === 'accepted' || response.status === 'completed'
+						(response: any) => response.status === 'accepted' || response.status === 'completed'
 					);
 
 					const isMainAuthor = matchesUser(paper.mainAuthor, userId);
@@ -197,8 +194,7 @@ export async function load({ locals }) {
 					const isCoAuthor = (paper.coAuthors ?? []).some((author: any) =>
 						matchesUser(author, userId)
 					);
-					const isPaperAuthor =
-						isMainAuthor || isCorrespondingAuthor || isSubmitter || isCoAuthor;
+					const isPaperAuthor = isMainAuthor || isCorrespondingAuthor || isSubmitter || isCoAuthor;
 
 					const isHubOwner = paper.currentUserHubRole?.primaryRoleKey === 'HubOwner';
 					const isHubReviewer = paper.currentUserHubRole?.canReview === true;
@@ -248,10 +244,7 @@ export async function load({ locals }) {
 		const fetchReviewInvitation = async () => {
 			const reviewerAliases = getIdAliases(user);
 			const invitations = await PaperReviewInvitation.find({
-				$or: [
-					{ reviewerId: { $in: reviewerAliases } },
-					{ reviewer: { $in: reviewerAliases } }
-				],
+				$or: [{ reviewerId: { $in: reviewerAliases } }, { reviewer: { $in: reviewerAliases } }],
 				status: { $ne: 'duplicate' }
 			})
 				.populate({

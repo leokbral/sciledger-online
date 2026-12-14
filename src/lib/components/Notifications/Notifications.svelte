@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import { onMount, createEventDispatcher } from 'svelte';
 	import Icon from '@iconify/svelte';
 	import { toaster } from '$lib/toaster-svelte';
@@ -412,7 +413,7 @@
 								<p
 									class="mb-3 whitespace-normal break-words text-sm leading-relaxed text-surface-600 dark:text-surface-300"
 								>
-									{@html notification.content}
+									<SafeHtml html={notification.content} />
 								</p>
 
 								<div class="flex flex-wrap items-center gap-3 text-xs text-surface-500">

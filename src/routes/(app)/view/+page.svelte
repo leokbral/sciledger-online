@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import SERVER from '$lib/Pages/config';
 	import type { PageData } from './$types';
 
@@ -12,7 +13,7 @@
 </script>
 
 <div>
-	<h1>{@html paper.title}</h1>
+	<h1><SafeHtml html={paper.title} mode="inline" /></h1>
 	<p>{paper.abstract}</p>
 
 	<h2>Autores</h2>
@@ -20,7 +21,7 @@
 	<p>Autor Correspondente: {paper.correspondingAuthor}<!-- {paper.correspondingAuthor?.name} --></p>
 	<h3>Coautores:</h3>
 	<ul>
-		{#each paper.coAuthors as coAuthor}
+		{#each paper.coAuthors as _coAuthor}
 			<li>{paper.correspondingAuthor}<!-- {coAuthor.name} --></li>
 		{/each}
 	</ul>

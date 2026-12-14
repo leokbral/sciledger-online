@@ -9,12 +9,7 @@
 		children?: import('svelte').Snippet;
 	}
 
-	let {
-		modalData,
-		component,
-		title,
-		children
-	}: Props = $props();
+	let { children }: Props = $props();
 
 	// function modalComponentFullscreen(): void {
 	// 	const modal: ModalSettings = {
@@ -28,5 +23,5 @@
 	// }
 </script>
 
-<button class="chip h-full w-full p-0" >{@render children?.()}</button>
+<button class="chip h-full w-full p-0">{@render children?.()}</button>
 <!-- <button class="chip h-full w-full p-0" onclick={modalComponentFullscreen}>{@render children?.()}</button> -->

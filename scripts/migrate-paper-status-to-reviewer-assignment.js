@@ -64,24 +64,27 @@ async function run() {
 		}
 
 		if (dryRun) {
-			const sample = await papers.find(filter).project({ _id: 1, id: 1, title: 1, status: 1 }).limit(10).toArray();
+			const sample = await papers
+				.find(filter)
+				.project({ _id: 1, id: 1, title: 1, status: 1 })
+				.limit(10)
+				.toArray();
 			console.log('Amostra de documentos que seriam migrados (max 10):');
 			for (const doc of sample) {
-				console.log(`- _id=${doc._id} id=${doc.id || 'N/A'} status=${doc.status} title=${doc.title || 'N/A'}`);
+				console.log(
+					`- _id=${doc._id} id=${doc.id || 'N/A'} status=${doc.status} title=${doc.title || 'N/A'}`
+				);
 			}
 			return;
 		}
 
 		const now = new Date();
-		const result = await papers.updateMany(
-			filter,
-			{
-				$set: {
-					status: NEW_STATUS,
-					updatedAt: now
-				}
+		const result = await papers.updateMany(filter, {
+			$set: {
+				status: NEW_STATUS,
+				updatedAt: now
 			}
-		);
+		});
 
 		console.log('Migracao concluida.');
 		console.log(`- matchedCount: ${result.matchedCount}`);

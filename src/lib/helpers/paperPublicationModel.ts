@@ -23,9 +23,7 @@ function hasReference(value: unknown): boolean {
 	return Object.keys(candidate).length > 0;
 }
 
-export function hasHubPublication(
-	paper: PaperPublicationReference | null | undefined
-): boolean {
+export function hasHubPublication(paper: PaperPublicationReference | null | undefined): boolean {
 	if (!paper) return false;
 	return paper.isLinkedToHub === true || hasReference(paper.hubId) || hasReference(paper.hub);
 }

@@ -18,8 +18,6 @@
 		label,
 		title,
 		description,
-		tone = 'slate',
-		placeholder = false,
 		compact = false,
 		class: className = '',
 		children,

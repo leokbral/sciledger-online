@@ -351,25 +351,28 @@ export async function getUserDetail(userId: string) {
 
 	const aliases = uniqueIds([user.id, user._id]);
 
-	const [assignments, paperCount, reviewAssignments, recentActivity, loginHistory] = await Promise.all([
-		UserRoleAssignment.find({ userId: { $in: aliases }, isActive: true })
-			.select('roleKey scopeType scopeId grantedBy createdAt')
-			.sort({ scopeType: 1, roleKey: 1 })
-			.lean(),
-		Papers.countDocuments({
-			$or: [{ mainAuthor: { $in: aliases } }, { submittedBy: { $in: aliases } }]
-		}),
-		ReviewAssignment.find({ reviewerId: { $in: aliases } })
-			.select('paperId status assignedAt deadline completedAt hubId')
-			.sort({ assignedAt: -1 })
-			.limit(10)
-			.lean(),
-		ActivityEvent.find({ $or: [{ actorId: { $in: aliases } }, { targetUserId: { $in: aliases } }] })
-			.sort({ createdAt: -1 })
-			.limit(15)
-			.lean(),
-		getUserLoginHistory([user])
-	]);
+	const [assignments, paperCount, reviewAssignments, recentActivity, loginHistory] =
+		await Promise.all([
+			UserRoleAssignment.find({ userId: { $in: aliases }, isActive: true })
+				.select('roleKey scopeType scopeId grantedBy createdAt')
+				.sort({ scopeType: 1, roleKey: 1 })
+				.lean(),
+			Papers.countDocuments({
+				$or: [{ mainAuthor: { $in: aliases } }, { submittedBy: { $in: aliases } }]
+			}),
+			ReviewAssignment.find({ reviewerId: { $in: aliases } })
+				.select('paperId status assignedAt deadline completedAt hubId')
+				.sort({ assignedAt: -1 })
+				.limit(10)
+				.lean(),
+			ActivityEvent.find({
+				$or: [{ actorId: { $in: aliases } }, { targetUserId: { $in: aliases } }]
+			})
+				.sort({ createdAt: -1 })
+				.limit(15)
+				.lean(),
+			getUserLoginHistory([user])
+		]);
 
 	const hubIds = uniqueIds([
 		...(assignments as Lean[]).filter((a) => a.scopeType === 'hub').map((a) => a.scopeId),

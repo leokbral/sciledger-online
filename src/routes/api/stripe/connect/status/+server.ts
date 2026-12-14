@@ -2,7 +2,10 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import Users from '$lib/db/models/User';
 import { start_mongo } from '$lib/db/mongooseConnection';
-import { getConnectedAccountStatus, reviewerPaymentsStatusFields } from '$lib/services/stripeConnect';
+import {
+	getConnectedAccountStatus,
+	reviewerPaymentsStatusFields
+} from '$lib/services/stripeConnect';
 import { getStripeClient } from '$lib/server/payments/stripeClient';
 
 export const GET: RequestHandler = async ({ locals }) => {

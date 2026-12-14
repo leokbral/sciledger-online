@@ -2,8 +2,8 @@
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 
-@import "@skeletonlabs/skeleton";
-@import "@skeletonlabs/skeleton/optional/presets";
+@import '@skeletonlabs/skeleton';
+@import '@skeletonlabs/skeleton/optional/presets';
 /* @import "@skeletonlabs/skeleton/themes/cerberus"; */
 
 /* @import "tailwindcss/preflight"; */
@@ -12,6 +12,6 @@
 
 @source "../node_modules/@skeletonlabs/skeleton-svelte/dist";
 
-@import "./sciLedger.css";
+@import './sciLedger.css';
 
 @custom-variant dark (&:where(.dark, .dark *));

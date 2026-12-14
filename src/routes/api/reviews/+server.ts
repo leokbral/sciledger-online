@@ -322,7 +322,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		}
 
 		// Determinar a rodada baseada no paper.reviewRound ou no reviewRound enviado
-		let actualRound = reviewRound || paper.reviewRound || 1;
+		const actualRound = reviewRound || paper.reviewRound || 1;
 
 		// Verificar se já existe uma revisão submetida nesta rodada
 		const existingReview = await Reviews.findOne({

@@ -16,7 +16,7 @@
 	<meta name="description" content="Svelte demo app" />
 </svelte:head>
 
-<div class="flex space-between p-10 gap-4 w-screen ">
+<div class="flex space-between p-10 gap-4 w-screen">
 	<section class="w-96">
 		{#each mncs as mnc}
 			<article>

@@ -101,7 +101,9 @@ export function normalizeCreditAuthorReference(input: unknown): CreditAuthorRefe
 	};
 }
 
-function normalizeCreditAuthorStatementRecord(input: unknown): CreditAuthorStatementSnapshot | null {
+function normalizeCreditAuthorStatementRecord(
+	input: unknown
+): CreditAuthorStatementSnapshot | null {
 	const record = asRecord(input);
 	if (!record) return null;
 
@@ -142,7 +144,9 @@ function identityKeys(reference: CreditAuthorReference | CreditAuthorStatementSn
 	].filter(Boolean);
 }
 
-function primaryIdentityKey(reference: CreditAuthorReference | CreditAuthorStatementSnapshot): string {
+function primaryIdentityKey(
+	reference: CreditAuthorReference | CreditAuthorStatementSnapshot
+): string {
 	return (
 		identityKeys(reference)[0] ??
 		`anonymous:${normalizeCreditRoleKey(reference.authorName || ('name' in reference ? reference.name : ''))}`
@@ -154,7 +158,9 @@ function findMatchingAuthor(
 	authors: CreditAuthorReference[]
 ): CreditAuthorReference | null {
 	const statementKeys = new Set(identityKeys(statement));
-	return authors.find((author) => identityKeys(author).some((key) => statementKeys.has(key))) ?? null;
+	return (
+		authors.find((author) => identityKeys(author).some((key) => statementKeys.has(key))) ?? null
+	);
 }
 
 function formatStatement(authorName: string, roles: CreditAuthorRole[]): string {
@@ -234,7 +240,8 @@ export function normalizeCreditAuthorStatements(
 			const roles = [
 				...new Set([...(existing?.roles ?? []), ...statement.roles])
 			] as CreditAuthorRole[];
-			const authorName = target.authorName || target.name || statement.authorName || statement.username || '';
+			const authorName =
+				target.authorName || target.name || statement.authorName || statement.username || '';
 
 			statementsByKey.set(key, {
 				userId: target.userId || statement.userId,

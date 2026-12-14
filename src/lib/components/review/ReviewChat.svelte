@@ -43,11 +43,13 @@
 	let { data, currentUser }: Props = $props();
 
 	// Initialize messageFeed with default values if data.messageFeed is null
-	let messageFeed: MessageFeed = $state(data?.messageFeed ?? {
-		messages: [],
-		currentMessage: ''
-	});
-	
+	let messageFeed: MessageFeed = $state(
+		data?.messageFeed ?? {
+			messages: [],
+			currentMessage: ''
+		}
+	);
+
 	// Initialize currentMessage with a default empty string
 	let currentMessage: string = $state(messageFeed?.currentMessage ?? '');
 
@@ -60,7 +62,7 @@
 		return new Date().toLocaleString('en-US', { hour: 'numeric', minute: 'numeric', hour12: true });
 	}
 
-	function hdlSubmit(event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
+	function hdlSubmit() {
 		const newMessage = {
 			//_id: crypto.randomUUID(),
 			id: crypto.randomUUID(),
@@ -83,7 +85,7 @@
 		dispatch('submitReview', { newMessage, currentMessage });
 	}
 
-	function hdlSaveDraft(event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
+	function hdlSaveDraft() {
 		dispatch('saveDraft', { currentMessage });
 	}
 
@@ -101,7 +103,11 @@
 			{#each messageFeed.messages as bubble}
 				{#if bubble.sender.id === currentUser.id}
 					<div class="grid grid-cols-[auto_1fr] gap-2">
-						<Avatar src={bubble.sender.profilePictureUrl} name={bubble.sender.username} size="w-12" />
+						<Avatar
+							src={bubble.sender.profilePictureUrl}
+							name={bubble.sender.username}
+							size="w-12"
+						/>
 						<div class="card p-4 preset-tonal rounded-tl-none space-y-2">
 							<header class="flex justify-between items-center">
 								<p class="font-bold">{bubble.sender.username}</p>
@@ -119,7 +125,11 @@
 							</header>
 							<p>{bubble.message}</p>
 						</div>
-						<Avatar src={bubble.sender.profilePictureUrl} name={bubble.sender.username} size="w-12" />
+						<Avatar
+							src={bubble.sender.profilePictureUrl}
+							name={bubble.sender.username}
+							size="w-12"
+						/>
 					</div>
 				{/if}
 			{/each}

@@ -2,7 +2,6 @@
 	import MenuItemCard from '../MenuItemCard.svelte';
 	import type { Menuitem } from '../types';
 
-
 	interface Props {
 		selected: number;
 		items: Menuitem[];

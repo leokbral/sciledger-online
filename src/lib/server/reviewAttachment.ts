@@ -157,6 +157,6 @@ function sanitizeHeaderFilename(filename: string): string {
 		.replace(/["\r\n]/g, '') // Remove quotes and line breaks
 		.replace(/–/g, '-') // Replace en-dash with hyphen
 		.replace(/—/g, '-') // Replace em-dash with hyphen
-		.replace(/[^\x00-\x7F]/g, '_') // Replace any remaining non-ASCII with underscore
+		.replace(/[^\p{ASCII}]/gu, '_') // Replace any remaining non-ASCII with underscore
 		.slice(0, 200); // Limit length to prevent header overflow
 }

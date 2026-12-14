@@ -1,17 +1,21 @@
 # Manual Deployment Process
 
 0. Connect to VM via Hungria
+
 ```bash
 ssh -p 4422 leonardocabral@177.20.147.141
 ssh -p 4422 sciledger@10.7.40.192
 ```
 
 1. Deployment Script Location
+
 # The script should be in your home directory
+
 cd ~
 ./sciledger_deploy.sh
 
 2. Script Content (/home/sciledger/sciledger_deploy.sh)
+
 ```bash
 #!/bin/bash
 
@@ -39,6 +43,7 @@ pm2 save
 ```
 
 2.5. Git Authentication Setup
+
 ```bash
 # Set up Git credentials
 cd /var/www/sciledger
@@ -49,6 +54,7 @@ git remote -v
 ```
 
 3. Verify Deployment
+
 ```bash
 # Check PM2 status
 pm2 status
@@ -64,18 +70,21 @@ netstat -tulpn | grep LISTEN
 ```
 
 4. Success Indicators
+
 - HTML response from curl command
 - MongoDB items visible in response
 - No connection refused errors
 - PM2 status shows "online"
 
 5. Troubleshooting
+
 - If port 3000 fails, check PM2 logs for actual port
 - Ensure --host flag is set for network access
 - Verify firewall allows port 3000
 - Check MongoDB connection in application logs
 
 6. External Access Testing
+
 ```bash
 # From Hungria Server
 curl http://10.7.40.192:3000
@@ -88,6 +97,7 @@ http://177.20.147.141:3000
 ```
 
 7. Port Forwarding Requirements
+
 - Port 3000 must be open on VM (already done)
 - Port 3000 must be forwarded on Hungria server
 - Check Hungria's port forwarding:
@@ -97,6 +107,7 @@ http://177.20.147.141:3000
   ```
 
 8. Troubleshooting External Access
+
 - Verify VM firewall: `sudo ufw status`
 - Check Hungria's forwarding: `sudo sysctl net.ipv4.ip_forward`
 - Test network path: `tracert 177.20.147.141` (from Windows)
@@ -121,6 +132,7 @@ pm2 logs sciledger --lines 50
 ```
 
 9. Nginx Setup and Configuration
+
 ```bash
 # Create new SciLedger configuration
 sudo tee /etc/nginx/sites-available/sciledger << 'EOF'
@@ -155,6 +167,7 @@ sudo systemctl restart nginx
 ```
 
 10. Verify Configuration
+
 ```bash
 # Test local access
 curl http://localhost:9305
@@ -171,6 +184,7 @@ curl http://177.20.147.141:9305
 ```
 
 11. Success Indicators
+
 - Nginx configuration test passes
 - Service restarts without errors
 - curl commands return HTML content
@@ -178,6 +192,7 @@ curl http://177.20.147.141:9305
 - No SSL/TLS warnings (using HTTP)
 
 12. Troubleshooting Nginx
+
 ```bash
 # Check error logs
 sudo tail -f /var/log/nginx/error.log
@@ -193,6 +208,7 @@ sudo systemctl restart nginx
 ```
 
 12. Troubleshooting Nginx Service Failures
+
 ```bash
 # Check Nginx service status
 sudo systemctl status nginx
@@ -215,6 +231,7 @@ sudo nginx -t -c /etc/nginx/nginx.conf
 ```
 
 12. Port Conflict Resolution
+
 ```bash
 # Check what's using port 9305
 sudo netstat -tulpn | grep :9305
@@ -251,12 +268,14 @@ sudo systemctl restart nginx
 ```
 
 13. Common Solutions
+
 - Remove default configuration if conflicting
 - Check port availability
 - Verify file permissions
 - Ensure proper syntax in configuration files
 
 13. Docker Port Conflict Resolution
+
 ```bash
 # Check Docker using port
 sudo netstat -tulpn | grep :9305
@@ -278,6 +297,7 @@ curl http://localhost:9305
 ```
 
 15. Working Configuration
+
 ```bash
 # Configuration successfully serving SvelteKit app through Nginx
 # Port 9305 is working with Docker running
@@ -294,6 +314,7 @@ sudo systemctl status nginx         # Shows Nginx status
 ```
 
 16. Final Configuration Notes
+
 - Application running on port 3000 (SvelteKit)
 - Nginx proxying requests from port 9305
 - Docker container also using port 9305 (working together)
@@ -301,6 +322,7 @@ sudo systemctl status nginx         # Shows Nginx status
 - External access through Hungria on port 9305
 
 17. Success Indicators
+
 ```bash
 # Check these indicators
 - HTML response received ✓
@@ -311,6 +333,7 @@ sudo systemctl status nginx         # Shows Nginx status
 ```
 
 25. DNS Configuration Update
+
 ```bash
 # Current DNS Resolution
 scideep.imd.ufrn.br -> 10.7.40.192 (VM IP)
@@ -325,6 +348,7 @@ Previously: scideep.imd.ufrn.br -> 177.20.147.141 (Hungria IP)
 ```
 
 26. DNS and Port Forwarding Request
+
 ```text
 Request for Admin:
 
@@ -341,6 +365,7 @@ Request for Admin:
 ```
 
 27. HTTPS Configuration
+
 ```bash
 # 1. Verify SSL certificates
 ls -la /etc/nginx/certs/certificado.crt
@@ -417,7 +442,7 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-        
+
         # Handle multipart/form-data properly
         client_max_body_size 20M;
     }
@@ -430,6 +455,7 @@ sudo systemctl restart nginx
 ```
 
 28. Test HTTPS Access
+
 ```bash
 # Test local HTTPS access dentro da VM
 curl -k https://localhost
@@ -445,6 +471,7 @@ https://scideep.imd.ufrn.br
 ```
 
 29. SSL Troubleshooting
+
 ```bash
 # Check SSL certificate
 openssl x509 -in /etc/nginx/certs/certificado.crt -text -noout
@@ -462,6 +489,7 @@ openssl s_client -connect localhost:9305
 ### Working HTTPS Configuration
 
 1. SSL Setup Status ✓
+
 ```bash
 # Certificate Details
 - Valid until: Sep 13 16:11:04 2025 GMT
@@ -480,11 +508,13 @@ curl -k https://10.7.40.192        # Internal HTTPS ✓
 ```
 
 2. Current Infrastructure
+
 ```text
 Client -> HTTPS -> Hungria (177.20.147.141) -> HTTP -> VM (10.7.40.192:9305) -> App (localhost:3000)
 ```
 
 3. Next Steps
+
 - Request port 443 forwarding on Hungria
 - Update DNS records
 - Implement automatic HTTP to HTTPS redirect

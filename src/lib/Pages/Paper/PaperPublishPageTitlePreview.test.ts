@@ -8,7 +8,7 @@ const source = readFileSync(resolve(here, 'PaperPublishPage.svelte'), 'utf8');
 
 describe('PaperPublishPage converted DOCX title preview styling', () => {
 	it('keeps rendering the converted DOCX HTML as the preview source', () => {
-		expect(source).toContain('{@html content}');
+		expect(source).toContain('<SafeHtml html={content} />');
 		expect(source).not.toContain('{@html $store.title}');
 	});
 

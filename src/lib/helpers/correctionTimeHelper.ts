@@ -3,23 +3,23 @@ import type { User } from '$lib/types/User';
 import { getCurrentPhase, getPhaseInfo, ReviewPhase } from '$lib/types/ReviewPhases';
 
 export interface CorrectionTimeInfo {
-    hasDeadline: boolean;
-    daysRemaining: number | null;
-    hoursRemaining: number | null;
-    isOverdue: boolean;
-    deadlineDate: Date | null;
-    correctionStartDate?: Date | null;
-    totalDays?: number | null;
-    correctionType?: 'author' | 'reviewer' | null;
-    phase?: ReviewPhase | null;
-    phaseStartDate?: Date | null;
-    phaseName?: string | null;
-    phaseDescription?: string | null;
-    isCustomDeadline?: boolean;
+	hasDeadline: boolean;
+	daysRemaining: number | null;
+	hoursRemaining: number | null;
+	isOverdue: boolean;
+	deadlineDate: Date | null;
+	correctionStartDate?: Date | null;
+	totalDays?: number | null;
+	correctionType?: 'author' | 'reviewer' | null;
+	phase?: ReviewPhase | null;
+	phaseStartDate?: Date | null;
+	phaseName?: string | null;
+	phaseDescription?: string | null;
+	isCustomDeadline?: boolean;
 }
 
 function getReviewerId(reviewer: User | string): string {
-    return typeof reviewer === 'string' ? reviewer : reviewer._id || reviewer.id;
+	return typeof reviewer === 'string' ? reviewer : reviewer._id || reviewer.id;
 }
 
 /**
@@ -31,151 +31,165 @@ function getReviewerId(reviewer: User | string): string {
  * @returns Object with information about the remaining time
  */
 export function getCorrectionTimeRemaining(
-    paper: Paper, 
-    userRole?: 'author' | 'reviewer', 
-    userId?: string,
-    reviewAssignments?: any[]
+	paper: Paper,
+	userRole?: 'author' | 'reviewer',
+	userId?: string,
+	reviewAssignments?: any[]
 ): CorrectionTimeInfo {
-    const CORRECTION_DEADLINE_DAYS = 15;
-    
-    // If we have a custom ReviewAssignment for this reviewer/paper, use its deadline
-    if (userRole === 'reviewer' && userId && reviewAssignments) {
-        const assignment = reviewAssignments.find(a => {
-            const aPaperId = typeof a.paperId === 'object' ? (a.paperId._id || a.paperId.id) : a.paperId;
-            const aReviewerId = typeof a.reviewerId === 'object' ? (a.reviewerId._id || a.reviewerId.id) : a.reviewerId;
-            return aPaperId?.toString() === paper.id?.toString() && aReviewerId?.toString() === userId;
-        });
-        
-        if (assignment?.deadline) {
-            const deadlineDate = new Date(assignment.deadline);
-            const now = new Date();
-            const timeDifference = deadlineDate.getTime() - now.getTime();
-            const daysRemaining = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
-            const hoursRemaining = Math.ceil(timeDifference / (1000 * 60 * 60));
-            const isOverdue = timeDifference < 0;
+	const CORRECTION_DEADLINE_DAYS = 15;
 
-            // Calculate the REAL start date (reviewer acceptance)
-            let correctionStartDate = assignment.acceptedAt ? new Date(assignment.acceptedAt) : undefined;
-            // If no acceptedAt, estimate from deadline minus interval
-            let totalDays = 15;
-            if (correctionStartDate) {
-                totalDays = Math.round((deadlineDate.getTime() - correctionStartDate.getTime()) / (1000 * 60 * 60 * 24));
-            } else {
-                // fallback: try to use the value saved in the assignment, or default 15
-                correctionStartDate = new Date(deadlineDate);
-                correctionStartDate.setDate(correctionStartDate.getDate() - totalDays);
-            }
+	// If we have a custom ReviewAssignment for this reviewer/paper, use its deadline
+	if (userRole === 'reviewer' && userId && reviewAssignments) {
+		const assignment = reviewAssignments.find((a) => {
+			const aPaperId = typeof a.paperId === 'object' ? a.paperId._id || a.paperId.id : a.paperId;
+			const aReviewerId =
+				typeof a.reviewerId === 'object' ? a.reviewerId._id || a.reviewerId.id : a.reviewerId;
+			return aPaperId?.toString() === paper.id?.toString() && aReviewerId?.toString() === userId;
+		});
 
-            return {
-                hasDeadline: true,
-                daysRemaining: isOverdue ? Math.abs(daysRemaining) : daysRemaining,
-                hoursRemaining: isOverdue ? Math.abs(hoursRemaining) : hoursRemaining,
-                isOverdue,
-                deadlineDate,
-                correctionStartDate,
-                totalDays,
-                correctionType: 'reviewer' as const,
-                isCustomDeadline: true
-            };
-        }
-    }
-    
-    let correctionStartDate: Date | null = null;
-    let correctionType: 'author' | 'reviewer' = 'author';
-    
-    // Determine the correction type and start date based on paper status and user role
-    if (userRole === 'reviewer' && userId && paper.peer_review?.responses) {
-        // For reviewers: INDIVIDUAL 15 days from when THEY accepted the correction task
-        correctionType = 'reviewer';
-        const reviewerResponse = paper.peer_review.responses.find(
-            response => getReviewerId(response.reviewerId) === userId
-        );
-        
-        // Use the reviewer's individual acceptance date (responseDate when they accepted)
-        if (reviewerResponse && reviewerResponse.status === 'accepted' && reviewerResponse.responseDate) {
-            correctionStartDate = new Date(reviewerResponse.responseDate);
-        }
-    } else if (paper.status === 'needing corrections') {
-        // For authors: 15 days from when the article changed route to "needing corrections"
-        // This happens when ALL reviewers have finished their work
-        correctionType = 'author';
-        
-        // Use the specific date when status changed to "needing corrections"
-        // This date should NOT change even if the author edits the article
-        if (paper.statusChangedToCorrectionsAt) {
-            correctionStartDate = new Date(paper.statusChangedToCorrectionsAt);
-        } else {
-            // Fallback to updatedAt if the new field is not yet populated
-            correctionStartDate = new Date(paper.updatedAt);
-        }
-        
-    } else if (paper.status === 'in review' && paper.peer_review?.responses) {
-        // For papers in review: this is the reviewer correction phase
-        // If we have a specific reviewer, use their individual acceptance date
-        if (userRole === 'reviewer' && userId) {
-            correctionType = 'reviewer';
-            const reviewerResponse = paper.peer_review.responses.find(
-                response => getReviewerId(response.reviewerId) === userId
-            );
-            
-            if (reviewerResponse && reviewerResponse.status === 'accepted' && reviewerResponse.responseDate) {
-                correctionStartDate = new Date(reviewerResponse.responseDate);
-            }
-        } else {
-            // For general view (no specific user), show the earliest acceptance to give an overview
-            correctionType = 'reviewer';
-            const acceptedReviews = paper.peer_review.responses.filter(
-                response => response.status === 'accepted' && response.responseDate
-            );
-            
-            if (acceptedReviews.length > 0) {
-                const earliestAcceptance = acceptedReviews.reduce((earliest, response) => {
-                    const responseDate = new Date(response.responseDate!);
-                    return responseDate < earliest ? responseDate : earliest;
-                }, new Date(acceptedReviews[0].responseDate!));
-                
-                correctionStartDate = earliestAcceptance;
-            }
-        }
-    }
-    
-    // If no start date found or invalid date, return no deadline
-    if (!correctionStartDate || correctionStartDate.getTime() === 0 || correctionStartDate.getTime() < new Date('2020-01-01').getTime()) {
-        return {
-            hasDeadline: false,
-            daysRemaining: null,
-            hoursRemaining: null,
-            isOverdue: false,
-            deadlineDate: null,
-            correctionStartDate: null,
-            correctionType: null
-        };
-    }
-    
-    // Calculate deadline date (15 days after start date)
-    const deadlineDate = new Date(correctionStartDate);
-    deadlineDate.setDate(deadlineDate.getDate() + CORRECTION_DEADLINE_DAYS);
-    
-    // Calculate difference
-    const now = new Date();
-    const timeDifference = deadlineDate.getTime() - now.getTime();
-    
-    // Calculate remaining days and hours
-    const daysRemaining = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
-    const hoursRemaining = Math.ceil(timeDifference / (1000 * 60 * 60));
-    
-    const isOverdue = timeDifference < 0;
-    
-    return {
-        hasDeadline: true,
-        daysRemaining: isOverdue ? Math.abs(daysRemaining) : daysRemaining,
-        hoursRemaining: isOverdue ? Math.abs(hoursRemaining) : hoursRemaining,
-        isOverdue,
-        deadlineDate,
-        correctionStartDate,
-        totalDays: CORRECTION_DEADLINE_DAYS,
-        correctionType
-    };
+		if (assignment?.deadline) {
+			const deadlineDate = new Date(assignment.deadline);
+			const now = new Date();
+			const timeDifference = deadlineDate.getTime() - now.getTime();
+			const daysRemaining = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
+			const hoursRemaining = Math.ceil(timeDifference / (1000 * 60 * 60));
+			const isOverdue = timeDifference < 0;
+
+			// Calculate the REAL start date (reviewer acceptance)
+			let correctionStartDate = assignment.acceptedAt ? new Date(assignment.acceptedAt) : undefined;
+			// If no acceptedAt, estimate from deadline minus interval
+			let totalDays = 15;
+			if (correctionStartDate) {
+				totalDays = Math.round(
+					(deadlineDate.getTime() - correctionStartDate.getTime()) / (1000 * 60 * 60 * 24)
+				);
+			} else {
+				// fallback: try to use the value saved in the assignment, or default 15
+				correctionStartDate = new Date(deadlineDate);
+				correctionStartDate.setDate(correctionStartDate.getDate() - totalDays);
+			}
+
+			return {
+				hasDeadline: true,
+				daysRemaining: isOverdue ? Math.abs(daysRemaining) : daysRemaining,
+				hoursRemaining: isOverdue ? Math.abs(hoursRemaining) : hoursRemaining,
+				isOverdue,
+				deadlineDate,
+				correctionStartDate,
+				totalDays,
+				correctionType: 'reviewer' as const,
+				isCustomDeadline: true
+			};
+		}
+	}
+
+	let correctionStartDate: Date | null = null;
+	let correctionType: 'author' | 'reviewer' = 'author';
+
+	// Determine the correction type and start date based on paper status and user role
+	if (userRole === 'reviewer' && userId && paper.peer_review?.responses) {
+		// For reviewers: INDIVIDUAL 15 days from when THEY accepted the correction task
+		correctionType = 'reviewer';
+		const reviewerResponse = paper.peer_review.responses.find(
+			(response) => getReviewerId(response.reviewerId) === userId
+		);
+
+		// Use the reviewer's individual acceptance date (responseDate when they accepted)
+		if (
+			reviewerResponse &&
+			reviewerResponse.status === 'accepted' &&
+			reviewerResponse.responseDate
+		) {
+			correctionStartDate = new Date(reviewerResponse.responseDate);
+		}
+	} else if (paper.status === 'needing corrections') {
+		// For authors: 15 days from when the article changed route to "needing corrections"
+		// This happens when ALL reviewers have finished their work
+		correctionType = 'author';
+
+		// Use the specific date when status changed to "needing corrections"
+		// This date should NOT change even if the author edits the article
+		if (paper.statusChangedToCorrectionsAt) {
+			correctionStartDate = new Date(paper.statusChangedToCorrectionsAt);
+		} else {
+			// Fallback to updatedAt if the new field is not yet populated
+			correctionStartDate = new Date(paper.updatedAt);
+		}
+	} else if (paper.status === 'in review' && paper.peer_review?.responses) {
+		// For papers in review: this is the reviewer correction phase
+		// If we have a specific reviewer, use their individual acceptance date
+		if (userRole === 'reviewer' && userId) {
+			correctionType = 'reviewer';
+			const reviewerResponse = paper.peer_review.responses.find(
+				(response) => getReviewerId(response.reviewerId) === userId
+			);
+
+			if (
+				reviewerResponse &&
+				reviewerResponse.status === 'accepted' &&
+				reviewerResponse.responseDate
+			) {
+				correctionStartDate = new Date(reviewerResponse.responseDate);
+			}
+		} else {
+			// For general view (no specific user), show the earliest acceptance to give an overview
+			correctionType = 'reviewer';
+			const acceptedReviews = paper.peer_review.responses.filter(
+				(response) => response.status === 'accepted' && response.responseDate
+			);
+
+			if (acceptedReviews.length > 0) {
+				const earliestAcceptance = acceptedReviews.reduce((earliest, response) => {
+					const responseDate = new Date(response.responseDate!);
+					return responseDate < earliest ? responseDate : earliest;
+				}, new Date(acceptedReviews[0].responseDate!));
+
+				correctionStartDate = earliestAcceptance;
+			}
+		}
+	}
+
+	// If no start date found or invalid date, return no deadline
+	if (
+		!correctionStartDate ||
+		correctionStartDate.getTime() === 0 ||
+		correctionStartDate.getTime() < new Date('2020-01-01').getTime()
+	) {
+		return {
+			hasDeadline: false,
+			daysRemaining: null,
+			hoursRemaining: null,
+			isOverdue: false,
+			deadlineDate: null,
+			correctionStartDate: null,
+			correctionType: null
+		};
+	}
+
+	// Calculate deadline date (15 days after start date)
+	const deadlineDate = new Date(correctionStartDate);
+	deadlineDate.setDate(deadlineDate.getDate() + CORRECTION_DEADLINE_DAYS);
+
+	// Calculate difference
+	const now = new Date();
+	const timeDifference = deadlineDate.getTime() - now.getTime();
+
+	// Calculate remaining days and hours
+	const daysRemaining = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
+	const hoursRemaining = Math.ceil(timeDifference / (1000 * 60 * 60));
+
+	const isOverdue = timeDifference < 0;
+
+	return {
+		hasDeadline: true,
+		daysRemaining: isOverdue ? Math.abs(daysRemaining) : daysRemaining,
+		hoursRemaining: isOverdue ? Math.abs(hoursRemaining) : hoursRemaining,
+		isOverdue,
+		deadlineDate,
+		correctionStartDate,
+		totalDays: CORRECTION_DEADLINE_DAYS,
+		correctionType
+	};
 }
 
 /**
@@ -185,48 +199,66 @@ export function getCorrectionTimeRemaining(
  * @param reviewAssignments - Optional array of ReviewAssignment objects to use custom deadlines
  * @returns Object with information about the remaining time
  */
-export function getCorrectionTimeRemainingAuto(paper: Paper, currentUser?: User, reviewAssignments?: any[]) {
-    // Sempre priorizar o deadline do ReviewAssignment se existir para o usuário logado
-    let userId: string | undefined;
-    if (currentUser) {
-        userId = currentUser._id || currentUser.id;
-        // Se existe ReviewAssignment para esse paper e user, forçar userRole = 'reviewer'
-        if (reviewAssignments && userId) {
-            const assignment = reviewAssignments.find(a => {
-                const aReviewerId = typeof a.reviewerId === 'object' ? (a.reviewerId._id || a.reviewerId.id) : a.reviewerId;
-                const aPaperId = typeof a.paperId === 'object' ? (a.paperId._id || a.paperId.id) : a.paperId;
-                return aReviewerId?.toString() === userId && aPaperId?.toString() === paper.id?.toString();
-            });
-            if (assignment) {
-                // Força userRole = 'reviewer' para garantir uso do deadline customizado
-                return getCorrectionTimeRemaining(paper, 'reviewer', userId, reviewAssignments);
-            }
-        }
-        // ...código antigo para detectar papel...
-        const isMainAuthor = paper.mainAuthor && (paper.mainAuthor._id === userId || paper.mainAuthor.id === userId);
-        const isCoAuthor = paper.coAuthors?.some(author => author._id === userId || author.id === userId);
-        const isAuthor = isMainAuthor || isCoAuthor;
-        const isReviewerInReviewers = paper.reviewers?.some(reviewer => getReviewerId(reviewer) === userId);
-        const isReviewerInResponses = paper.peer_review?.responses?.some(response => 
-            getReviewerId(response.reviewerId) === userId
-        );
-        const isReviewer = isReviewerInReviewers || isReviewerInResponses;
-        let userRole: 'author' | 'reviewer' | undefined;
-        if (isAuthor) {
-            userRole = 'author';
-        } else if (isReviewer) {
-            userRole = 'reviewer';
-        }
-        if (paper.status === 'needing corrections' || paper.status === 'in review' || paper.status === 'under correction') {
-            return getCorrectionTimeRemaining(paper, userRole, userId, reviewAssignments);
-        }
-    }
-    
-    // Fallback para casos raros
-    if (paper.status === 'needing corrections' || paper.status === 'in review' || paper.status === 'under correction') {
-        return getCorrectionTimeRemaining(paper, undefined, undefined, reviewAssignments);
-    }
-    return getCorrectionTimeRemaining(paper, undefined, undefined, reviewAssignments);
+export function getCorrectionTimeRemainingAuto(
+	paper: Paper,
+	currentUser?: User,
+	reviewAssignments?: any[]
+) {
+	// Sempre priorizar o deadline do ReviewAssignment se existir para o usuário logado
+	let userId: string | undefined;
+	if (currentUser) {
+		userId = currentUser._id || currentUser.id;
+		// Se existe ReviewAssignment para esse paper e user, forçar userRole = 'reviewer'
+		if (reviewAssignments && userId) {
+			const assignment = reviewAssignments.find((a) => {
+				const aReviewerId =
+					typeof a.reviewerId === 'object' ? a.reviewerId._id || a.reviewerId.id : a.reviewerId;
+				const aPaperId = typeof a.paperId === 'object' ? a.paperId._id || a.paperId.id : a.paperId;
+				return aReviewerId?.toString() === userId && aPaperId?.toString() === paper.id?.toString();
+			});
+			if (assignment) {
+				// Força userRole = 'reviewer' para garantir uso do deadline customizado
+				return getCorrectionTimeRemaining(paper, 'reviewer', userId, reviewAssignments);
+			}
+		}
+		// ...código antigo para detectar papel...
+		const isMainAuthor =
+			paper.mainAuthor && (paper.mainAuthor._id === userId || paper.mainAuthor.id === userId);
+		const isCoAuthor = paper.coAuthors?.some(
+			(author) => author._id === userId || author.id === userId
+		);
+		const isAuthor = isMainAuthor || isCoAuthor;
+		const isReviewerInReviewers = paper.reviewers?.some(
+			(reviewer) => getReviewerId(reviewer) === userId
+		);
+		const isReviewerInResponses = paper.peer_review?.responses?.some(
+			(response) => getReviewerId(response.reviewerId) === userId
+		);
+		const isReviewer = isReviewerInReviewers || isReviewerInResponses;
+		let userRole: 'author' | 'reviewer' | undefined;
+		if (isAuthor) {
+			userRole = 'author';
+		} else if (isReviewer) {
+			userRole = 'reviewer';
+		}
+		if (
+			paper.status === 'needing corrections' ||
+			paper.status === 'in review' ||
+			paper.status === 'under correction'
+		) {
+			return getCorrectionTimeRemaining(paper, userRole, userId, reviewAssignments);
+		}
+	}
+
+	// Fallback para casos raros
+	if (
+		paper.status === 'needing corrections' ||
+		paper.status === 'in review' ||
+		paper.status === 'under correction'
+	) {
+		return getCorrectionTimeRemaining(paper, undefined, undefined, reviewAssignments);
+	}
+	return getCorrectionTimeRemaining(paper, undefined, undefined, reviewAssignments);
 }
 
 /**
@@ -235,27 +267,31 @@ export function getCorrectionTimeRemainingAuto(paper: Paper, currentUser?: User,
  * @returns Formatted string for display
  */
 export function formatCorrectionTimeRemaining(timeInfo: CorrectionTimeInfo): string {
-    if (!timeInfo.hasDeadline || timeInfo.daysRemaining === null || timeInfo.hoursRemaining === null) {
-        return '';
-    }
-    
-    const { daysRemaining, hoursRemaining, isOverdue } = timeInfo;
-    
-    if (isOverdue) {
-        if (daysRemaining > 1) {
-            return `⚠️ Deadline exceeded by ${daysRemaining} days`;
-        } else {
-            return `⚠️ Deadline exceeded by ${hoursRemaining} hours`;
-        }
-    }
-    
-    if (daysRemaining > 1) {
-        return `⏱️ ${daysRemaining} days remaining`;
-    } else if (daysRemaining === 1) {
-        return `⏱️ 1 day remaining`;
-    } else {
-        return `⏱️ ${hoursRemaining} hours remaining`;
-    }
+	if (
+		!timeInfo.hasDeadline ||
+		timeInfo.daysRemaining === null ||
+		timeInfo.hoursRemaining === null
+	) {
+		return '';
+	}
+
+	const { daysRemaining, hoursRemaining, isOverdue } = timeInfo;
+
+	if (isOverdue) {
+		if (daysRemaining > 1) {
+			return `⚠️ Deadline exceeded by ${daysRemaining} days`;
+		} else {
+			return `⚠️ Deadline exceeded by ${hoursRemaining} hours`;
+		}
+	}
+
+	if (daysRemaining > 1) {
+		return `⏱️ ${daysRemaining} days remaining`;
+	} else if (daysRemaining === 1) {
+		return `⏱️ 1 day remaining`;
+	} else {
+		return `⏱️ ${hoursRemaining} hours remaining`;
+	}
 }
 
 /**
@@ -264,21 +300,21 @@ export function formatCorrectionTimeRemaining(timeInfo: CorrectionTimeInfo): str
  * @returns String with CSS classes
  */
 export function getCorrectionTimeClass(timeInfo: CorrectionTimeInfo): string {
-    if (!timeInfo.hasDeadline || timeInfo.daysRemaining === null) {
-        return '';
-    }
-    
-    const { daysRemaining, isOverdue } = timeInfo;
-    
-    if (isOverdue) {
-        return 'bg-gradient-to-r from-red-50 to-red-100 text-red-800 border-l-4 border-red-500 shadow-lg';
-    } else if (daysRemaining <= 2) {
-        return 'bg-gradient-to-r from-orange-50 to-orange-100 text-orange-800 border-l-4 border-orange-500 shadow-lg';
-    } else if (daysRemaining <= 5) {
-        return 'bg-gradient-to-r from-yellow-50 to-yellow-100 text-yellow-800 border-l-4 border-yellow-500 shadow-lg';
-    } else {
-        return 'bg-gradient-to-r from-green-50 to-green-100 text-green-800 border-l-4 border-green-500 shadow-lg';
-    }
+	if (!timeInfo.hasDeadline || timeInfo.daysRemaining === null) {
+		return '';
+	}
+
+	const { daysRemaining, isOverdue } = timeInfo;
+
+	if (isOverdue) {
+		return 'bg-gradient-to-r from-red-50 to-red-100 text-red-800 border-l-4 border-red-500 shadow-lg';
+	} else if (daysRemaining <= 2) {
+		return 'bg-gradient-to-r from-orange-50 to-orange-100 text-orange-800 border-l-4 border-orange-500 shadow-lg';
+	} else if (daysRemaining <= 5) {
+		return 'bg-gradient-to-r from-yellow-50 to-yellow-100 text-yellow-800 border-l-4 border-yellow-500 shadow-lg';
+	} else {
+		return 'bg-gradient-to-r from-green-50 to-green-100 text-green-800 border-l-4 border-green-500 shadow-lg';
+	}
 }
 
 /**
@@ -287,16 +323,16 @@ export function getCorrectionTimeClass(timeInfo: CorrectionTimeInfo): string {
  * @returns Progress percentage (0-100)
  */
 export function getCorrectionProgressPercentage(timeInfo: CorrectionTimeInfo): number {
-    if (!timeInfo.hasDeadline || !timeInfo.correctionStartDate || !timeInfo.deadlineDate) {
-        return 0;
-    }
-    
-    const now = new Date();
-    const totalTime = timeInfo.deadlineDate.getTime() - timeInfo.correctionStartDate.getTime();
-    const elapsedTime = now.getTime() - timeInfo.correctionStartDate.getTime();
-    
-    const percentage = Math.min(100, Math.max(0, (elapsedTime / totalTime) * 100));
-    return Math.round(percentage);
+	if (!timeInfo.hasDeadline || !timeInfo.correctionStartDate || !timeInfo.deadlineDate) {
+		return 0;
+	}
+
+	const now = new Date();
+	const totalTime = timeInfo.deadlineDate.getTime() - timeInfo.correctionStartDate.getTime();
+	const elapsedTime = now.getTime() - timeInfo.correctionStartDate.getTime();
+
+	const percentage = Math.min(100, Math.max(0, (elapsedTime / totalTime) * 100));
+	return Math.round(percentage);
 }
 
 /**
@@ -306,63 +342,67 @@ export function getCorrectionProgressPercentage(timeInfo: CorrectionTimeInfo): n
  * @param reviewAssignments - Optional array of ReviewAssignment objects to use custom deadlines
  * @returns Informações sobre o prazo da fase atual
  */
-export function getPhaseBasedTimeRemaining(paper: Paper, currentUser?: User, reviewAssignments?: any[]): CorrectionTimeInfo {
-    const currentPhase = getCurrentPhase(paper.status);
-    
-    if (!currentPhase) {
-        return {
-            hasDeadline: false,
-            phase: null,
-            daysRemaining: null,
-            hoursRemaining: null,
-            isOverdue: false,
-            deadlineDate: null,
-            phaseStartDate: null,
-            correctionStartDate: null,
-            correctionType: null,
-            totalDays: null,
-            phaseName: null,
-            phaseDescription: null
-        };
-    }
-    
-    const phaseInfo = getPhaseInfo(currentPhase);
-    const timestampKey = phaseInfo.timestampKey;
-    const phaseStartDate = paper.phaseTimestamps?.[timestampKey];
-    
-    if (!phaseStartDate) {
-        // Fallback para compatibilidade com sistema antigo
-        return getCorrectionTimeRemainingAuto(paper, currentUser, reviewAssignments);
-    }
-    
-    // Calcular deadline baseado na duração da fase
-    const startDate = new Date(phaseStartDate);
-    const deadlineDate = new Date(startDate);
-    deadlineDate.setDate(deadlineDate.getDate() + phaseInfo.duration);
-    
-    // Calcular diferença
-    const now = new Date();
-    const timeDifference = deadlineDate.getTime() - now.getTime();
-    
-    // Calcular dias e horas restantes
-    const daysRemaining = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
-    const hoursRemaining = Math.ceil(timeDifference / (1000 * 60 * 60));
-    const isOverdue = timeDifference < 0;
-    
-    return {
-        hasDeadline: true,
-        phase: currentPhase,
-        daysRemaining: isOverdue ? Math.abs(daysRemaining) : daysRemaining,
-        hoursRemaining: isOverdue ? Math.abs(hoursRemaining) : hoursRemaining,
-        isOverdue,
-        deadlineDate,
-        phaseStartDate: startDate,
-        correctionStartDate: startDate,
-        correctionType: currentPhase === ReviewPhase.PHASE_2_AUTHOR_CORRECTIONS ? 'author' : 'reviewer',
-        phaseName: phaseInfo.name,
-        phaseDescription: phaseInfo.description,
-        totalDays: phaseInfo.duration
-    };
+export function getPhaseBasedTimeRemaining(
+	paper: Paper,
+	currentUser?: User,
+	reviewAssignments?: any[]
+): CorrectionTimeInfo {
+	const currentPhase = getCurrentPhase(paper.status);
+
+	if (!currentPhase) {
+		return {
+			hasDeadline: false,
+			phase: null,
+			daysRemaining: null,
+			hoursRemaining: null,
+			isOverdue: false,
+			deadlineDate: null,
+			phaseStartDate: null,
+			correctionStartDate: null,
+			correctionType: null,
+			totalDays: null,
+			phaseName: null,
+			phaseDescription: null
+		};
+	}
+
+	const phaseInfo = getPhaseInfo(currentPhase);
+	const timestampKey = phaseInfo.timestampKey;
+	const phaseStartDate = paper.phaseTimestamps?.[timestampKey];
+
+	if (!phaseStartDate) {
+		// Fallback para compatibilidade com sistema antigo
+		return getCorrectionTimeRemainingAuto(paper, currentUser, reviewAssignments);
+	}
+
+	// Calcular deadline baseado na duração da fase
+	const startDate = new Date(phaseStartDate);
+	const deadlineDate = new Date(startDate);
+	deadlineDate.setDate(deadlineDate.getDate() + phaseInfo.duration);
+
+	// Calcular diferença
+	const now = new Date();
+	const timeDifference = deadlineDate.getTime() - now.getTime();
+
+	// Calcular dias e horas restantes
+	const daysRemaining = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
+	const hoursRemaining = Math.ceil(timeDifference / (1000 * 60 * 60));
+	const isOverdue = timeDifference < 0;
+
+	return {
+		hasDeadline: true,
+		phase: currentPhase,
+		daysRemaining: isOverdue ? Math.abs(daysRemaining) : daysRemaining,
+		hoursRemaining: isOverdue ? Math.abs(hoursRemaining) : hoursRemaining,
+		isOverdue,
+		deadlineDate,
+		phaseStartDate: startDate,
+		correctionStartDate: startDate,
+		correctionType: currentPhase === ReviewPhase.PHASE_2_AUTHOR_CORRECTIONS ? 'author' : 'reviewer',
+		phaseName: phaseInfo.name,
+		phaseDescription: phaseInfo.description,
+		totalDays: phaseInfo.duration
+	};
 }
 
 /**
@@ -372,24 +412,24 @@ export function getPhaseBasedTimeRemaining(paper: Paper, currentUser?: User, rev
  * @returns Promise that resolves when the date is set
  */
 export async function setPaperStatusChangedToCorrections(paperId: string) {
-    try {
-        const response = await fetch('/api/papers/set-corrections-date', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                paperId,
-                statusChangedToCorrectionsAt: new Date().toISOString()
-            })
-        });
-        
-        if (!response.ok) {
-            console.error('Failed to set statusChangedToCorrectionsAt date');
-        }
-    } catch (error) {
-        console.error('Error setting statusChangedToCorrectionsAt date:', error);
-    }
+	try {
+		const response = await fetch('/api/papers/set-corrections-date', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json'
+			},
+			body: JSON.stringify({
+				paperId,
+				statusChangedToCorrectionsAt: new Date().toISOString()
+			})
+		});
+
+		if (!response.ok) {
+			console.error('Failed to set statusChangedToCorrectionsAt date');
+		}
+	} catch (error) {
+		console.error('Error setting statusChangedToCorrectionsAt date:', error);
+	}
 }
 
 /**
@@ -398,27 +438,31 @@ export async function setPaperStatusChangedToCorrections(paperId: string) {
  * @param phase - Fase que está iniciando
  * @returns Promise que resolve quando o timestamp é definido
  */
-export async function capturePhaseTimestamp(paperId: string, phase: ReviewPhase, timestampKey: string) {
-    try {
-        const response = await fetch('/api/papers/set-phase-timestamp', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                paperId,
-                phase,
-                timestampKey,
-                timestamp: new Date().toISOString()
-            })
-        });
-        
-        if (!response.ok) {
-            console.error('Failed to set phase timestamp');
-        }
-    } catch (error) {
-        console.error('Error setting phase timestamp:', error);
-    }
+export async function capturePhaseTimestamp(
+	paperId: string,
+	phase: ReviewPhase,
+	timestampKey: string
+) {
+	try {
+		const response = await fetch('/api/papers/set-phase-timestamp', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json'
+			},
+			body: JSON.stringify({
+				paperId,
+				phase,
+				timestampKey,
+				timestamp: new Date().toISOString()
+			})
+		});
+
+		if (!response.ok) {
+			console.error('Failed to set phase timestamp');
+		}
+	} catch (error) {
+		console.error('Error setting phase timestamp:', error);
+	}
 }
 
 /**
@@ -428,35 +472,39 @@ export async function capturePhaseTimestamp(paperId: string, phase: ReviewPhase,
  * @returns Object with reviewer-specific deadline information
  */
 export function getReviewerSpecificDeadline(paper: Paper, reviewerId: string) {
-    if (!paper.peer_review?.responses || paper.status !== 'in review') {
-        return { hasActiveDeadline: false };
-    }
-    
-    const reviewerResponse = paper.peer_review.responses.find(
-        response => getReviewerId(response.reviewerId) === reviewerId
-    );
-    
-    if (!reviewerResponse || reviewerResponse.status !== 'accepted' || !reviewerResponse.responseDate) {
-        return { hasActiveDeadline: false };
-    }
-    
-    const acceptanceDate = new Date(reviewerResponse.responseDate);
-    const deadlineDate = new Date(acceptanceDate);
-    deadlineDate.setDate(deadlineDate.getDate() + 15);
-    
-    const now = new Date();
-    const timeDifference = deadlineDate.getTime() - now.getTime();
-    const daysRemaining = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
-    const isOverdue = timeDifference < 0;
-    
-    return {
-        hasActiveDeadline: true,
-        acceptanceDate,
-        deadlineDate,
-        daysRemaining: isOverdue ? Math.abs(daysRemaining) : daysRemaining,
-        isOverdue,
-        reviewerResponse
-    };
+	if (!paper.peer_review?.responses || paper.status !== 'in review') {
+		return { hasActiveDeadline: false };
+	}
+
+	const reviewerResponse = paper.peer_review.responses.find(
+		(response) => getReviewerId(response.reviewerId) === reviewerId
+	);
+
+	if (
+		!reviewerResponse ||
+		reviewerResponse.status !== 'accepted' ||
+		!reviewerResponse.responseDate
+	) {
+		return { hasActiveDeadline: false };
+	}
+
+	const acceptanceDate = new Date(reviewerResponse.responseDate);
+	const deadlineDate = new Date(acceptanceDate);
+	deadlineDate.setDate(deadlineDate.getDate() + 15);
+
+	const now = new Date();
+	const timeDifference = deadlineDate.getTime() - now.getTime();
+	const daysRemaining = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
+	const isOverdue = timeDifference < 0;
+
+	return {
+		hasActiveDeadline: true,
+		acceptanceDate,
+		deadlineDate,
+		daysRemaining: isOverdue ? Math.abs(daysRemaining) : daysRemaining,
+		isOverdue,
+		reviewerResponse
+	};
 }
 
 /**
@@ -465,58 +513,64 @@ export function getReviewerSpecificDeadline(paper: Paper, reviewerId: string) {
  * @returns Enhanced time description object
  */
 export function getEnhancedTimeDescription(timeInfo: CorrectionTimeInfo) {
-    if (!timeInfo.hasDeadline || timeInfo.daysRemaining === null || timeInfo.hoursRemaining === null) {
-        return null;
-    }
-    
-    const { daysRemaining, hoursRemaining, isOverdue, deadlineDate } = timeInfo;
-    
-    let status: 'overdue' | 'urgent' | 'warning' | 'good' = 'good';
-    let icon = '✅';
-    let description = '';
-    
-    if (isOverdue) {
-        status = 'overdue';
-        icon = '🚨';
-        if (daysRemaining > 1) {
-            description = `Deadline exceeded by ${daysRemaining} days`;
-        } else {
-            description = `Deadline exceeded by ${hoursRemaining} hours`;
-        }
-    } else if (daysRemaining <= 1) {
-        status = 'urgent';
-        icon = '⚡';
-        if (hoursRemaining <= 24) {
-            description = `Only ${hoursRemaining} hours remaining`;
-        } else {
-            description = `Less than 1 day remaining`;
-        }
-    } else if (daysRemaining <= 3) {
-        status = 'warning';
-        icon = '⚠️';
-        description = `${daysRemaining} days remaining`;
-    } else {
-        status = 'good';
-        icon = '📅';
-        description = `${daysRemaining} days remaining`;
-    }
-    
-    const deadlineFormatted = deadlineDate ? deadlineDate.toLocaleDateString('en-US', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-    }) : '';
-    
-    const result = {
-        status,
-        icon,
-        description,
-        deadlineFormatted,
-        daysRemaining,
-        hoursRemaining,
-        isOverdue
-    };
-    
-    return result;
+	if (
+		!timeInfo.hasDeadline ||
+		timeInfo.daysRemaining === null ||
+		timeInfo.hoursRemaining === null
+	) {
+		return null;
+	}
+
+	const { daysRemaining, hoursRemaining, isOverdue, deadlineDate } = timeInfo;
+
+	let status: 'overdue' | 'urgent' | 'warning' | 'good' = 'good';
+	let icon = '✅';
+	let description = '';
+
+	if (isOverdue) {
+		status = 'overdue';
+		icon = '🚨';
+		if (daysRemaining > 1) {
+			description = `Deadline exceeded by ${daysRemaining} days`;
+		} else {
+			description = `Deadline exceeded by ${hoursRemaining} hours`;
+		}
+	} else if (daysRemaining <= 1) {
+		status = 'urgent';
+		icon = '⚡';
+		if (hoursRemaining <= 24) {
+			description = `Only ${hoursRemaining} hours remaining`;
+		} else {
+			description = `Less than 1 day remaining`;
+		}
+	} else if (daysRemaining <= 3) {
+		status = 'warning';
+		icon = '⚠️';
+		description = `${daysRemaining} days remaining`;
+	} else {
+		status = 'good';
+		icon = '📅';
+		description = `${daysRemaining} days remaining`;
+	}
+
+	const deadlineFormatted = deadlineDate
+		? deadlineDate.toLocaleDateString('en-US', {
+				weekday: 'long',
+				year: 'numeric',
+				month: 'long',
+				day: 'numeric'
+			})
+		: '';
+
+	const result = {
+		status,
+		icon,
+		description,
+		deadlineFormatted,
+		daysRemaining,
+		hoursRemaining,
+		isOverdue
+	};
+
+	return result;
 }

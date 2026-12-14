@@ -30,5 +30,6 @@ import { messageFeedSchema } from '../schemas/MessageFeedSchema';
 
 export interface IMessageFeed extends Omit<MessageFeed, 'id'>, Document {} // Omit to avoid conflict
 
-const MessageFeeds = mongoose.models.MessageFeed || mongoose.model<IMessageFeed>('MessageFeed', messageFeedSchema);
+const MessageFeeds =
+	mongoose.models.MessageFeed || mongoose.model<IMessageFeed>('MessageFeed', messageFeedSchema);
 export default MessageFeeds;

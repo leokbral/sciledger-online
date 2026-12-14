@@ -2,3 +2,6 @@
 pnpm-lock.yaml
 package-lock.json
 yarn.lock
+
+# PDF article templates are sent byte-for-byte to Chromium; reformatting them changes the PDFs.
+/src/lib/server/pdf/*.html

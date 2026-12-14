@@ -54,7 +54,15 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			);
 		}
 
-		if (!mainAuthor || !correspondingAuthor || !title || !abstract || !keywords || !pdfUrl || !submittedBy) {
+		if (
+			!mainAuthor ||
+			!correspondingAuthor ||
+			!title ||
+			!abstract ||
+			!keywords ||
+			!pdfUrl ||
+			!submittedBy
+		) {
 			return json({ error: 'Todos os campos são obrigatórios.' }, { status: 400 });
 		}
 

@@ -3,7 +3,7 @@ import { NotificationSchema } from '../schemas/NotificationSchema';
 import type { Notification } from '$lib/types/Notification';
 
 export interface INotification extends Omit<Notification, '_id'> {
-	map(arg0: (n: Notification) => Notification): import("../../types/Notification").Notification[];
+	map(arg0: (n: Notification) => Notification): import('../../types/Notification').Notification[];
 }
 
 import type { Document } from 'mongoose';
@@ -13,7 +13,9 @@ const cachedNotificationModel = mongoose.models.Notification as
 	| undefined;
 
 if (cachedNotificationModel) {
-	const typePath = cachedNotificationModel.schema.path('type') as { enumValues?: string[] } | undefined;
+	const typePath = cachedNotificationModel.schema.path('type') as
+		| { enumValues?: string[] }
+		| undefined;
 	const enumValues = Array.isArray(typePath?.enumValues) ? typePath.enumValues : [];
 	const isOutdatedSchema =
 		!cachedNotificationModel.schema.path('title') ||

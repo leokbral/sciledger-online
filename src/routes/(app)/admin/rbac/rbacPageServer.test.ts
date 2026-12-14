@@ -47,14 +47,17 @@ describe('admin user login dates', () => {
 		setUsers([]);
 	});
 
-	it.each([null, { id: 'ordinary-user' }])('hides login history without permission: %j', async (user) => {
-		mocks.authorize.mockResolvedValue({ allowed: false });
-		const result = await loadFor(user);
-		expect(result.authorized).toBe(false);
-		expect(result.users).toEqual([]);
-		expect(mocks.users).not.toHaveBeenCalled();
-		expect(mocks.aggregate).not.toHaveBeenCalled();
-	});
+	it.each([null, { id: 'ordinary-user' }])(
+		'hides login history without permission: %j',
+		async (user) => {
+			mocks.authorize.mockResolvedValue({ allowed: false });
+			const result = await loadFor(user);
+			expect(result.authorized).toBe(false);
+			expect(result.users).toEqual([]);
+			expect(mocks.users).not.toHaveBeenCalled();
+			expect(mocks.aggregate).not.toHaveBeenCalled();
+		}
+	);
 
 	it('returns persisted dates, historical session logins and null for missing history', async () => {
 		const recordedDate = new Date('2026-10-02T12:00:00Z');
@@ -69,7 +72,9 @@ describe('admin user login dates', () => {
 		const result = await loadFor({ id: 'admin' });
 
 		expect(result.users.map((user: any) => user.lastLoginAt)).toEqual([
-			recordedDate.toISOString(), historicalDate.toISOString(), null
+			recordedDate.toISOString(),
+			historicalDate.toISOString(),
+			null
 		]);
 		expect(mocks.aggregate).toHaveBeenCalledWith([
 			{ $match: { userId: { $in: ['legacy', 'legacy-db-id', 'unknown', 'unknown'] } } },

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	interface Props {
 		i: number;
 		item?: any;
@@ -11,7 +12,7 @@
 	<div class="grid grid-cols-1 gap-2 min-w-[160px]">
 		<article>
 			<p>
-				{@html item.description}
+				<SafeHtml html={item.description} />
 			</p>
 		</article>
 		<button id="wont-close" class="btn variant-filled-error min-w-[128px]">#wont-close</button>
@@ -43,7 +44,7 @@
 	<section class="text-white px-8 space-y-4">
 		<article>
 			<p>
-				{@html item.description}
+				<SafeHtml html={item.description} />
 			</p>
 		</article>
 	</section>

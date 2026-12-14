@@ -21,8 +21,7 @@
 				});
 
 				const result = await response.json();
-				if (result.success) {
-				} else {
+				if (!result.success) {
 					console.error('Upload failed:', result.error);
 				}
 			} catch (error) {
@@ -33,6 +32,5 @@
 </script>
 
 <input type="file" accept=".pdf" onchange={handleFileChange} />
-
 
 <button class="btn preset-filled-primary-500" onclick={uploadFile}>Upload</button>

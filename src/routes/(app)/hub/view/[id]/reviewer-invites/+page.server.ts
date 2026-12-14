@@ -10,10 +10,7 @@ import {
 	getEffectiveHubMemberForUser,
 	resolveEffectiveHubRoles
 } from '$lib/server/authorization/effectiveHubRoles';
-import {
-	getIdAliases,
-	serializeReviewInvitations
-} from '$lib/server/reviewInvitations';
+import { getIdAliases, serializeReviewInvitations } from '$lib/server/reviewInvitations';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	await start_mongo();
@@ -82,7 +79,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		...invitation,
 		paper: invitation.paper ? sanitizePaper(invitation.paper) : null,
 		duplicateOfInvitation: invitation.duplicateOf
-			? invitationsById.get(invitation.duplicateOf) ?? null
+			? (invitationsById.get(invitation.duplicateOf) ?? null)
 			: null
 	}));
 

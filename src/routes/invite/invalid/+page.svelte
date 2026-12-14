@@ -18,7 +18,8 @@
 			{message}
 		</p>
 		<p class="mt-4 text-sm text-surface-500">
-			If you believe this is a mistake, check whether a newer invitation was sent and use the latest link, or request a new invitation from the hub manager.
+			If you believe this is a mistake, check whether a newer invitation was sent and use the latest
+			link, or request a new invitation from the hub manager.
 		</p>
 		<div class="mt-6">
 			<a href="/" class="btn preset-filled-primary-500">Go to Home</a>

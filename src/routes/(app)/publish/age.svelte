@@ -38,8 +38,7 @@
 				});
 
 				const result = await response.json();
-				if (result.success) {
-				} else {
+				if (!result.success) {
 					console.error('Upload failed:', result.error);
 				}
 			} catch (error) {

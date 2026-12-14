@@ -1,10 +1,8 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	// import { type ModalSettings } from '@skeletonlabs/skeleton-svelte';
-	import Abstract from '$lib/components/hope/Abstract.svelte';
-	import PaperList from '$lib/PaperList/index.svelte';
 	import type { Paper } from '$lib/types/Paper';
 	import { Avatar } from '@skeletonlabs/skeleton-svelte';
-	import { writable } from 'svelte/store';
 
 	interface Props {
 		papersData: any;
@@ -12,29 +10,9 @@
 		user: any;
 	}
 
-	let { papersData, rota = '', user }: Props = $props();
+	let { papersData, rota = '' }: Props = $props();
 	// const modalStore = getModalStore();
 	const papers: Paper[] = papersData.papersData[0];
-
-	let tabSet: number = 0;
-
-	// ------------------------FILTROS------------------------
-	// Stores para os filtros
-	const minPrice = writable<number | null>(null);
-	const maxPrice = writable<number | null>(null);
-	const numberOfReviewers = writable<number | null>(null);
-
-	// Função para aplicar os filtros
-	const applyFilters = () => {
-		// Aqui você pode chamar uma API ou filtrar os dados localmente
-	};
-
-	let modalData = user;
-	let classes = 'bg-linear-to-b from-indigo-500 via-purple-500 to-pink-500 text-white';
-
-	function closeModal(event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
-		throw new Error('Function not implemented.');
-	}
 </script>
 
 <div class="container mx-auto p-4">
@@ -145,7 +123,7 @@
 										class="hover:text-primary-600 transition-colors"
 										data-sveltekit-reload
 									>
-										{@html paper.title}
+										<SafeHtml html={paper.title} mode="inline" />
 									</a>
 								</h3>
 
@@ -243,7 +221,7 @@
 
 								{#if paper.abstract}
 									<div class="text-gray-700 mt-6 line-clamp-2 prose-sm">
-										{@html paper.abstract}
+										<SafeHtml html={paper.abstract} />
 									</div>
 								{/if}
 							</div>

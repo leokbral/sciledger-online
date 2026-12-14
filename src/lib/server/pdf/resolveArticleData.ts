@@ -191,7 +191,9 @@ async function resolveCitations(citations: unknown): Promise<string[]> {
 		)
 		.toArray();
 
-	const byId = new Map<string, any>(cited.map((doc: any) => [String(doc.id ?? doc._id), doc] as [string, any]));
+	const byId = new Map<string, any>(
+		cited.map((doc: any) => [String(doc.id ?? doc._id), doc] as [string, any])
+	);
 
 	return ids
 		.map((id) => byId.get(id))
@@ -225,7 +227,8 @@ async function gridFsImageDataUri(id: unknown): Promise<string> {
 		const files = await bucket.find({ 'metadata.id': key }).limit(1).toArray();
 		if (!files.length) return '';
 		const chunks: Uint8Array[] = [];
-		for await (const chunk of bucket.openDownloadStream(files[0]._id)) chunks.push(chunk as Uint8Array);
+		for await (const chunk of bucket.openDownloadStream(files[0]._id))
+			chunks.push(chunk as Uint8Array);
 		return `data:${(files[0] as { contentType?: string }).contentType || 'image/png'};base64,${Buffer.concat(chunks).toString('base64')}`;
 	} catch {
 		return '';
@@ -251,7 +254,9 @@ export async function resolveArticleTokens(
 	// corpo: primeiro a estrutura (classes do template), depois as imagens.
 	// As citações [N] são resolvidas depois, dentro do Chromium — ver
 	// enhanceReferencesInPage.ts.
-	const normalized = normalizeArticleHtml(String(paper?.content ?? ''), { title: String(paper?.title ?? '') });
+	const normalized = normalizeArticleHtml(String(paper?.content ?? ''), {
+		title: String(paper?.title ?? '')
+	});
 	const inlined = await inlineArticleImages(normalized.body);
 
 	const fromCitations = await resolveCitations(paper?.citations);
@@ -280,9 +285,7 @@ export async function resolveArticleTokens(
 	const watermarkConfig = (hub.record?.publicationWatermark ?? {}) as Record<string, unknown>;
 	const hubLogo =
 		watermarkConfig.mode === 'logo' ? await gridFsImageDataUri(hub.record?.logoUrl) : '';
-	tokens.WATERMARK = buildHubWatermarkMarkup(
-		resolveHubWatermark(hub.record, hub.name, hubLogo)
-	);
+	tokens.WATERMARK = buildHubWatermarkMarkup(resolveHubWatermark(hub.record, hub.name, hubLogo));
 
 	const affiliationCount = new Set(
 		authors.flatMap((a) => (a.affiliations ?? []).map((x) => x.displayName || x.organization || ''))

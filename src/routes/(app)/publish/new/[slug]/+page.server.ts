@@ -20,7 +20,10 @@ function getReferenceId(value: any): string {
 async function loadKnownAffiliations(userId: string) {
 	if (!userId) return [];
 
-	const papers = await Papers.find({ 'authorAffiliations.userId': userId }, { authorAffiliations: 1 })
+	const papers = await Papers.find(
+		{ 'authorAffiliations.userId': userId },
+		{ authorAffiliations: 1 }
+	)
 		.sort({ updatedAt: -1 })
 		.limit(50)
 		.lean()
@@ -52,8 +55,10 @@ export async function load({ locals, params }) {
 
 		// Verificar se o usuário tem permissão para editar este paper
 		const userId = locals.user.id;
-		const canEdit = getReferenceId(paper.mainAuthor) === userId ||
-			(Array.isArray(paper.coAuthors) && paper.coAuthors.some((author: any) => getReferenceId(author) === userId)) ||
+		const canEdit =
+			getReferenceId(paper.mainAuthor) === userId ||
+			(Array.isArray(paper.coAuthors) &&
+				paper.coAuthors.some((author: any) => getReferenceId(author) === userId)) ||
 			getReferenceId(paper.correspondingAuthor) === userId;
 
 		if (!canEdit) {
@@ -76,7 +81,6 @@ export async function load({ locals, params }) {
 		throw error(500, 'Internal server error');
 	}
 }
-
 
 export const actions = {
 	default: async ({ locals /* , params, request */ }) => {

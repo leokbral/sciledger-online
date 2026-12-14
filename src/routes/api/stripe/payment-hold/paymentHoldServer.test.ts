@@ -6,7 +6,12 @@ const mocks = vi.hoisted(() => {
 		code: string;
 		details?: Record<string, unknown>;
 
-		constructor(message: string, status = 400, code = 'payment_error', details?: Record<string, unknown>) {
+		constructor(
+			message: string,
+			status = 400,
+			code = 'payment_error',
+			details?: Record<string, unknown>
+		) {
 			super(message);
 			this.status = status;
 			this.code = code;
@@ -105,7 +110,11 @@ describe('POST /api/stripe/payment-hold', () => {
 
 	it('returns domain authorization errors from the payment service', async () => {
 		mocks.createPaperPaymentIntent.mockRejectedValue(
-			new mocks.PaymentDomainError('You cannot manage payment for this paper.', 403, 'paper_payment_forbidden')
+			new mocks.PaymentDomainError(
+				'You cannot manage payment for this paper.',
+				403,
+				'paper_payment_forbidden'
+			)
 		);
 		const { POST } = await import('./+server');
 

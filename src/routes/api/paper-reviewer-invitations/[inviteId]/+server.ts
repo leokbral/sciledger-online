@@ -93,7 +93,8 @@ export const POST: RequestHandler = async ({ params, request, locals }) => {
 			if (!paymentGate.allowed) {
 				return json(
 					{
-						error: 'Captured payment is required before accepting review invitations for this paper.',
+						error:
+							'Captured payment is required before accepting review invitations for this paper.',
 						code: 'payment_required',
 						paymentState: paymentGate.state,
 						paymentPolicy: paymentGate.policy,

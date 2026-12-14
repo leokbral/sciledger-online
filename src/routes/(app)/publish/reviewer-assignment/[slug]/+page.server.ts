@@ -32,9 +32,7 @@ function getIdAliases(value: unknown): string[] {
 		toString?: () => string;
 	};
 
-	const aliases = [candidate.id, candidate._id]
-		.filter(Boolean)
-		.map((alias) => String(alias));
+	const aliases = [candidate.id, candidate._id].filter(Boolean).map((alias) => String(alias));
 
 	const stringified = candidate.toString?.();
 	if (stringified && stringified !== '[object Object]') {
@@ -86,9 +84,9 @@ export async function load({ locals, params }) {
 	const userId = locals.user.id;
 
 	const paperDoc = await Papers.findOne({ id: params.slug }, {})
-		.populate("authors")
-		.populate("mainAuthor")
-		.populate("coAuthors")
+		.populate('authors')
+		.populate('mainAuthor')
+		.populate('coAuthors')
 		.populate({
 			path: 'hubId',
 			populate: {
@@ -184,7 +182,7 @@ export async function load({ locals, params }) {
 	const assignmentLockedForAuthor =
 		isAuthor &&
 		(Boolean(paperDoc.hubId) || Boolean((paperDoc as any).isLinkedToHub)) &&
-		(['in review', 'needing corrections'].includes(paperStatus)) &&
+		['in review', 'needing corrections'].includes(paperStatus) &&
 		!canManageHub;
 
 	return {

@@ -55,10 +55,7 @@ describe('3 - a fourth affiliation', () => {
 	});
 
 	it('is rejected no matter which author on the paper carries it', () => {
-		const { result } = save([
-			author('ada', [UFRN]),
-			author('grace', [UFRN, IMD, LAB, EXTRA])
-		]);
+		const { result } = save([author('ada', [UFRN]), author('grace', [UFRN, IMD, LAB, EXTRA])]);
 		expect(result.ok).toBe(false);
 		expect(result.message).toContain('grace');
 	});
@@ -226,10 +223,12 @@ describe('8 - authorization and server-side enforcement', () => {
 	it('keeps the existing paper.edit authorization ahead of any affiliation write', () => {
 		const authorizeAt = editServer.indexOf("authorize(user, 'paper.edit'");
 		// the call site, not the import line at the top of the file
-		const affiliationAt = editServer.indexOf('validateAuthorAffiliationLimits(normalizedAuthorAffiliations)');
+		const affiliationAt = editServer.indexOf(
+			'validateAuthorAffiliationLimits(normalizedAuthorAffiliations)'
+		);
 		expect(authorizeAt).toBeGreaterThan(-1);
 		expect(affiliationAt).toBeGreaterThan(authorizeAt);
-		expect(editServer).toContain("{ status: 403 }");
+		expect(editServer).toContain('{ status: 403 }');
 	});
 
 	it('reuses the existing authorization service rather than adding another one', () => {

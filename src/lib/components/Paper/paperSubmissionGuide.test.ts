@@ -2,10 +2,11 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
+// Prettier wraps long text, so compare with whitespace collapsed.
 const guideSource = readFileSync(
 	fileURLToPath(new URL('./PaperSubmissionGuide.svelte', import.meta.url)),
 	'utf8'
-);
+).replace(/\s+/g, ' ');
 
 const helpPageSource = readFileSync(
 	fileURLToPath(new URL('../../../routes/(app)/help/how-to-submit/+page.svelte', import.meta.url)),

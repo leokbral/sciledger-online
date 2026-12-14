@@ -34,7 +34,10 @@ export const POST: RequestHandler = async ({ request, params, locals }) => {
 			if (!locals.user) {
 				return json({ error: 'User not authenticated' }, { status: 401 });
 			}
-			if (typeof body.responseToReviewers !== 'string' || body.responseToReviewers.length > 100_000) {
+			if (
+				typeof body.responseToReviewers !== 'string' ||
+				body.responseToReviewers.length > 100_000
+			) {
 				return json({ error: 'Response to Reviewers must be text under 100 KB.' }, { status: 400 });
 			}
 			if (!Number.isSafeInteger(body.expectedVersion) || body.expectedVersion < 0) {
@@ -61,27 +64,49 @@ export const POST: RequestHandler = async ({ request, params, locals }) => {
 				return json({ responseToReviewers, version: currentVersion });
 			}
 			if (body.expectedVersion !== currentVersion) {
-				return json({
-					error: 'Response to Reviewers changed in another tab.',
-					responseToReviewers: paper.responseToReviewers || '',
-					version: currentVersion
-				}, { status: 409 });
+				return json(
+					{
+						error: 'Response to Reviewers changed in another tab.',
+						responseToReviewers: paper.responseToReviewers || '',
+						version: currentVersion
+					},
+					{ status: 409 }
+				);
 			}
-			const versionFilter = currentVersion === 0
-				? { $or: [{ responseToReviewersVersion: 0 }, { responseToReviewersVersion: { $exists: false } }] }
-				: { responseToReviewersVersion: currentVersion };
+			const versionFilter =
+				currentVersion === 0
+					? {
+							$or: [
+								{ responseToReviewersVersion: 0 },
+								{ responseToReviewersVersion: { $exists: false } }
+							]
+						}
+					: { responseToReviewersVersion: currentVersion };
 			const updatedPaper = await Papers.findOneAndUpdate(
-				{ id: params.slug, status: { $in: ['needing corrections', 'under correction'] }, ...versionFilter },
-				{ $set: { responseToReviewers, updatedAt: new Date().toISOString() }, $inc: { responseToReviewersVersion: 1 } },
+				{
+					id: params.slug,
+					status: { $in: ['needing corrections', 'under correction'] },
+					...versionFilter
+				},
+				{
+					$set: { responseToReviewers, updatedAt: new Date().toISOString() },
+					$inc: { responseToReviewersVersion: 1 }
+				},
 				{ new: true }
-			).select('responseToReviewers responseToReviewersVersion').lean().exec();
+			)
+				.select('responseToReviewers responseToReviewersVersion')
+				.lean()
+				.exec();
 			if (!updatedPaper) {
 				const latest = await Papers.findOne({ id: params.slug }).lean().exec();
-				return json({
-					error: 'Response to Reviewers changed in another tab or the paper left corrections.',
-					responseToReviewers: latest?.responseToReviewers || '',
-					version: latest?.responseToReviewersVersion ?? 0
-				}, { status: 409 });
+				return json(
+					{
+						error: 'Response to Reviewers changed in another tab or the paper left corrections.',
+						responseToReviewers: latest?.responseToReviewers || '',
+						version: latest?.responseToReviewersVersion ?? 0
+					},
+					{ status: 409 }
+				);
 			}
 			return json({
 				responseToReviewers: updatedPaper.responseToReviewers,

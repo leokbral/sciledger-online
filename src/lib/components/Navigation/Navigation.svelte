@@ -1,5 +1,4 @@
 <script lang="ts">
-
 	interface Props {
 		data: any;
 		pathname: string;
@@ -12,7 +11,7 @@
 
 <nav class="m-auto list-nav p-4">
 	<ul class="m-auto p-10 flex flex-col justify-center items-center lg:gap-3 z-2 md:ml-2">
-		{#each items as item, i}
+		{#each items as item}
 			<li>
 				<a
 					class:!preset-filled-primary-500={lastPathitem === item.name}

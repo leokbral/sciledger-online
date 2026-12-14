@@ -1,19 +1,17 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { AppBar, Navigation, Tabs } from '@skeletonlabs/skeleton-svelte';
+	import { AppBar, Navigation } from '@skeletonlabs/skeleton-svelte';
 	import Nav from '$lib/Nav.svelte';
 	import type { PageData } from './$types';
 	import { Toaster } from '@skeletonlabs/skeleton-svelte';
 	import { toaster } from '$lib/toaster-svelte';
-	
+
 	interface Props {
 		data: PageData;
 		children?: import('svelte').Snippet;
 	}
 
 	let { data, children }: Props = $props();
-
-
 
 	function toggleDarkMode() {
 		//document.documentElement.classList.toggle('dark');
@@ -65,21 +63,21 @@
 							href="/publish"
 							selected={page.url.pathname === '/publish'}
 							active="bg-transparent border-b-2 border-primary-500 rounded-none"
-							width='w-24'
+							width="w-24"
 						></Navigation.Tile>
 						<Navigation.Tile
 							label="Review"
 							href="/review"
 							selected={page.url.pathname === '/review'}
 							active="bg-transparent border-b-2 border-primary-500 rounded-none"
-							width='w-24'
+							width="w-24"
 						></Navigation.Tile>
 						<Navigation.Tile
 							label="Hub"
 							href="/hub"
 							selected={page.url.pathname === '/hub'}
 							active="bg-transparent border-b-2 border-primary-500 rounded-none"
-							width='w-24'
+							width="w-24"
 						></Navigation.Tile>
 						{#if data.isSuperAdmin}
 							<Navigation.Tile
@@ -88,7 +86,7 @@
 								selected={page.url.pathname.startsWith('/admin') &&
 									!page.url.pathname.startsWith('/admin/rbac')}
 								active="bg-transparent border-b-2 border-primary-500 rounded-none"
-								width='w-24'
+								width="w-24"
 							></Navigation.Tile>
 						{/if}
 						{#if data.canManageRbac}
@@ -97,7 +95,7 @@
 								href="/admin/rbac"
 								selected={page.url.pathname.startsWith('/admin/rbac')}
 								active="bg-transparent border-b-2 border-primary-500 rounded-none"
-								width='w-24'
+								width="w-24"
 							></Navigation.Tile>
 						{/if}
 						<Navigation.Tile
@@ -105,22 +103,23 @@
 							href="/help"
 							selected={page.url.pathname.startsWith('/help')}
 							active="bg-transparent border-b-2 border-primary-500 rounded-none"
-							width='w-24'
+							width="w-24"
 						></Navigation.Tile>
 						<Navigation.Tile
-						label="Policies"
-						href="/policies"
-						selected={page.url.pathname.startsWith('/policies')}
-						active="bg-transparent border-b-2 border-primary-500 rounded-none"
-						width='w-24'
-					></Navigation.Tile>					</Navigation.Bar>
+							label="Policies"
+							href="/policies"
+							selected={page.url.pathname.startsWith('/policies')}
+							active="bg-transparent border-b-2 border-primary-500 rounded-none"
+							width="w-24"
+						></Navigation.Tile>
+					</Navigation.Bar>
 				{:else}
 					<a href="/hub" class="btn preset-tonal-primary rounded-full px-4 text-sm">Explore Hubs</a>
 				{/if}
 				<span class="z-10!">
 					<button
 						aria-label="Toggle dark mode."
-						class="btn-icon hover:preset-tonal   "
+						class="btn-icon hover:preset-tonal"
 						title="Toggle dark mode."
 						data-lightswitch=""
 						onclick={toggleDarkMode}
@@ -150,11 +149,7 @@
 		{#if !data.user && !page.url.pathname.startsWith('/hub')}
 			<div class="banner bg-primary-900 p-8 text-surface-50">
 				<div class=" flex flex-col items-center gap-4 m-auto w-full">
-					<img
-						src="/brand/logo/sciledger-logo-dark.svg"
-						alt="SciLedger"
-						class="h-16 w-auto"
-					/>
+					<img src="/brand/logo/sciledger-logo-dark.svg" alt="SciLedger" class="h-16 w-auto" />
 					<p>Blockchain Based Open Science</p>
 					Consider rethinking your decision to invest substantial amounts
 				</div>
@@ -165,32 +160,22 @@
 	<div class="container mx-auto grid grid-cols-1 xl:grid-cols-[200px_minmax(0px,_1fr)_200px]">
 		<!-- Sidebar (Left) -->
 		<!-- NOTE: hidden in smaller screen sizes -->
-		<aside class="sticky top-0 col-span-1 hidden h-screen p-4 xl:block">
-			{#snippet sidebarLeft()}
-				L
-			{/snippet}
-		</aside>
+		<aside class="sticky top-0 col-span-1 hidden h-screen p-4 xl:block"></aside>
 		<!-- Main -->
 		<main class="col-span-1 space-y-4 p-4">
 			{@render children?.()}
 		</main>
 		<!-- Sidebar (Right) -->
 		<!-- NOTE: hidden in smaller screen sizes -->
-		<aside class="sticky top-0 col-span-1 hidden h-screen p-4 xl:block">
-			{#snippet sidebarRight()}
-				R
-			{/snippet}
-		</aside>
+		<aside class="sticky top-0 col-span-1 hidden h-screen p-4 xl:block"></aside>
 	</div>
 	<!-- Footer -->
 	<footer class="mt-8 border-t border-primary-700 bg-primary-500 p-4 text-primary-contrast-500">
 		<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-			<div class="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
-				<img
-					src="/brand/logo/sciledger-logo-dark.svg"
-					alt="SciLedger"
-					class="h-7 w-auto"
-				/>
+			<div
+				class="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left"
+			>
+				<img src="/brand/logo/sciledger-logo-dark.svg" alt="SciLedger" class="h-7 w-auto" />
 				<p class="text-xs opacity-90">© 2026 • All rights reserved.</p>
 			</div>
 		</div>

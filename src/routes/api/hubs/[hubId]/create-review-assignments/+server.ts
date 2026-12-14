@@ -49,7 +49,7 @@ export const POST: RequestHandler = async ({ params, locals }) => {
 		const ReviewAssignment = (await import('$lib/db/models/ReviewAssignment')).default;
 
 		// Buscar todos os papers deste hub
-		const papers = await Papers.find({ 
+		const papers = await Papers.find({
 			hubId: hubId,
 			reviewers: { $exists: true, $ne: [] }
 		}).lean();
@@ -111,10 +111,15 @@ export const POST: RequestHandler = async ({ params, locals }) => {
 								actorId,
 								recipients,
 								entityType: 'review',
-								entityId: normalizeId(reviewAssignment.id) || normalizeId(reviewAssignment._id) || assignmentId,
+								entityId:
+									normalizeId(reviewAssignment.id) ||
+									normalizeId(reviewAssignment._id) ||
+									assignmentId,
 								metadata: {
 									reviewAssignmentId:
-										normalizeId(reviewAssignment.id) || normalizeId(reviewAssignment._id) || assignmentId,
+										normalizeId(reviewAssignment.id) ||
+										normalizeId(reviewAssignment._id) ||
+										assignmentId,
 									paperId: String(paper.id),
 									paperTitle: paper.title || 'Untitled paper',
 									hubId,

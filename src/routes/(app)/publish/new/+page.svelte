@@ -15,7 +15,7 @@
 
 	let hubId = $derived(data.submissionHub?.id);
 
-	async function savePaper( store: any) {
+	async function savePaper(store: any) {
 		const paper = {
 			...store,
 			...(hubId && { hubId, isLinkedToHub: true })
@@ -39,12 +39,11 @@
 				alert(`Issue! ${JSON.stringify(response)}`);
 			}
 		} catch (error) {
+			console.error('Failed to save paper:', error);
 			alert('An error occurred. Please try again.');
-		} finally {
 		}
 	}
 </script>
-
 
 <!-- <Publisher
 	article={{
@@ -93,13 +92,19 @@
 	authorsOptions={userProfiles}
 /> -->
 
-
 <div class="mb-4 rounded-lg border-l-4 border-blue-500 bg-blue-50 p-4">
 	<p class="text-sm text-blue-900">
 		Need help with submission?
-		<a class="font-semibold underline hover:opacity-80" href="/help/how-to-submit">Read the guide: How to Submit</a>
+		<a class="font-semibold underline hover:opacity-80" href="/help/how-to-submit"
+			>Read the guide: How to Submit</a
+		>
 	</p>
 </div>
 
-<PaperPublishPage author={data.user} authorsOptions={userProfiles} {savePaper} submissionHub={data.submissionHub} />
+<PaperPublishPage
+	author={data.user}
+	authorsOptions={userProfiles}
+	{savePaper}
+	submissionHub={data.submissionHub}
+/>
 <!-- <PaperPublishPage on:savePaper={hdlSavePaper} author={data.user} authorsOptions={userProfiles} /> -->

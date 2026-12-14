@@ -28,9 +28,7 @@ describe('PaperPublishPage author invitations', () => {
 		// Asserted against code, not prose: the comment explaining the old
 		// behaviour legitimately names it, and matching that would fail for the
 		// wrong reason.
-		const code = pageSource
-			.replace(/\/\*[\s\S]*?\*\//g, '')
-			.replace(/(^|\n)\s*\/\/.*/g, '');
+		const code = pageSource.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\n)\s*\/\/.*/g, '');
 
 		expect(code).not.toMatch(/tempPassword/);
 		expect(code).not.toMatch(/passwordInfo/);

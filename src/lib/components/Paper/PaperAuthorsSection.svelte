@@ -63,10 +63,7 @@
 		return authors;
 	}
 
-	function getPaperAuthorSnapshot(
-		paperData: any,
-		author: any
-	): PaperAuthorSnapshot {
+	function getPaperAuthorSnapshot(paperData: any, author: any): PaperAuthorSnapshot {
 		const storedSnapshots = normalizeAuthorSnapshots(paperData?.authorAffiliations);
 		const matchedSnapshot = storedSnapshots.find((snapshot) =>
 			authorSnapshotMatchesReference(snapshot, author)
@@ -84,10 +81,9 @@
 			...matchedSnapshot,
 			name: matchedSnapshot?.name || profileSnapshot.name,
 			orcid: matchedSnapshot?.orcid || profileSnapshot.orcid,
-			affiliations:
-				matchedSnapshot?.affiliations?.length
-					? matchedSnapshot.affiliations
-					: profileSnapshot.affiliations || [],
+			affiliations: matchedSnapshot?.affiliations?.length
+				? matchedSnapshot.affiliations
+				: profileSnapshot.affiliations || [],
 			isCorresponding
 		};
 	}
@@ -137,17 +133,24 @@
 				{@const snapshot = item.snapshot}
 				{@const displayName = snapshot.name || getDisplayName(author)}
 				{@const profileUrl = getProfileUrl(author)}
-				{@const affiliationMarks = formatAffiliationIndexes(authorData.authorAffiliationIndexes[index] ?? [])}
+				{@const affiliationMarks = formatAffiliationIndexes(
+					authorData.authorAffiliationIndexes[index] ?? []
+				)}
 				{@const metaLine = getAuthorMetaLine(snapshot)}
 
 				<article class="paper-export-author min-w-0 py-1.5">
 					<div class="flex items-start gap-3">
-						<div class="paper-export-author-avatar h-9 w-9 flex-shrink-0 overflow-hidden rounded-full bg-white ring-1 ring-slate-200">
+						<div
+							class="paper-export-author-avatar h-9 w-9 flex-shrink-0 overflow-hidden rounded-full bg-white ring-1 ring-slate-200"
+						>
 							{#if author?.profilePictureUrl}
 								<Avatar src={author.profilePictureUrl} name={displayName} size="w-9" />
 							{:else}
-								<div class="flex h-full w-full items-center justify-center bg-slate-100 text-slate-500">
-									<span class="text-[11px] font-semibold uppercase">{getInitials(displayName)}</span>
+								<div
+									class="flex h-full w-full items-center justify-center bg-slate-100 text-slate-500"
+								>
+									<span class="text-[11px] font-semibold uppercase">{getInitials(displayName)}</span
+									>
 								</div>
 							{/if}
 						</div>
@@ -174,7 +177,9 @@
 										{/if}
 									</a>
 								{:else}
-									<span class="block break-words text-[15px] font-medium leading-snug text-slate-800">
+									<span
+										class="block break-words text-[15px] font-medium leading-snug text-slate-800"
+									>
 										{displayName}
 										{#if affiliationMarks}
 											<sup class="ml-0.5 text-[10px] leading-none">{affiliationMarks}</sup>
@@ -198,7 +203,9 @@
 							{/if}
 
 							{#if metaLine}
-								<p class="paper-export-author-meta mt-1 break-words text-xs leading-5 text-slate-500">
+								<p
+									class="paper-export-author-meta mt-1 break-words text-xs leading-5 text-slate-500"
+								>
 									{metaLine}
 								</p>
 							{/if}

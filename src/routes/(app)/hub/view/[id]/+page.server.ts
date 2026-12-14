@@ -342,7 +342,6 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 					reviewerId: String(invite?.reviewerId || invite?.reviewer || '').trim()
 				}))
 				.filter((invite) => invite.paperId && invite.reviewerId);
-		} else {
 		}
 
 		// Buscar convites pendentes para o usuário neste hub

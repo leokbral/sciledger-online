@@ -138,9 +138,7 @@
 				{#if showSubmit}
 					<div class="flex shrink-0 justify-end border-t border-surface-100 px-4 py-3">
 						<a
-							href={loggedIn
-								? hubSubmissionHref(hubId(hub))
-								: '/login'}
+							href={loggedIn ? hubSubmissionHref(hubId(hub)) : '/login'}
 							class="btn preset-filled-primary-500 rounded-full px-4 py-2 text-sm font-medium text-white"
 							>Submit a paper</a
 						>

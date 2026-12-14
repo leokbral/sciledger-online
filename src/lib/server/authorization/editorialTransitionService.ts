@@ -176,7 +176,11 @@ export async function transitionPaperStatus(input: TransitionPaperStatusInput) {
 
 	const definition = EDITORIAL_TRANSITIONS[input.action];
 	if (!definition) {
-		throw new EditorialTransitionError(`Transicao editorial desconhecida: ${input.action}`, 400, 'unknown_transition');
+		throw new EditorialTransitionError(
+			`Transicao editorial desconhecida: ${input.action}`,
+			400,
+			'unknown_transition'
+		);
 	}
 
 	if (!definition.from.includes(input.expectedStatus)) {
@@ -212,7 +216,11 @@ export async function transitionPaperStatus(input: TransitionPaperStatusInput) {
 			);
 
 			if (!authorization.allowed) {
-				throw new EditorialTransitionError('Permissao insuficiente para esta acao editorial.', 403, authorization.reason ?? 'forbidden');
+				throw new EditorialTransitionError(
+					'Permissao insuficiente para esta acao editorial.',
+					403,
+					authorization.reason ?? 'forbidden'
+				);
 			}
 
 			roleKeys = authorization.roleKeys;

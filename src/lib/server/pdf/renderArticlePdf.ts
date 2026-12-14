@@ -41,9 +41,18 @@ const VARIANTS: Record<TemplateVariant, VariantCfg> = {
 	// clássico: margens laterais normais
 	v1: { template: tplV1, margin: { top: '20mm', bottom: '18mm', left: '17mm', right: '17mm' } },
 	// modernos: laterais 0 por causa do full-bleed
-	'v2-1col': { template: tplV2One, margin: { top: '12mm', bottom: '14.5mm', left: '0mm', right: '0mm' } },
-	'v2-2col': { template: tplV2Two, margin: { top: '12mm', bottom: '14.5mm', left: '0mm', right: '0mm' } },
-	'v3-1col': { template: tplV3One, margin: { top: '12mm', bottom: '14.5mm', left: '0mm', right: '0mm' } }
+	'v2-1col': {
+		template: tplV2One,
+		margin: { top: '12mm', bottom: '14.5mm', left: '0mm', right: '0mm' }
+	},
+	'v2-2col': {
+		template: tplV2Two,
+		margin: { top: '12mm', bottom: '14.5mm', left: '0mm', right: '0mm' }
+	},
+	'v3-1col': {
+		template: tplV3One,
+		margin: { top: '12mm', bottom: '14.5mm', left: '0mm', right: '0mm' }
+	}
 };
 
 function svgDataUri(svg: string) {
@@ -66,7 +75,10 @@ export function fillTemplate(tpl: string, tokens: ArticleTokens): string {
 }
 
 /** HTML final de uma variante, já preenchido. Útil para depurar sem gerar PDF. */
-export function renderTemplateHtml(tokens: ArticleTokens, variant: TemplateVariant = 'v3-1col'): string {
+export function renderTemplateHtml(
+	tokens: ArticleTokens,
+	variant: TemplateVariant = 'v3-1col'
+): string {
 	return fillTemplate(VARIANTS[variant].template, tokens);
 }
 

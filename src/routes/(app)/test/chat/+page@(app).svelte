@@ -57,43 +57,12 @@
 			color: 'preset-tonal-primary'
 		}
 	]);
-	let currentMessage = '';
 	let tempMessage = $state('');
 
-	// For some reason, eslint thinks ScrollBehavior is undefined...
-	// eslint-disable-next-line no-undef
 	function scrollChatBottom(behavior?: ScrollBehavior): void {
 		if (!elemChat) return;
 		elemChat.scrollTo({ top: elemChat.scrollHeight, behavior });
 	}
-
-	function getCurrentTimestamp(): string {
-		return new Date().toLocaleString('en-US', { hour: 'numeric', minute: 'numeric', hour12: true });
-	}
-
-	function addMessage(): void {
-		const newMessage = {
-			id: messageFeed.length,
-			host: true,
-			avatar: 48,
-			name: 'Jane',
-			timestamp: `Today @ ${getCurrentTimestamp()}`,
-			message: currentMessage,
-			color: 'preset-tonal-primary'
-		};
-		// Update the message feed
-		messageFeed = [...messageFeed, newMessage];
-
-		// Clear prompt
-		currentMessage = '';
-		// Smooth scroll to bottom
-		// Timeout prevents race condition
-		setTimeout(() => {
-			scrollChatBottom('smooth');
-		}, 0);
-	}
-
-	
 
 	// When DOM mounted, scroll to bottom
 	onMount(() => {
@@ -110,7 +79,11 @@
 				{#each messageFeed as bubble}
 					{#if bubble.host === true}
 						<div class="grid grid-cols-[auto_1fr] gap-2">
-							<Avatar src="https://i.pravatar.cc/?img={bubble.avatar}" name={bubble.name} size="w-12" />
+							<Avatar
+								src="https://i.pravatar.cc/?img={bubble.avatar}"
+								name={bubble.name}
+								size="w-12"
+							/>
 							<div class="card p-4 preset-tonal rounded-tl-none space-y-2">
 								<header class="flex justify-between items-center">
 									<p class="font-bold">{bubble.name}</p>
@@ -128,14 +101,17 @@
 								</header>
 								<p>{bubble.message}</p>
 							</div>
-							<Avatar src="https://i.pravatar.cc/?img={bubble.avatar}" name={bubble.name} size="w-12" />
+							<Avatar
+								src="https://i.pravatar.cc/?img={bubble.avatar}"
+								name={bubble.name}
+								size="w-12"
+							/>
 						</div>
 					{/if}
 				{/each}
 			</section>
 			<!-- Prompt -->
 			<section class="border-t border-surface-500/30 p-4">
-				
 				<textarea
 					bind:value={tempMessage}
 					class="ring-0 w-full h-auto"
@@ -143,7 +119,6 @@
 					id="prompt"
 					placeholder="Write a message..."
 				></textarea>
-				
 			</section>
 		</div>
 	</div>

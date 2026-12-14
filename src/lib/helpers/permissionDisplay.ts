@@ -138,7 +138,7 @@ export function getRoleCapabilityProfile(role: {
 	description?: string | null;
 	permissions?: string[] | null;
 }) {
-	const roleKey = role.key ? ROLE_PROFILE_ALIASES[role.key] ?? role.key : '';
+	const roleKey = role.key ? (ROLE_PROFILE_ALIASES[role.key] ?? role.key) : '';
 	const standardProfile = STANDARD_ROLE_CAPABILITY_PROFILES[roleKey];
 	if (standardProfile) return standardProfile;
 

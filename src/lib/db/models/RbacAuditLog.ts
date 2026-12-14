@@ -16,7 +16,6 @@ export interface IRbacAuditLog extends mongoose.Document {
 }
 
 const RbacAuditLog =
-	mongoose.models.RbacAuditLog ||
-	mongoose.model<IRbacAuditLog>('RbacAuditLog', RbacAuditLogSchema);
+	mongoose.models.RbacAuditLog || mongoose.model<IRbacAuditLog>('RbacAuditLog', RbacAuditLogSchema);
 
 export default RbacAuditLog;

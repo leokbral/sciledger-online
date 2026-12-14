@@ -238,7 +238,9 @@ export async function authorize(
 	const rolesByScopeKey = await loadInheritedRoles(directlyAssignedRoles, options);
 	const permittedRoleScopeKeys = new Set(
 		directlyAssignedRoles
-			.filter((role: any) => roleGrantsPermissionThroughHierarchy(role, permission, rolesByScopeKey))
+			.filter((role: any) =>
+				roleGrantsPermissionThroughHierarchy(role, permission, rolesByScopeKey)
+			)
 			.map((role: any) => roleScopeKey(role.scopeType, role.scopeId, String(role.key)))
 	);
 	const permittedRoleKeys = [

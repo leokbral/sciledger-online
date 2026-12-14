@@ -48,11 +48,13 @@ function imageExtension(contentType: string) {
 }
 
 function safeBaseName(filename: string) {
-	return filename
-		.replace(/\.[^.]+$/, '')
-		.replace(/[^a-z0-9_-]+/gi, '-')
-		.replace(/^-+|-+$/g, '')
-		.slice(0, 80) || 'document';
+	return (
+		filename
+			.replace(/\.[^.]+$/, '')
+			.replace(/[^a-z0-9_-]+/gi, '-')
+			.replace(/^-+|-+$/g, '')
+			.slice(0, 80) || 'document'
+	);
 }
 
 function escapeHtmlAttribute(value: string) {
@@ -155,7 +157,9 @@ export function rewriteHtmlImageSources(html: string, imageSources: string[]) {
 	});
 
 	if (imageSources.length > replacedImageCount) {
-		warnings.push('Some embedded images were extracted but were not referenced in the converted preview.');
+		warnings.push(
+			'Some embedded images were extracted but were not referenced in the converted preview.'
+		);
 	}
 	if (imageIndex > imageSources.length && imageSources.length > 0) {
 		warnings.push('Some preview image references could not be matched to embedded DOCX images.');

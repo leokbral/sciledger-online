@@ -97,10 +97,7 @@ async function resolveDownloadFilename(pdfId: string, fallbackFilename: string):
 				)
 			: null,
 		hubId
-			? hubs.findOne(
-					{ $or: [{ id: hubId }, { _id: hubId }] },
-					{ projection: { title: 1 } }
-				)
+			? hubs.findOne({ $or: [{ id: hubId }, { _id: hubId }] }, { projection: { title: 1 } })
 			: null,
 		papers
 			.find(hubId ? { hubId, status: 'published' } : getStandalonePaperQuery(), {

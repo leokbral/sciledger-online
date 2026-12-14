@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import { createEventDispatcher } from 'svelte';
 
 	interface Props {
@@ -27,10 +28,10 @@
 	</header> -->
 	<section class="text-white px-8 space-y-4">
 		<article>
-			<h2 class="h2 font-bold text-center">{@html item.description}</h2>
+			<h2 class="h2 font-bold text-center"><SafeHtml html={item.description} /></h2>
 			<br />
 			<p class=" text-center">
-				{@html item.subtitle}
+				<SafeHtml html={item.subtitle} mode="inline" />
 			</p>
 		</article>
 	</section>

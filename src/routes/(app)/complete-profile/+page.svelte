@@ -67,7 +67,9 @@
 	}
 </script>
 
-<div class="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-surface-100 to-surface-50 py-10">
+<div
+	class="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-surface-100 to-surface-50 py-10"
+>
 	<div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8">
 		<img
 			src="/brand/logo/sciledger-logo.svg"
@@ -124,10 +126,7 @@
 					</p>
 					<p class="text-xs text-amber-700 mt-1">
 						Your ORCID record does not expose a public e-mail address, so we could not import one.
-						<a
-							href="/settings/account"
-							class="font-medium underline hover:text-amber-800"
-						>
+						<a href="/settings/account" class="font-medium underline hover:text-amber-800">
 							Add your e-mail in account settings
 						</a>
 						to enable account recovery and notifications.

@@ -15,14 +15,12 @@
 
 	// Calcular estatísticas
 	let availableSlotsCount = $derived(
-		reviewSlots.filter(slot => slot.status === 'available' || slot.status === 'declined').length
+		reviewSlots.filter((slot) => slot.status === 'available' || slot.status === 'declined').length
 	);
 	let occupiedSlotsCount = $derived(
-		reviewSlots.filter(slot => slot.status === 'occupied').length
+		reviewSlots.filter((slot) => slot.status === 'occupied').length
 	);
-	let pendingSlotsCount = $derived(
-		reviewSlots.filter(slot => slot.status === 'pending').length
-	);
+	let pendingSlotsCount = $derived(reviewSlots.filter((slot) => slot.status === 'pending').length);
 	let maxSlots = $derived(reviewSlots.length || 3);
 
 	// Tamanhos baseados na prop size

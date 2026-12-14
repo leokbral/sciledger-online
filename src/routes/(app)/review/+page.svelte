@@ -82,9 +82,7 @@
 			toString?: () => string;
 		};
 
-		const aliases = [candidate.id, candidate._id]
-			.filter(Boolean)
-			.map((alias) => String(alias));
+		const aliases = [candidate.id, candidate._id].filter(Boolean).map((alias) => String(alias));
 
 		const stringified = candidate.toString?.();
 		if (stringified && stringified !== '[object Object]') {
@@ -123,8 +121,7 @@
 			const isUnderNegotiation = p.status === 'reviewer assignment';
 			const isInvolved = isAuthor || isCoAuthor || isMainAuthor;
 
-			const canSeeWithoutHub =
-				!isPaperInHub && isUnderNegotiation && !isInvolved;
+			const canSeeWithoutHub = !isPaperInHub && isUnderNegotiation && !isInvolved;
 			const canSeeWithHub =
 				isPaperInHub &&
 				isUnderNegotiation &&
@@ -137,62 +134,62 @@
 			...paper,
 			isHubPaper: hasEffectiveHubReviewCapability(paper)
 		}));
-	
+
 	// Filtrar papers "in review" - APENAS revisores designados, revisores do hub ou dono do hub (autores NÃO veem aqui)
 	let inReview = papers.filter((p: Paper) => {
 		if (p.status !== 'in review') return false;
-		
+
 		const userId = user.id?.toString();
-		
+
 		// Verifica se é dono do hub
 		const isHubOwner = currentUserHubRole(p)?.primaryRoleKey === 'HubOwner';
 		const isViceManager = currentUserHubRole(p)?.canAssignReviewers === true;
-		
+
 		// Verifica se é revisor do hub
 		const isHubReviewer = hasEffectiveHubReviewCapability(p);
-		
+
 		// Verifica se é revisor designado
 		const isReviewer = p.peer_review?.responses?.some(
 			(r) =>
 				matchesUser(r.reviewerId, userId) && (r.status === 'accepted' || r.status === 'completed')
 		);
-		
+
 		return isReviewer || isHubReviewer || isHubOwner || isViceManager;
 	});
-	
+
 	// Filtrar papers "needing corrections" - APENAS revisores designados, revisores do hub ou dono do hub (autores NÃO veem aqui)
 	let correction = papers.filter((p: Paper) => {
 		if (p.status !== 'needing corrections') return false;
-		
+
 		const userId = user.id?.toString();
-		
+
 		// Verifica se é dono do hub
 		const isHubOwner = currentUserHubRole(p)?.primaryRoleKey === 'HubOwner';
 		const isViceManager = currentUserHubRole(p)?.canAssignReviewers === true;
-		
+
 		// Verifica se é revisor do hub
 		const isHubReviewer = hasEffectiveHubReviewCapability(p);
-		
+
 		// Verifica se é revisor designado
 		const isReviewer = p.peer_review?.responses?.some(
 			(r) =>
 				matchesUser(r.reviewerId, userId) && (r.status === 'accepted' || r.status === 'completed')
 		);
-		
+
 		return isReviewer || isHubReviewer || isHubOwner || isViceManager;
 	});
-	
+
 	// Filtrar papers "published" - apenas os que o usuário revisou (incluindo papers do hub)
 	let reviewed = papers.filter((p: Paper) => {
 		if (p.status !== 'published') return false;
-		
+
 		const userId = user.id?.toString();
-		
+
 		// Verificar se o usuário completou uma revisão deste paper
 		const hasCompleted = p.peer_review?.responses?.some(
 			(r) => matchesUser(r.reviewerId, userId) && r.status === 'completed'
 		);
-		
+
 		return hasCompleted;
 	});
 

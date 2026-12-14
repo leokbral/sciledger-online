@@ -2,7 +2,6 @@
 	import { goto } from '$app/navigation';
 	import PlatformAdminNotice from '$lib/components/PlatformAdmin/PlatformAdminNotice.svelte';
 	import PaperReviewPage from '$lib/Pages/Paper/PaperReviewPage.svelte';
-	import { post } from '$lib/utils/index.js';
 	import type { Paper } from '$lib/types/Paper';
 	import type { User } from '$lib/types/User';
 	import type { MessageFeed } from '$lib/types/MessageFeed';
@@ -20,50 +19,6 @@
 	let messageFeed = $derived(data.messageFeed as MessageFeed);
 	let reviewAssignments = $derived(data.reviewAssignments);
 	let isHubOwner = $derived(data.isHubOwner || false);
-
-	async function handleSavePaper(event: { detail: { store: Paper } }) {
-		const updatedPaper = event.detail.store;
-
-		try {
-			const response = await post(`/publish/edit/${updatedPaper.id}`, updatedPaper); // Use id se for o campo correto
-
-			if (response.paper) {
-				// Redireciona para a página de detalhes do artigo editado
-				goto(`/publish/`);
-			} else {
-				alert(`Issue! ${JSON.stringify(response)}`);
-			}
-		} catch (error) {
-			console.error(error);
-			alert('An error occurred. Please try again.');
-		}
-	}
-
-	async function hdlSubmitReview(event: CustomEvent) {
-		let { newMessage } = event.detail; //.messageFeed;
-		newMessage = { ...newMessage, sender: newMessage.sender.id, _id: newMessage.id };
-
-		try {
-			// const response = await fetch('/api/messagefeeds', {
-			const response = await fetch(`/review/inreview/${data.id}`, {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json'
-				},
-				body: JSON.stringify({
-					newMessage,
-					id: (messageFeed as any)?.id
-				})
-			});
-			if (!response.ok) {
-				const errorData = await response.json();
-				console.error('Erro ao enviar mensagem:', errorData);
-				alert(`Erro: ${errorData.error}`);
-			}
-		} catch (error) {
-			console.error('Erro na requisição:', error);
-		}
-	}
 
 	async function handleReviewSubmitted(event: CustomEvent) {
 		const { paperId } = event.detail;

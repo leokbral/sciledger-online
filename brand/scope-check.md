@@ -4,22 +4,22 @@
 
 Esta tarefa adicionou exclusivamente a pasta `brand/`: assets SVG e PNG, pranchas, documentação, fonte com licença e scripts locais de produção/verificação dos assets. Nenhum arquivo existente da aplicação foi editado por esta tarefa. Não houve commit ou deploy.
 
-| Área | Resultado desta tarefa |
-| --- | --- |
-| Funcionalidades | Nenhuma alteração funcional |
-| Banco de dados | Nenhuma conexão, escrita ou migração |
-| Backend | Nenhuma alteração |
-| Payment Core | Nenhuma alteração ou execução de fluxo |
-| Stripe | Nenhuma alteração ou chamada à API |
-| DTH | Nenhuma alteração ou chamada ao serviço |
-| Paper | Nenhuma alteração de fluxo |
-| Review | Nenhuma alteração de fluxo |
-| Autenticação | Nenhuma alteração |
-| RBAC | Nenhuma alteração |
-| Super User | Nenhuma alteração |
-| Assets atuais em static/ | Preservados; nenhum logo ou favicon substituído |
-| Tema, componentes e layouts | Nenhuma edição |
-| package.json e lockfile | Nenhuma edição ou instalação de dependência |
+| Área                        | Resultado desta tarefa                          |
+| --------------------------- | ----------------------------------------------- |
+| Funcionalidades             | Nenhuma alteração funcional                     |
+| Banco de dados              | Nenhuma conexão, escrita ou migração            |
+| Backend                     | Nenhuma alteração                               |
+| Payment Core                | Nenhuma alteração ou execução de fluxo          |
+| Stripe                      | Nenhuma alteração ou chamada à API              |
+| DTH                         | Nenhuma alteração ou chamada ao serviço         |
+| Paper                       | Nenhuma alteração de fluxo                      |
+| Review                      | Nenhuma alteração de fluxo                      |
+| Autenticação                | Nenhuma alteração                               |
+| RBAC                        | Nenhuma alteração                               |
+| Super User                  | Nenhuma alteração                               |
+| Assets atuais em static/    | Preservados; nenhum logo ou favicon substituído |
+| Tema, componentes e layouts | Nenhuma edição                                  |
+| package.json e lockfile     | Nenhuma edição ou instalação de dependência     |
 
 O `git status --short` inicial já mostrava trabalho em Settings, componentes novos associados, arquivos de formatação/teste de pagamentos, `configurações locais de ferramentas` e `_to_delete_settings_sprint/`. Esses itens foram preservados. Na conferência final, a única nova entrada atribuída à tarefa é `?? brand/`; os demais caminhos do status correspondem aos itens já existentes. A árvore não estava limpa antes da tarefa, portanto “nenhuma alteração” aqui se refere estritamente ao trabalho de branding.
 

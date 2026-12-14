@@ -19,7 +19,6 @@
 	let reviews = data.reviews; // Recebendo as revisões
 	let user = data.user;
 	let reviewAssignments = data.reviewAssignments;
-
 </script>
 
 <div class="container page p-4 m-auto">
@@ -52,7 +51,8 @@
 								{@render requested?.()}
 							{:else}
 								<div class="text-surface-900">
-									<MyPapers rota={tabs[i].rota} {papersData} currentUser={user} {reviewAssignments}></MyPapers>
+									<MyPapers rota={tabs[i].rota} {papersData} currentUser={user} {reviewAssignments}
+									></MyPapers>
 								</div>
 							{/if}
 						</div>
