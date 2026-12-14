@@ -1,4 +1,5 @@
 import { json } from '@sveltejs/kit';
+import { getMinAcceptedReviewers } from '$lib/server/reviewers/reviewerRequirementsConfig';
 import mongoose from 'mongoose';
 import crypto from 'crypto';
 import { start_mongo } from '$lib/db/mongooseConnection';
@@ -47,8 +48,6 @@ try {
 } catch (error) {
 	// Models will be loaded from existing connections
 }
-
-const REQUIRED_REVIEWERS = 3;
 
 async function findUserByAnyId(userId: string | null | undefined) {
 	if (!userId) return null;
@@ -355,8 +354,9 @@ async function acceptPaperReviewInvite(options: {
 			(r: any) => r.status === 'accepted' || r.status === 'completed'
 		).length;
 
+		const requiredReviewers = getMinAcceptedReviewers();
 		const shouldSendToReview =
-			acceptedCount >= REQUIRED_REVIEWERS && paperDoc.status === 'reviewer assignment';
+			acceptedCount >= requiredReviewers && paperDoc.status === 'reviewer assignment';
 
 		await paperDoc.save();
 
@@ -370,7 +370,7 @@ async function acceptPaperReviewInvite(options: {
 					metadata: {
 						endpoint: '/api/email-reviewer-invitation/convert',
 						trigger: 'required_email_reviewers_accepted',
-						requiredReviewers: REQUIRED_REVIEWERS
+						requiredReviewers
 					}
 				});
 				paperDoc.status = 'in review';

@@ -5,7 +5,13 @@ import PaperReviewInvitation from '$lib/db/models/PaperReviewInvitation';
 import '$lib/db/models/Review';
 import { error, redirect } from '@sveltejs/kit';
 import { start_mongo } from '$lib/db/mongooseConnection';
-import { authorize } from '$lib/server/authorization/authorizationService';
+import {
+	authorize,
+	authorizeReviewerAssignment
+} from '$lib/server/authorization/authorizationService';
+import { loadReviewerCandidatesForPaper } from '$lib/server/reviewers/reviewerCandidates';
+import { getMinAcceptedReviewers } from '$lib/server/reviewers/reviewerRequirementsConfig';
+import { hasHubPublication } from '$lib/helpers/paperPublicationModel';
 import {
 	getEffectiveHubMemberForUser,
 	resolveEffectiveHubRoles
@@ -178,6 +184,14 @@ export async function load({ locals, params }) {
 		.filter(Boolean);
 	const paymentGate = await getReviewerInvitationPaymentGate(paperDoc);
 
+	// Standalone papers: their authors pick from every platform reviewer without a
+	// conflict of interest. Hub papers invite from the Hub's reviewers instead.
+	const canAssignReviewers = (await authorizeReviewerAssignment(locals.user, paperDoc)).allowed;
+	const standaloneReviewerCandidates =
+		canAssignReviewers && !hasHubPublication(paperDoc)
+			? await loadReviewerCandidatesForPaper(paperDoc)
+			: [];
+
 	// Block authors from performing reviewer assignment when paper is linked to a hub
 	const paperStatus = String(paperDoc.status || '').toLowerCase();
 	const assignmentLockedForAuthor =
@@ -193,6 +207,8 @@ export async function load({ locals, params }) {
 		canManageHub,
 		currentUserHubMember: sanitize(currentUserHubMember),
 		effectiveReviewers: sanitize(effectiveHubRoles?.reviewers ?? []),
+		standaloneReviewerCandidates: sanitize(standaloneReviewerCandidates),
+		minAcceptedReviewers: getMinAcceptedReviewers(),
 		assignmentLockedForAuthor,
 		paymentGate: sanitize(paymentGate),
 		reviewAssignments: sanitize(reviewAssignments),

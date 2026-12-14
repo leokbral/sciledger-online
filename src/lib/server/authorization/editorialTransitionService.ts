@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import Papers from '$lib/db/models/Paper';
 import { start_mongo } from '$lib/db/mongooseConnection';
-import { authorize } from './authorizationService';
+import { authorizePaperWorkflowAction } from './authorizationService';
 import { createEditorialAuditLog } from './audit';
 import type { PermissionKey } from './permissions';
 import { normalizeEntityId } from './roleResolver';
@@ -208,10 +208,10 @@ export async function transitionPaperStatus(input: TransitionPaperStatusInput) {
 		let roleKeys = ['system'];
 
 		if (!input.system) {
-			const authorization = await authorize(
+			const authorization = await authorizePaperWorkflowAction(
 				input.user,
 				definition.permission,
-				{ paper: paperBefore },
+				paperBefore,
 				{ session }
 			);
 

@@ -5,7 +5,12 @@ import Papers from '$lib/db/models/Paper';
 import '$lib/db/models/User';
 import type { User } from '$lib/types/User';
 import Hubs from '$lib/db/models/Hub';
-import { authorize } from '$lib/server/authorization/authorizationService';
+import { authorizeReviewerAssignment } from '$lib/server/authorization/authorizationService';
+import {
+	countAcceptedReviewers,
+	hasEnoughAcceptedReviewers
+} from '$lib/helpers/reviewerRequirements';
+import { getMinAcceptedReviewers } from '$lib/server/reviewers/reviewerRequirementsConfig';
 import {
 	EditorialTransitionError,
 	transitionPaperStatus
@@ -46,7 +51,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			return json({ error: 'User not authenticated' }, { status: 401 });
 		}
 
-		const authorization = await authorize(user, 'paper.assignReviewers', { paper: existingPaper });
+		const authorization = await authorizeReviewerAssignment(user, existingPaper);
 		if (!authorization.allowed) {
 			return json(
 				{ error: 'Insufficient permissions', reason: authorization.reason },
@@ -77,6 +82,21 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			return json(
 				{ error: 'Status changes must use the editorial transition endpoints.' },
 				{ status: 400 }
+			);
+		}
+
+		// Count from the stored paper: the request body also carries peer_review.
+		const minAcceptedReviewers = getMinAcceptedReviewers();
+		if (shouldSendToReview && !hasEnoughAcceptedReviewers(existingPaper, minAcceptedReviewers)) {
+			const acceptedReviewers = countAcceptedReviewers(existingPaper);
+			return json(
+				{
+					error: `At least ${minAcceptedReviewers} reviewer(s) must accept before this paper can be sent to review. Currently ${acceptedReviewers} accepted.`,
+					code: 'not_enough_reviewers',
+					acceptedReviewers,
+					minAcceptedReviewers
+				},
+				{ status: 409 }
 			);
 		}
 

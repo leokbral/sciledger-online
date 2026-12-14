@@ -4,7 +4,9 @@ import { start_mongo } from '$lib/db/mongooseConnection';
 import Papers from '$lib/db/models/Paper';
 import PaperReviewInvitation from '$lib/db/models/PaperReviewInvitation';
 import Users from '$lib/db/models/User';
-import { authorize } from '$lib/server/authorization/authorizationService';
+import { authorizeReviewerAssignment } from '$lib/server/authorization/authorizationService';
+import { hasReviewerCapability } from '$lib/server/authorization/reviewerCapability';
+import { NOT_A_REVIEWER_MESSAGE } from '$lib/server/reviewers/reviewerCandidates';
 import { emitPaperReviewInvitationEvent } from '$lib/server/reviewInvitationLifecycle';
 import { getReviewerInvitationPaymentGate } from '$lib/server/payments/paperPaymentService';
 import {
@@ -60,7 +62,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			);
 		}
 
-		const authorization = await authorize(user, 'paper.assignReviewers', { paper });
+		const authorization = await authorizeReviewerAssignment(user, paper);
 		if (!authorization.allowed) {
 			return json(
 				{ error: 'Insufficient permissions', reason: authorization.reason },
@@ -113,6 +115,13 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 					reviewerId: rawReviewerId,
 					reasons: [REVIEW_CONFLICT_OF_INTEREST_MESSAGE]
 				});
+				continue;
+			}
+
+			// Same rule as the reviewer list on the page: only users with the
+			// reviewer capability can be invited, even if the id is sent directly.
+			if (!(await hasReviewerCapability(reviewer))) {
+				skipped.push({ reviewerId: rawReviewerId, reasons: [NOT_A_REVIEWER_MESSAGE] });
 				continue;
 			}
 
@@ -240,6 +249,10 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			skipped.every((item: any) =>
 				(item.reasons || []).includes(REVIEW_CONFLICT_OF_INTEREST_MESSAGE)
 			);
+		const notReviewerOnly =
+			invitations.length === 0 &&
+			skipped.length > 0 &&
+			skipped.every((item: any) => (item.reasons || []).includes(NOT_A_REVIEWER_MESSAGE));
 
 		return json(
 			{
@@ -249,13 +262,19 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 						? `Successfully sent ${invitations.length} invitation(s)`
 						: conflictOnly
 							? REVIEW_CONFLICT_OF_INTEREST_MESSAGE
-							: 'Reviewer already invited for this paper',
-				error: conflictOnly ? REVIEW_CONFLICT_OF_INTEREST_MESSAGE : undefined,
+							: notReviewerOnly
+								? NOT_A_REVIEWER_MESSAGE
+								: 'Reviewer already invited for this paper',
+				error: conflictOnly
+					? REVIEW_CONFLICT_OF_INTEREST_MESSAGE
+					: notReviewerOnly
+						? NOT_A_REVIEWER_MESSAGE
+						: undefined,
 				invitations: invitations.length,
 				skipped,
 				duplicates
 			},
-			conflictOnly ? { status: 403 } : undefined
+			conflictOnly || notReviewerOnly ? { status: 403 } : undefined
 		);
 	} catch (error) {
 		console.error('Error assigning reviewers:', error);

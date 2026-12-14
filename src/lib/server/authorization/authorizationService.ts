@@ -1,6 +1,7 @@
 import type mongoose from 'mongoose';
 import Role from '$lib/db/models/Role';
 import { start_mongo } from '$lib/db/mongooseConnection';
+import { hasHubPublication } from '$lib/helpers/paperPublicationModel';
 import { permissionRequiresResource, type PermissionKey } from './permissions';
 import {
 	getInheritedRoleKeys,
@@ -307,6 +308,45 @@ export async function authorize(
 		assignments,
 		context
 	};
+}
+
+/**
+ * Editor steps that the authors of a standalone paper run themselves: such a
+ * paper has no Hub editor, so its authors choose the reviewers (the "selected"
+ * peer review flow) and send the paper to review.
+ */
+const STANDALONE_AUTHOR_PERMISSIONS: ReadonlySet<PermissionKey> = new Set([
+	'paper.assignReviewers',
+	'paper.sendToReview'
+]);
+
+/**
+ * `authorize` for a paper's editorial workflow. Hub papers follow the roles
+ * only; on standalone papers the authors may also run the steps above.
+ */
+export async function authorizePaperWorkflowAction(
+	user: any,
+	permission: PermissionKey,
+	paper: any,
+	options: AuthorizeOptions = {}
+): Promise<AuthorizationResult> {
+	const result = await authorize(user, permission, { paper }, options);
+	if (result.allowed || !paper || !STANDALONE_AUTHOR_PERMISSIONS.has(permission)) return result;
+	if (hasHubPublication(paper)) return result;
+
+	if (isAuthorOfPaper(paper, getUserIdAliases(user))) {
+		return { ...result, allowed: true, roleKeys: ['Author'], reason: undefined };
+	}
+	return result;
+}
+
+/** Who may choose a paper's reviewers (Hub editors, admins, or a standalone paper's authors). */
+export function authorizeReviewerAssignment(
+	user: any,
+	paper: any,
+	options: AuthorizeOptions = {}
+): Promise<AuthorizationResult> {
+	return authorizePaperWorkflowAction(user, 'paper.assignReviewers', paper, options);
 }
 
 export async function can(

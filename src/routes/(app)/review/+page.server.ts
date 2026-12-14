@@ -7,6 +7,7 @@ import { start_mongo } from '$lib/db/mongo';
 import { redirect } from '@sveltejs/kit';
 import { sanitizePaper } from '$lib/helpers/sanitizePaper';
 import { serializeReviewInvitations } from '$lib/server/reviewInvitations';
+import { getMinAcceptedReviewers } from '$lib/server/reviewers/reviewerRequirementsConfig';
 import {
 	getEffectiveHubMemberForUser,
 	resolveEffectiveHubRoles
@@ -91,6 +92,8 @@ export async function load({ locals }) {
 		};
 
 		const fetchPapers = async () => {
+			// Stays in the reviewers' pool until the platform minimum has accepted.
+			const minAcceptedReviewers = getMinAcceptedReviewers();
 			const ReviewQueue = (await import('$lib/db/models/ReviewQueue')).default;
 			const acceptedReviews = await ReviewQueue.find({
 				reviewer: user.id,
@@ -220,7 +223,7 @@ export async function load({ locals }) {
 					if (paper.status === 'reviewer assignment') {
 						return (
 							!isPaperAuthor &&
-							(acceptedOrCompleted.length < 3 ||
+							(acceptedOrCompleted.length < minAcceptedReviewers ||
 								isReviewer ||
 								isHubReviewer ||
 								isHubOwner ||

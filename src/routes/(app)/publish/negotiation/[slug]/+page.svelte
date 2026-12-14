@@ -11,6 +11,10 @@
 	import PaperReviewerInvite from '$lib/components/PaperReviewerInvite/PaperReviewerInvite.svelte';
 	import ManageReviewerDeadline from '$lib/components/ReviewerManagement/ManageReviewerDeadline.svelte';
 	import { hasHubPublication } from '$lib/helpers/paperPublicationModel';
+	import {
+		DEFAULT_MIN_ACCEPTED_REVIEWERS,
+		countAcceptedReviewers
+	} from '$lib/helpers/reviewerRequirements';
 	import { normalizePaperCoverIds } from '$lib/utils/paperFileValidation';
 
 	interface Props {
@@ -18,7 +22,6 @@
 	}
 
 	let { data }: Props = $props();
-	let reviewers = Array.isArray(data.effectiveReviewers) ? data.effectiveReviewers : [];
 	let peer_review: string = $state('');
 	let paper: Paper | null = $state(data.paper);
 	let isHubOwner: boolean = $state(!!(data as any).isHubOwner);
@@ -27,6 +30,10 @@
 	let approvePublicationError = $state('');
 	let isHubPublication = $derived(!!paper && hasHubPublication(paper));
 	let isStandalonePaper = $derived(!!paper && !isHubPublication);
+	// Hub reviewers for the Hub invite panel.
+	let reviewers = $derived(data.effectiveReviewers ?? []);
+	// Standalone papers: the authors pick from every platform reviewer.
+	let reviewerCandidates = $derived(data.standaloneReviewerCandidates ?? []);
 	let paymentGate = $derived((data as any).paymentGate ?? null);
 	let hasPaperPaymentCaptured = $derived(
 		paymentGate?.state === 'captured' ||
@@ -36,6 +43,11 @@
 		Boolean(paymentGate?.required && !paymentGate?.allowed)
 	);
 	let canEditReviewerAssignments = $derived(isStandalonePaper);
+	// Platform minimum of accepted reviewers before "Submit to Review" (enforced on the server too).
+	let minAcceptedReviewers = $derived(data.minAcceptedReviewers ?? DEFAULT_MIN_ACCEPTED_REVIEWERS);
+	let acceptedReviewerCount = $derived(countAcceptedReviewers(paper));
+	let hasEnoughReviewers = $derived(acceptedReviewerCount >= minAcceptedReviewers);
+	const SEND_TO_REVIEW_CONFIRMATION_WORD = 'SUBMIT';
 
 	interface ImageItem {
 		id?: string;
@@ -75,13 +87,9 @@
 				return;
 			}
 
-			// Check if at least 3 reviewers have accepted
-			const acceptedReviewers =
-				paper.peer_review?.responses?.filter((response) => response.status === 'accepted') || [];
-
-			if (acceptedReviewers.length < 3) {
+			if (!hasEnoughReviewers) {
 				alert(
-					`You need at least 3 reviewers to accept before submitting to review. Currently ${acceptedReviewers.length} reviewer(s) have accepted.`
+					`You need at least ${minAcceptedReviewers} reviewer(s) to accept before submitting to review. Currently ${acceptedReviewerCount} accepted.`
 				);
 				return;
 			}
@@ -134,7 +142,7 @@
 					alert('Failed to update price or assign reviewers');
 				}
 			} else {
-				alert(`Issue: ${JSON.stringify(response)}`);
+				alert(response.error ?? `Issue: ${JSON.stringify(response)}`);
 			}
 		} catch (error) {
 			console.error(error);
@@ -296,9 +304,7 @@
 		<button
 			class="bg-primary-500 text-white rounded-lg px-4 py-2 disabled:bg-gray-400 disabled:cursor-not-allowed"
 			onclick={openSendToReviewConfirm}
-			disabled={(!!paper?.hubId && !canManageHub) ||
-				!paper?.peer_review?.responses ||
-				paper.peer_review.responses.filter((r) => r.status === 'accepted').length < 3}
+			disabled={(!!paper?.hubId && !canManageHub) || !hasEnoughReviewers}
 		>
 			Submit to Review
 		</button>
@@ -311,11 +317,11 @@
 		<div class="w-full max-w-md rounded border border-slate-200 bg-white p-5 shadow-xl">
 			<h2 class="text-lg font-semibold text-slate-950">Confirm Review Start</h2>
 			<p class="mt-3 text-sm text-slate-700">
-				Após enviar para revisão o artigo iniciará o fluxo editorial. Deseja continuar?
+				Once submitted to review, the paper enters the editorial workflow. Do you want to continue?
 			</p>
 			<p class="mt-2 text-sm font-semibold text-red-700">This operation is irreversible.</p>
 			<label class="mt-4 block text-sm font-medium text-slate-700" for="send-review-confirmation">
-				Type ENVIAR to confirm
+				Type {SEND_TO_REVIEW_CONFIRMATION_WORD} to confirm
 			</label>
 			<input
 				id="send-review-confirmation"
@@ -335,7 +341,7 @@
 				</button>
 				<button
 					class="rounded bg-slate-900 px-3 py-2 text-sm font-semibold text-white disabled:bg-slate-400"
-					disabled={sendToReviewConfirmation !== 'ENVIAR'}
+					disabled={sendToReviewConfirmation.trim() !== SEND_TO_REVIEW_CONFIRMATION_WORD}
 					onclick={handleSavePaper}
 				>
 					Confirm
@@ -627,7 +633,7 @@
 				{#if !requiresPaymentBeforeInviting}
 					<ReviewerModal
 						paperId={paper.id}
-						users={reviewers}
+						users={reviewerCandidates}
 						assignedReviewers={selectedReviewers}
 						onReviewerChange={(newList) => (selectedReviewers = newList)}
 					/>
@@ -666,9 +672,6 @@
 
 				<!-- Reviewer Status Display -->
 				{#if paper.peer_review?.responses}
-					{@const acceptedCount = paper.peer_review.responses.filter(
-						(r) => r.status === 'accepted'
-					).length}
 					{@const pendingCount = paper.peer_review.responses.filter(
 						(r) => r.status === 'pending'
 					).length}
@@ -680,7 +683,7 @@
 						<h6 class="text-lg font-semibold mb-2">Reviewer Status</h6>
 						<div class="grid grid-cols-3 gap-4 text-sm">
 							<div class="text-center">
-								<div class="text-2xl font-bold text-green-600">{acceptedCount}</div>
+								<div class="text-2xl font-bold text-green-600">{acceptedReviewerCount}</div>
 								<div class="text-green-600">Accepted</div>
 							</div>
 							<div class="text-center">
@@ -693,12 +696,12 @@
 							</div>
 						</div>
 
-						{#if acceptedCount < 3}
+						{#if !hasEnoughReviewers}
 							<div
 								class="mt-3 p-2 bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-300 rounded text-yellow-800 dark:text-yellow-200 text-sm"
 							>
-								⚠️ You need at least 3 reviewers to accept before submitting to review. Currently {acceptedCount}/3
-								accepted.
+								⚠️ You need at least {minAcceptedReviewers} reviewer(s) to accept before submitting to
+								review. Currently {acceptedReviewerCount}/{minAcceptedReviewers} accepted.
 							</div>
 						{:else}
 							<div

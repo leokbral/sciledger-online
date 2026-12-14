@@ -1,4 +1,6 @@
 import { json } from '@sveltejs/kit';
+import { hasEnoughAcceptedReviewers } from '$lib/helpers/reviewerRequirements';
+import { getMinAcceptedReviewers } from '$lib/server/reviewers/reviewerRequirementsConfig';
 import { start_mongo } from '$lib/db/mongooseConnection';
 import Papers from '$lib/db/models/Paper';
 import Invitations from '$lib/db/models/Invitation';
@@ -179,12 +181,10 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			existingResponse.responseDate = new Date();
 		}
 
-		// Verificar se tem 3 revisores aceitos para mudar status
-		const acceptedCount = paper.peer_review.responses.filter(
-			(r: any) => r.status === 'accepted' || r.status === 'completed'
-		).length;
-
-		const shouldSendToReview = acceptedCount >= 3 && paper.status === 'reviewer assignment';
+		// Send to review once the platform minimum of reviewers has accepted
+		const shouldSendToReview =
+			hasEnoughAcceptedReviewers(paper, getMinAcceptedReviewers()) &&
+			paper.status === 'reviewer assignment';
 
 		paper.updatedAt = new Date();
 		await paper.save();

@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { json } from '@sveltejs/kit';
+import { getMinAcceptedReviewers } from '$lib/server/reviewers/reviewerRequirementsConfig';
 import { start_mongo } from '$lib/db/mongooseConnection';
 import PaperReviewInvitation from '$lib/db/models/PaperReviewInvitation';
 import Papers from '$lib/db/models/Paper';
@@ -27,8 +28,6 @@ import {
 } from '$lib/server/authorization/editorialTransitionService';
 import { getReviewerInvitationPaymentGate } from '$lib/server/payments/paperPaymentService';
 import type { RequestHandler } from './$types';
-
-const REQUIRED_REVIEWERS = 3;
 
 export const POST: RequestHandler = async ({ params, request, locals }) => {
 	await start_mongo();
@@ -286,8 +285,9 @@ export const POST: RequestHandler = async ({ params, request, locals }) => {
 					(r: any) => r.status === 'accepted' || r.status === 'completed'
 				).length;
 
+				const requiredReviewers = getMinAcceptedReviewers();
 				const shouldSendToReview =
-					acceptedCount >= REQUIRED_REVIEWERS && paperDoc.status === 'reviewer assignment';
+					acceptedCount >= requiredReviewers && paperDoc.status === 'reviewer assignment';
 
 				await paperDoc.save();
 
@@ -301,7 +301,7 @@ export const POST: RequestHandler = async ({ params, request, locals }) => {
 							metadata: {
 								endpoint: '/api/paper-reviewer-invitations/[inviteId]',
 								trigger: 'required_reviewers_accepted',
-								requiredReviewers: REQUIRED_REVIEWERS
+								requiredReviewers
 							}
 						});
 					} catch (transitionError) {
