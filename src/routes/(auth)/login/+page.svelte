@@ -39,7 +39,7 @@
 </script>
 
 <div class:hidden={notInView}>
-	<Splash />
+	<Splash message="Signing you in" />
 </div>
 <div class="h-screen flex flex-col items-center justify-center bg-surface-100">
 	<div

@@ -1,131 +1,251 @@
-<div class="splash-screen fixed inset-0 z-50 flex items-center justify-center bg-surface-50">
-	<div class="ledger-grid" aria-hidden="true">
-		<span></span>
-		<span></span>
-		<span></span>
-		<span></span>
-	</div>
+<script lang="ts">
+	interface Props {
+		/** Short status line shown under the brand name. */
+		message?: string;
+	}
 
-	<div class="relative flex flex-col items-center gap-5">
-		<div class="logo-shell">
-			<img src="/brand/logo/sciledger-symbol.svg" alt="SciLedger" class="logo-mark" />
+	let { message = 'Loading' }: Props = $props();
+
+	// Master symbol path (brand/logo/sciledger-symbol.svg). Kept inline so the
+	// fill can switch to the Reverse blue variant in dark mode without new assets.
+	const SYMBOL_PATH =
+		'M76 4H28C14.7452 4 4 14.7452 4 28C4 41.2548 14.7452 52 28 52H44V34H28C24.6863 34 22 31.3137 22 28C22 24.6863 24.6863 22 28 22H76Z';
+</script>
+
+<div
+	class="splash fixed inset-0 z-50 flex items-center justify-center bg-surface-50 dark:bg-surface-950"
+	role="status"
+	aria-live="polite"
+	aria-label={`SciLedger — ${message}`}
+>
+	<div class="backdrop-glow" aria-hidden="true"></div>
+	<div class="backdrop-ruled" aria-hidden="true"></div>
+
+	<div class="content relative flex flex-col items-center">
+		<svg
+			class="symbol"
+			viewBox="-8 -8 112 112"
+			width="72"
+			height="72"
+			aria-hidden="true"
+			focusable="false"
+		>
+			<g>
+				<path d={SYMBOL_PATH} />
+				<path d={SYMBOL_PATH} transform="rotate(180 48 48)" />
+			</g>
+		</svg>
+
+		<p class="brand-name mt-6 text-surface-900 dark:text-surface-50">SciLedger</p>
+
+		<div class="ledger mt-7" aria-hidden="true">
+			<span class="entry" style="--w: 100%; --d: 0s"></span>
+			<span class="entry" style="--w: 72%; --d: 0.18s"></span>
+			<span class="entry" style="--w: 86%; --d: 0.36s"></span>
 		</div>
-		<div class="text-center">
-			<p class="text-2xl font-semibold text-surface-900">SciLedger</p>
-			<p class="mt-1 text-sm font-medium text-surface-500">Open science publishing</p>
-		</div>
-		<div class="progress-bar" aria-hidden="true"></div>
+
+		<p class="message mt-5 text-surface-500 dark:text-surface-400">{message}</p>
 	</div>
 </div>
 
 <style>
-	.ledger-grid {
+	/* Brand palette — brand/brand-guidelines.md */
+	.splash {
+		--brand-primary: #2563eb;
+		--brand-reverse: #60a5fa;
+		--ledger-ink: var(--brand-primary);
+		--ledger-track: rgba(17, 24, 39, 0.08);
+		--grid-line: rgba(37, 99, 235, 0.07);
+		/* Primary + Secondary washes; background only, never on the symbol. */
+		--glow-main: rgba(37, 99, 235, 0.1);
+		--glow-soft: rgba(14, 165, 233, 0.06);
+
+		height: 100dvh;
+		padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+			env(safe-area-inset-left);
+		animation: splash-in 220ms ease-out both;
+	}
+
+	:global(.dark) .splash {
+		--ledger-ink: var(--brand-reverse);
+		--ledger-track: rgba(249, 250, 251, 0.1);
+		--grid-line: rgba(96, 165, 250, 0.08);
+		/* Reverse blue + Accent washes for dark surfaces. */
+		--glow-main: rgba(96, 165, 250, 0.14);
+		--glow-soft: rgba(99, 102, 241, 0.08);
+	}
+
+	.backdrop-glow,
+	.backdrop-ruled {
 		position: absolute;
 		inset: 0;
-		overflow: hidden;
+		pointer-events: none;
+	}
+
+	/* Soft brand light behind the mark. */
+	.backdrop-glow {
 		background:
-			linear-gradient(90deg, rgba(20, 184, 166, 0.08) 1px, transparent 1px),
-			linear-gradient(rgba(14, 165, 233, 0.08) 1px, transparent 1px);
-		background-size: 72px 72px;
+			radial-gradient(circle at 50% 46%, var(--glow-main), transparent 42%),
+			radial-gradient(circle at 64% 62%, var(--glow-soft), transparent 38%);
 	}
 
-	.ledger-grid span {
-		position: absolute;
-		width: min(52vw, 520px);
-		height: 1px;
-		left: 50%;
-		background: linear-gradient(90deg, transparent, rgba(20, 184, 166, 0.55), transparent);
-		animation: ledger-line 1.8s ease-in-out infinite;
+	/* Faint ledger rules, faded toward the edges so the centre stays clean. */
+	.backdrop-ruled {
+		--rule-mask: radial-gradient(ellipse 55% 45% at 50% 50%, #000 0%, transparent 100%);
+
+		background-image: linear-gradient(var(--grid-line) 1px, transparent 1px);
+		background-size: 100% 28px;
+		mask-image: var(--rule-mask);
+		-webkit-mask-image: var(--rule-mask);
 	}
 
-	.ledger-grid span:nth-child(1) {
-		top: 28%;
-		animation-delay: 0s;
+	.content {
+		animation: rise-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 	}
 
-	.ledger-grid span:nth-child(2) {
-		top: 42%;
-		animation-delay: 0.25s;
+	/* The symbol itself is never distorted, split or effected (brand rules). */
+	.symbol {
+		fill: var(--brand-primary);
 	}
 
-	.ledger-grid span:nth-child(3) {
-		top: 58%;
-		animation-delay: 0.5s;
+	:global(.dark) .symbol {
+		fill: var(--brand-reverse);
 	}
 
-	.ledger-grid span:nth-child(4) {
-		top: 72%;
-		animation-delay: 0.75s;
+	.brand-name {
+		font-family: Inter, system-ui, 'Segoe UI', Arial, sans-serif;
+		font-size: 1.375rem;
+		font-weight: 600;
+		letter-spacing: -0.011em;
+		line-height: 1;
 	}
 
-	.logo-shell {
-		display: grid;
-		width: 8rem;
-		height: 8rem;
-		place-items: center;
-		border: 1px solid rgba(15, 23, 42, 0.08);
-		border-radius: 1.5rem;
-		background: rgba(255, 255, 255, 0.88);
-		box-shadow: 0 24px 70px rgba(15, 23, 42, 0.16);
-		animation: breathe 1.7s ease-in-out infinite;
+	.message {
+		font-size: 0.8125rem;
+		font-weight: 500;
+		letter-spacing: 0.01em;
 	}
 
-	.logo-mark {
-		width: 5.5rem;
-		height: 5.5rem;
-		object-fit: contain;
+	/* Three ledger entries recorded one after another. */
+	.ledger {
+		display: flex;
+		width: 9.5rem;
+		flex-direction: column;
+		gap: 0.5rem;
 	}
 
-	.progress-bar {
-		width: 11rem;
-		height: 0.25rem;
+	.entry {
+		position: relative;
+		display: block;
+		width: var(--w);
+		height: 0.1875rem;
 		overflow: hidden;
 		border-radius: 999px;
-		background: rgba(15, 23, 42, 0.1);
+		background: var(--ledger-track);
 	}
 
-	.progress-bar::after {
-		display: block;
-		width: 45%;
-		height: 100%;
+	.entry::after {
+		position: absolute;
+		inset: 0;
 		border-radius: inherit;
-		background: #14b8a6;
+		background: var(--ledger-ink);
 		content: '';
-		animation: loading-bar 1.2s ease-in-out infinite;
+		transform: scaleX(0);
+		transform-origin: left center;
+		animation: record 2.4s cubic-bezier(0.65, 0, 0.35, 1) var(--d) infinite;
 	}
 
-	@keyframes breathe {
+	@keyframes record {
 		0% {
-			transform: scale(1);
+			transform: scaleX(0);
+			transform-origin: left center;
 		}
-		50% {
-			transform: scale(1.04);
+		38% {
+			transform: scaleX(1);
+			transform-origin: left center;
+		}
+		62% {
+			transform: scaleX(1);
+			transform-origin: right center;
 		}
 		100% {
-			transform: scale(1);
+			transform: scaleX(0);
+			transform-origin: right center;
 		}
 	}
 
-	@keyframes ledger-line {
-		0% {
-			transform: translateX(-120%) scaleX(0.5);
+	@keyframes splash-in {
+		from {
 			opacity: 0;
 		}
-		35% {
+		to {
 			opacity: 1;
 		}
-		100% {
-			transform: translateX(20%) scaleX(1);
+	}
+
+	@keyframes rise-in {
+		from {
 			opacity: 0;
+			transform: translateY(8px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
 		}
 	}
 
-	@keyframes loading-bar {
-		0% {
-			transform: translateX(-110%);
+	/* Mobile: portrait-friendly backdrop, optical centring, tighter scale. */
+	@media (max-width: 640px) {
+		.backdrop-glow {
+			background:
+				radial-gradient(circle at 50% 44%, var(--glow-main), transparent 62%),
+				radial-gradient(circle at 70% 60%, var(--glow-soft), transparent 50%);
 		}
-		100% {
-			transform: translateX(250%);
+
+		.backdrop-ruled {
+			--rule-mask: radial-gradient(ellipse 85% 40% at 50% 46%, #000 0%, transparent 100%);
+
+			background-size: 100% 24px;
+		}
+
+		.content {
+			margin-top: -6dvh;
+		}
+
+		.symbol {
+			width: 4rem;
+			height: 4rem;
+		}
+
+		.brand-name {
+			margin-top: 1.25rem;
+			font-size: 1.25rem;
+		}
+
+		.ledger {
+			width: 8rem;
+			margin-top: 1.5rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.splash,
+		.content {
+			animation: none;
+		}
+
+		.entry::after {
+			transform: scaleX(1);
+			animation: settle 1.6s ease-in-out var(--d) infinite alternate;
+		}
+
+		@keyframes settle {
+			from {
+				opacity: 0.35;
+			}
+			to {
+				opacity: 1;
+			}
 		}
 	}
 </style>
