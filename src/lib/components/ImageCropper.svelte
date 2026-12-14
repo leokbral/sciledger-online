@@ -174,19 +174,23 @@
 	onpointerup={stopCropDrag}
 	onpointercancel={stopCropDrag}
 >
-	<div class="bg-white rounded-xl shadow-2xl p-6 w-[min(92vw,36rem)]">
+	<div class="bg-white rounded-xl shadow-2xl p-6 w-[min(92vw,36rem)] dark:bg-surface-900">
 		<h3 class="text-xl font-semibold">Crop profile picture</h3>
-		<p class="text-sm text-gray-600 mt-1">Drag the image to position the circular crop.</p>
+		<p class="text-sm text-gray-600 mt-1 dark:text-surface-300">
+			Drag the image to position the circular crop.
+		</p>
 
 		{#if errorMessage}
-			<div class="mt-4 p-3 bg-red-100 text-red-700 rounded-md text-sm">
+			<div
+				class="mt-4 p-3 bg-red-100 text-red-700 rounded-md text-sm dark:bg-red-900/40 dark:text-red-300"
+			>
 				{errorMessage}
 			</div>
 		{/if}
 
 		<div class="mt-5 flex justify-center">
 			<div
-				class="relative rounded-full overflow-hidden border-4 border-gray-200 cursor-grab active:cursor-grabbing select-none"
+				class="relative rounded-full overflow-hidden border-4 border-gray-200 cursor-grab active:cursor-grabbing select-none dark:border-surface-700"
 				style={`width:${cropViewportSize}px;height:${cropViewportSize}px;`}
 				onpointerdown={startCropDrag}
 			>

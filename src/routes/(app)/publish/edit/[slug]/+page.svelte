@@ -118,12 +118,14 @@
 </script>
 
 {#if showSubmittedConfirmation}
-	<div class="mb-4 rounded-lg border border-green-200 bg-green-50 p-4 shadow-sm">
+	<div
+		class="mb-4 rounded-lg border border-green-200 bg-green-50 p-4 shadow-sm dark:border-green-800 dark:bg-green-950/40"
+	>
 		<div class="flex items-start justify-between gap-3">
 			<div class="flex items-start gap-3">
 				<div class="mt-0.5">
 					<svg
-						class="h-5 w-5 text-green-700"
+						class="h-5 w-5 text-green-700 dark:text-green-300"
 						viewBox="0 0 20 20"
 						fill="currentColor"
 						aria-hidden="true"
@@ -136,8 +138,10 @@
 					</svg>
 				</div>
 				<div>
-					<p class="text-sm font-semibold text-green-900">Submission completed successfully</p>
-					<p class="mt-1 text-sm text-green-800">
+					<p class="text-sm font-semibold text-green-900 dark:text-green-100">
+						Submission completed successfully
+					</p>
+					<p class="mt-1 text-sm text-green-800 dark:text-green-200">
 						Your article is now in the reviewer assignment stage.
 					</p>
 				</div>
@@ -145,7 +149,7 @@
 			<button
 				type="button"
 				onclick={closeSubmittedBanner}
-				class="rounded p-1 text-green-800 hover:bg-green-100"
+				class="rounded p-1 text-green-800 hover:bg-green-100 dark:text-green-200 dark:hover:bg-green-900/40"
 				aria-label="Dismiss notification"
 			>
 				<svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">

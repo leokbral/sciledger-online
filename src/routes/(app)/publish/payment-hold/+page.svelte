@@ -468,88 +468,104 @@
 	<script src="https://js.stripe.com/v3/"></script>
 </svelte:head>
 
-<div class="min-h-screen bg-surface-100 flex items-center justify-center px-4 py-8">
-	<div class="w-full max-w-md bg-white rounded-lg shadow-xl p-8">
+<div
+	class="min-h-screen bg-surface-100 flex items-center justify-center px-4 py-8 dark:bg-surface-800"
+>
+	<div class="w-full max-w-md bg-white rounded-lg shadow-xl p-8 dark:bg-surface-900">
 		<div class="text-center mb-8">
 			<div class="flex justify-center mb-4">
-				<div class="w-14 h-14 bg-primary-100 rounded-full flex items-center justify-center">
+				<div
+					class="w-14 h-14 bg-primary-100 rounded-full flex items-center justify-center dark:bg-primary-900/40"
+				>
 					<Icon icon="mdi:credit-card-check-outline" class="w-7 h-7 text-primary-600" />
 				</div>
 			</div>
-			<h1 class="text-2xl font-bold text-gray-900 mb-2">{paymentTitle()}</h1>
-			<p class="text-gray-600">{paymentDescription()}</p>
+			<h1 class="text-2xl font-bold text-gray-900 mb-2 dark:text-surface-50">{paymentTitle()}</h1>
+			<p class="text-gray-600 dark:text-surface-300">{paymentDescription()}</p>
 		</div>
 
 		{#if data?.error}
-			<div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6 rounded">
-				<p class="text-sm text-red-900 font-semibold">Configuration Error</p>
-				<p class="text-sm text-red-700 mt-1">{data.error}</p>
+			<div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6 rounded dark:bg-red-950/40">
+				<p class="text-sm text-red-900 font-semibold dark:text-red-100">Configuration Error</p>
+				<p class="text-sm text-red-700 mt-1 dark:text-red-300">{data.error}</p>
 			</div>
 		{:else if !paperId}
-			<div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6 rounded">
-				<p class="text-sm text-yellow-900 font-semibold">Draft required</p>
-				<p class="text-sm text-yellow-800 mt-1">
+			<div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6 rounded dark:bg-yellow-950/40">
+				<p class="text-sm text-yellow-900 font-semibold dark:text-yellow-100">Draft required</p>
+				<p class="text-sm text-yellow-800 mt-1 dark:text-yellow-200">
 					Save your paper as a draft before starting payment.
 				</p>
 			</div>
 		{:else}
-			<div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded">
-				<p class="text-sm text-blue-900">
+			<div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded dark:bg-blue-950/40">
+				<p class="text-sm text-blue-900 dark:text-blue-100">
 					{paymentInfoText()}
 				</p>
 			</div>
 
-			<div class="bg-gray-50 rounded-lg p-5 mb-6">
+			<div class="bg-gray-50 rounded-lg p-5 mb-6 dark:bg-surface-900">
 				<div class="flex justify-between items-center gap-4">
-					<span class="text-gray-600">{paymentFeeLabel()}</span>
-					<span class="text-2xl font-bold text-primary-700">{formatMoney(paymentAmount)}</span>
+					<span class="text-gray-600 dark:text-surface-300">{paymentFeeLabel()}</span>
+					<span class="text-2xl font-bold text-primary-700 dark:text-primary-300"
+						>{formatMoney(paymentAmount)}</span
+					>
 				</div>
-				<p class="text-xs text-gray-500 mt-2">Policy: {activePaymentPolicy}</p>
+				<p class="text-xs text-gray-500 mt-2 dark:text-surface-400">
+					Policy: {activePaymentPolicy}
+				</p>
 				{#if data.paymentState?.state === 'retry_required'}
-					<p class="text-sm text-red-700 mt-3">The previous payment attempt was not completed.</p>
+					<p class="text-sm text-red-700 mt-3 dark:text-red-300">
+						The previous payment attempt was not completed.
+					</p>
 				{:else if data.paymentState?.state === 'processing'}
-					<p class="text-sm text-blue-700 mt-3">A payment attempt is currently processing.</p>
+					<p class="text-sm text-blue-700 mt-3 dark:text-blue-300">
+						A payment attempt is currently processing.
+					</p>
 				{/if}
 			</div>
 
 			{#if statusMessage}
 				<div
-					class="bg-surface-50 border border-surface-200 p-4 mb-6 rounded text-sm text-surface-700"
+					class="bg-surface-50 border border-surface-200 p-4 mb-6 rounded text-sm text-surface-700 dark:bg-surface-900 dark:border-surface-700 dark:text-surface-200"
 				>
 					{statusMessage}
 				</div>
 			{/if}
 
 			{#if success}
-				<div class="bg-green-50 border-l-4 border-green-500 p-4 mb-6 rounded">
+				<div class="bg-green-50 border-l-4 border-green-500 p-4 mb-6 rounded dark:bg-green-950/40">
 					<div class="flex items-center gap-3">
 						<Icon icon="mdi:check-circle" class="w-6 h-6 text-green-600" />
 						<div>
-							<p class="font-semibold text-green-900">Payment complete</p>
-							<p class="text-sm text-green-700">Submitting your paper...</p>
+							<p class="font-semibold text-green-900 dark:text-green-100">Payment complete</p>
+							<p class="text-sm text-green-700 dark:text-green-300">Submitting your paper...</p>
 						</div>
 					</div>
 				</div>
 			{:else}
 				<form onsubmit={handlePayment} class="space-y-6">
 					{#if error}
-						<div class="bg-red-50 border-l-4 border-red-500 p-4 rounded">
-							<p class="text-sm text-red-700 font-semibold">Payment issue</p>
+						<div class="bg-red-50 border-l-4 border-red-500 p-4 rounded dark:bg-red-950/40">
+							<p class="text-sm text-red-700 font-semibold dark:text-red-300">Payment issue</p>
 							<p class="text-sm text-red-600">{error}</p>
 						</div>
 					{/if}
 
 					{#if paymentAlreadyCaptured}
-						<div class="bg-green-50 border border-green-200 p-4 rounded text-sm text-green-800">
+						<div
+							class="bg-green-50 border border-green-200 p-4 rounded text-sm text-green-800 dark:bg-green-950/40 dark:border-green-800 dark:text-green-200"
+						>
 							Payment has already been confirmed for this paper.
 						</div>
 					{:else}
-						<div class="space-y-3 rounded border border-gray-200 bg-gray-50 p-4">
-							<label class="flex gap-3 text-sm text-gray-700">
+						<div
+							class="space-y-3 rounded border border-gray-200 bg-gray-50 p-4 dark:border-surface-700 dark:bg-surface-900"
+						>
+							<label class="flex gap-3 text-sm text-gray-700 dark:text-surface-200">
 								<input
 									type="checkbox"
 									bind:checked={paymentPolicyAccepted}
-									class="mt-1 h-4 w-4 rounded border-gray-300 text-primary-600"
+									class="mt-1 h-4 w-4 rounded border-gray-300 text-primary-600 dark:border-surface-600"
 								/>
 								<span>Li e aceito as regras de pagamento aplicaveis a este Paper.</span>
 							</label>
@@ -558,7 +574,7 @@
 									type="button"
 									onclick={initStripe}
 									disabled={!paymentPolicyAccepted}
-									class="w-full rounded-lg border border-primary-600 px-4 py-2 text-sm font-semibold text-primary-700 disabled:border-gray-300 disabled:text-gray-400"
+									class="w-full rounded-lg border border-primary-600 px-4 py-2 text-sm font-semibold text-primary-700 disabled:border-gray-300 disabled:text-gray-400 dark:text-primary-300"
 								>
 									Load secure payment form
 								</button>
@@ -566,21 +582,31 @@
 						</div>
 
 						<div class="space-y-3">
-							<label for="billing-address-element" class="block text-sm font-medium text-gray-700">
+							<label
+								for="billing-address-element"
+								class="block text-sm font-medium text-gray-700 dark:text-surface-200"
+							>
 								Billing details
 							</label>
-							<div class="border border-gray-300 rounded-lg px-4 py-3 bg-white shadow-sm">
+							<div
+								class="border border-gray-300 rounded-lg px-4 py-3 bg-white shadow-sm dark:border-surface-600 dark:bg-surface-900"
+							>
 								<div id="billing-address-element"></div>
 							</div>
 						</div>
 
 						<div class="space-y-3">
-							<label for="payment-element" class="block text-sm font-medium text-gray-700">
+							<label
+								for="payment-element"
+								class="block text-sm font-medium text-gray-700 dark:text-surface-200"
+							>
 								Payment method
 							</label>
-							<div class="border border-gray-300 rounded-lg px-4 py-3 bg-white shadow-sm">
+							<div
+								class="border border-gray-300 rounded-lg px-4 py-3 bg-white shadow-sm dark:border-surface-600 dark:bg-surface-900"
+							>
 								{#if isInitializing}
-									<p class="text-sm text-gray-500">Loading payment form...</p>
+									<p class="text-sm text-gray-500 dark:text-surface-400">Loading payment form...</p>
 								{/if}
 								<div id="payment-element"></div>
 							</div>
@@ -608,7 +634,9 @@
 						{/if}
 					</button>
 
-					<div class="bg-gray-50 p-4 rounded text-xs text-gray-600">
+					<div
+						class="bg-gray-50 p-4 rounded text-xs text-gray-600 dark:bg-surface-900 dark:text-surface-300"
+					>
 						<p>Your payment is processed by Stripe. SciLedger does not store card details.</p>
 					</div>
 				</form>

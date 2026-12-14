@@ -31,26 +31,30 @@
 -->
 <form
 	method="GET"
-	class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+	class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-surface-700 dark:bg-surface-900"
 >
 	<label class="flex-1 space-y-1" style="min-width: 16rem;">
-		<span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Search</span>
+		<span class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-surface-400"
+			>Search</span
+		>
 		<input
 			type="search"
 			name="q"
 			value={search}
 			{placeholder}
-			class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-primary-500 focus:outline-none"
+			class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-primary-500 focus:outline-none dark:border-surface-600 dark:text-surface-50"
 		/>
 	</label>
 
 	{#if statuses && statuses.length > 0}
 		<label class="space-y-1">
-			<span class="text-xs font-semibold uppercase tracking-wide text-slate-500">{statusLabel}</span
+			<span
+				class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-surface-400"
+				>{statusLabel}</span
 			>
 			<select
 				name="status"
-				class="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-primary-500 focus:outline-none"
+				class="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-primary-500 focus:outline-none dark:border-surface-600 dark:text-surface-50"
 			>
 				<option value="" selected={!selectedStatus}>All</option>
 				{#each statuses as status}

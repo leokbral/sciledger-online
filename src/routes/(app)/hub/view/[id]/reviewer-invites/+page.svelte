@@ -315,13 +315,15 @@
 		<div>
 			<a
 				href="/hub/view/{hub._id || hub.id}"
-				class="inline-flex items-center gap-2 text-sm text-primary-700 hover:text-primary-800"
+				class="inline-flex items-center gap-2 text-sm text-primary-700 hover:text-primary-800 dark:text-primary-300 dark:hover:text-primary-200"
 			>
 				<Icon icon="mdi:arrow-left" class="size-5" />
 				Back to Hub
 			</a>
-			<h1 class="mt-3 text-3xl font-bold text-gray-950">Review Invitations Dashboard</h1>
-			<p class="mt-1 text-sm text-gray-500">{hub.title}</p>
+			<h1 class="mt-3 text-3xl font-bold text-gray-950 dark:text-surface-50">
+				Review Invitations Dashboard
+			</h1>
+			<p class="mt-1 text-sm text-gray-500 dark:text-surface-400">{hub.title}</p>
 		</div>
 
 		<div
@@ -356,21 +358,39 @@
 	</div>
 
 	<div class="grid grid-cols-1 gap-3 md:grid-cols-4 mb-6">
-		<div class="rounded-lg border border-surface-200 bg-white p-4">
-			<div class="text-xs font-semibold uppercase text-gray-500">Total</div>
-			<div class="mt-1 text-2xl font-bold text-gray-950">{invitations.length}</div>
+		<div
+			class="rounded-lg border border-surface-200 bg-white p-4 dark:border-surface-700 dark:bg-surface-900"
+		>
+			<div class="text-xs font-semibold uppercase text-gray-500 dark:text-surface-400">Total</div>
+			<div class="mt-1 text-2xl font-bold text-gray-950 dark:text-surface-50">
+				{invitations.length}
+			</div>
 		</div>
-		<div class="rounded-lg border border-amber-200 bg-amber-50 p-4">
-			<div class="text-xs font-semibold uppercase text-amber-700">Pending</div>
-			<div class="mt-1 text-2xl font-bold text-amber-900">{pendingCount}</div>
+		<div
+			class="rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/40"
+		>
+			<div class="text-xs font-semibold uppercase text-amber-700 dark:text-amber-300">Pending</div>
+			<div class="mt-1 text-2xl font-bold text-amber-900 dark:text-amber-100">{pendingCount}</div>
 		</div>
-		<div class="rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-			<div class="text-xs font-semibold uppercase text-emerald-700">Responded</div>
-			<div class="mt-1 text-2xl font-bold text-emerald-900">{respondedCount}</div>
+		<div
+			class="rounded-lg border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-950/40"
+		>
+			<div class="text-xs font-semibold uppercase text-emerald-700 dark:text-emerald-300">
+				Responded
+			</div>
+			<div class="mt-1 text-2xl font-bold text-emerald-900 dark:text-emerald-100">
+				{respondedCount}
+			</div>
 		</div>
-		<div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
-			<div class="text-xs font-semibold uppercase text-slate-600">Duplicate</div>
-			<div class="mt-1 text-2xl font-bold text-slate-900">{duplicateCount}</div>
+		<div
+			class="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-surface-700 dark:bg-surface-900"
+		>
+			<div class="text-xs font-semibold uppercase text-slate-600 dark:text-surface-300">
+				Duplicate
+			</div>
+			<div class="mt-1 text-2xl font-bold text-slate-900 dark:text-surface-50">
+				{duplicateCount}
+			</div>
 		</div>
 	</div>
 
@@ -386,25 +406,35 @@
 				type="search"
 				bind:value={searchTerm}
 				placeholder="Search paper, reviewer, or invited by"
-				class="w-full rounded-lg border border-surface-300 bg-white py-2.5 pl-10 pr-3 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-100"
+				class="w-full rounded-lg border border-surface-300 bg-white py-2.5 pl-10 pr-3 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-100 dark:border-surface-600 dark:bg-surface-900"
 			/>
 		</div>
 	</div>
 
 	{#if paperGroups.length === 0}
-		<div class="rounded-lg border border-surface-200 bg-white px-4 py-12 text-center text-gray-500">
+		<div
+			class="rounded-lg border border-surface-200 bg-white px-4 py-12 text-center text-gray-500 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-400"
+		>
 			No invitations found.
 		</div>
 	{:else}
 		<div class="space-y-5">
 			{#each paperGroups as group}
-				<section class="overflow-hidden rounded-lg border border-surface-200 bg-white">
-					<div class="border-b border-surface-200 bg-surface-50 px-4 py-4">
+				<section
+					class="overflow-hidden rounded-lg border border-surface-200 bg-white dark:border-surface-700 dark:bg-surface-900"
+				>
+					<div
+						class="border-b border-surface-200 bg-surface-50 px-4 py-4 dark:border-surface-700 dark:bg-surface-900"
+					>
 						<div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
 							<div>
-								<div class="text-xs font-semibold uppercase text-gray-500">Paper</div>
-								<h2 class="mt-1 text-lg font-semibold text-gray-950">{group.title}</h2>
-								<div class="mt-2 text-xs font-medium text-gray-500">
+								<div class="text-xs font-semibold uppercase text-gray-500 dark:text-surface-400">
+									Paper
+								</div>
+								<h2 class="mt-1 text-lg font-semibold text-gray-950 dark:text-surface-50">
+									{group.title}
+								</h2>
+								<div class="mt-2 text-xs font-medium text-gray-500 dark:text-surface-400">
 									{group.reviewerRows.length} reviewer rows / {group.invitations.length} total invitations
 								</div>
 							</div>
@@ -418,8 +448,10 @@
 					</div>
 
 					<div class="overflow-x-auto">
-						<table class="min-w-full divide-y divide-surface-200 text-sm">
-							<thead class="bg-white text-left text-xs font-semibold uppercase text-gray-500">
+						<table class="min-w-full divide-y divide-surface-200 text-sm dark:divide-surface-700">
+							<thead
+								class="bg-white text-left text-xs font-semibold uppercase text-gray-500 dark:bg-surface-900 dark:text-surface-400"
+							>
 								<tr>
 									<th class="px-4 py-3">Reviewer</th>
 									<th class="px-4 py-3">Latest invited by</th>
@@ -430,17 +462,23 @@
 									<th class="px-4 py-3 text-right">Actions</th>
 								</tr>
 							</thead>
-							<tbody class="divide-y divide-surface-100">
+							<tbody class="divide-y divide-surface-100 dark:divide-surface-800">
 								{#each group.reviewerRows as row (row.key)}
 									{@const latest = row.latestInvitation}
-									<tr class="align-top hover:bg-surface-50">
+									<tr class="align-top hover:bg-surface-50 dark:hover:bg-surface-900">
 										<td class="px-4 py-3">
-											<div class="font-medium text-gray-950">{row.reviewerName}</div>
+											<div class="font-medium text-gray-950 dark:text-surface-50">
+												{row.reviewerName}
+											</div>
 											{#if row.reviewerEmail}
-												<div class="mt-0.5 text-xs text-gray-500">{row.reviewerEmail}</div>
+												<div class="mt-0.5 text-xs text-gray-500 dark:text-surface-400">
+													{row.reviewerEmail}
+												</div>
 											{/if}
 										</td>
-										<td class="px-4 py-3 text-gray-800">{editorName(latest)}</td>
+										<td class="px-4 py-3 text-gray-800 dark:text-surface-100"
+											>{editorName(latest)}</td
+										>
 										<td class="px-4 py-3">
 											<span
 												class="inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold {roleClass(
@@ -461,17 +499,17 @@
 										</td>
 										<td class="px-4 py-3">
 											<span
-												class="inline-flex min-w-9 justify-center rounded-full border border-surface-200 bg-surface-50 px-3 py-1 text-sm font-semibold text-gray-900"
+												class="inline-flex min-w-9 justify-center rounded-full border border-surface-200 bg-surface-50 px-3 py-1 text-sm font-semibold text-gray-900 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-50"
 											>
 												{row.totalCount}
 											</span>
 											{#if row.matchingCount !== row.totalCount}
-												<div class="mt-1 text-xs text-gray-500">
+												<div class="mt-1 text-xs text-gray-500 dark:text-surface-400">
 													{row.matchingCount} matching filter
 												</div>
 											{/if}
 										</td>
-										<td class="px-4 py-3 text-gray-600"
+										<td class="px-4 py-3 text-gray-600 dark:text-surface-300"
 											>{formatDate(latest.createdAt || latest.invitedAt)}</td
 										>
 										<td class="px-4 py-3">
@@ -494,25 +532,25 @@
 										</td>
 									</tr>
 									{#if isReviewerRowExpanded(row.key)}
-										<tr class="bg-surface-50/70">
+										<tr class="bg-surface-50/70 dark:bg-surface-900/70">
 											<td colspan="7" class="px-4 pb-4 pt-0">
 												<div
-													class="mt-1 overflow-hidden rounded-lg border border-surface-200 bg-white"
+													class="mt-1 overflow-hidden rounded-lg border border-surface-200 bg-white dark:border-surface-700 dark:bg-surface-900"
 												>
 													<div
-														class="flex flex-wrap items-center justify-between gap-2 border-b border-surface-200 px-4 py-3"
+														class="flex flex-wrap items-center justify-between gap-2 border-b border-surface-200 px-4 py-3 dark:border-surface-700"
 													>
-														<div class="text-sm font-semibold text-gray-950">
+														<div class="text-sm font-semibold text-gray-950 dark:text-surface-50">
 															Invitation history for {row.reviewerName}
 														</div>
-														<div class="text-xs font-medium text-gray-500">
+														<div class="text-xs font-medium text-gray-500 dark:text-surface-400">
 															{row.totalCount} total invitations
 														</div>
 													</div>
 													<div class="overflow-x-auto">
 														<table class="min-w-full text-sm">
 															<thead
-																class="bg-surface-50 text-left text-xs font-semibold uppercase text-gray-500"
+																class="bg-surface-50 text-left text-xs font-semibold uppercase text-gray-500 dark:bg-surface-900 dark:text-surface-400"
 															>
 																<tr>
 																	<th class="px-4 py-3">Invited by</th>
@@ -523,10 +561,12 @@
 																	<th class="px-4 py-3 text-right">Action</th>
 																</tr>
 															</thead>
-															<tbody class="divide-y divide-surface-100">
+															<tbody class="divide-y divide-surface-100 dark:divide-surface-800">
 																{#each row.invitations as invite (invite._id || invite.id)}
 																	<tr>
-																		<td class="px-4 py-3 text-gray-800">{editorName(invite)}</td>
+																		<td class="px-4 py-3 text-gray-800 dark:text-surface-100"
+																			>{editorName(invite)}</td
+																		>
 																		<td class="px-4 py-3">
 																			<span
 																				class="inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold {roleClass(
@@ -545,12 +585,12 @@
 																				{invite.statusLabel || invite.status}
 																			</span>
 																		</td>
-																		<td class="px-4 py-3 text-gray-600">
+																		<td class="px-4 py-3 text-gray-600 dark:text-surface-300">
 																			{formatDate(invite.createdAt || invite.invitedAt)}
 																		</td>
 																		<td class="px-4 py-3">
 																			{#if invite.status === 'duplicate'}
-																				<div class="text-xs text-slate-700">
+																				<div class="text-xs text-slate-700 dark:text-surface-200">
 																					<div>
 																						Already invited by:
 																						<span class="font-medium"

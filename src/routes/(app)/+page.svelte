@@ -73,23 +73,27 @@
 
 <div class="space-y-10">
 	<section
-		class="hub-hero relative overflow-hidden rounded-2xl border border-surface-200 p-6 md:p-8"
+		class="hub-hero relative overflow-hidden rounded-2xl border border-surface-200 p-6 md:p-8 dark:border-surface-700"
 	>
 		<div
-			class="pointer-events-none absolute -top-24 -right-24 h-52 w-52 rounded-full bg-primary-200/70 blur-3xl"
+			class="pointer-events-none absolute -top-24 -right-24 h-52 w-52 rounded-full bg-primary-200/70 blur-3xl dark:bg-primary-800/50"
 		></div>
 		<div
-			class="pointer-events-none absolute -bottom-20 -left-20 h-44 w-44 rounded-full bg-secondary-200/60 blur-3xl"
+			class="pointer-events-none absolute -bottom-20 -left-20 h-44 w-44 rounded-full bg-secondary-200/60 blur-3xl dark:bg-secondary-800/50"
 		></div>
 
 		<div class="relative z-10 flex flex-col gap-3">
-			<p class="text-xs font-semibold uppercase tracking-[0.18em] text-primary-700">
+			<p
+				class="text-xs font-semibold uppercase tracking-[0.18em] text-primary-700 dark:text-primary-300"
+			>
 				Public Hubs Directory
 			</p>
-			<h2 class="text-2xl md:text-4xl font-semibold text-surface-900 leading-tight max-w-4xl">
+			<h2
+				class="text-2xl md:text-4xl font-semibold text-surface-900 leading-tight max-w-4xl dark:text-surface-50"
+			>
 				Discover each hub, its focus, and recently published articles
 			</h2>
-			<p class="text-surface-700 max-w-3xl">
+			<p class="text-surface-700 max-w-3xl dark:text-surface-200">
 				Browse hub profiles and published research in one place.
 			</p>
 		</div>
@@ -101,11 +105,11 @@
 				{#each hubShowcase as hub, index}
 					{@const imageCandidate = getHubImageCandidate(hub)}
 					<article
-						class="hub-card rounded-2xl border border-surface-200 bg-white/95 p-5 md:p-6 shadow-sm hover:shadow-lg transition-all duration-300"
+						class="hub-card rounded-2xl border border-surface-200 bg-white/95 p-5 md:p-6 shadow-sm hover:shadow-lg transition-all duration-300 dark:border-surface-700 dark:bg-surface-900/95"
 						style={`animation-delay: ${Math.min(index * 70, 420)}ms`}
 					>
 						<div
-							class="hub-media mb-4 overflow-hidden rounded-xl border border-surface-200 bg-surface-100"
+							class="hub-media mb-4 overflow-hidden rounded-xl border border-surface-200 bg-surface-100 dark:border-surface-700 dark:bg-surface-800"
 						>
 							{#if imageCandidate}
 								<img
@@ -120,7 +124,8 @@
 									class="hub-image-fallback h-36 w-full bg-gradient-to-br from-primary-100 via-surface-50 to-secondary-100 items-center justify-center"
 									style="display:none;"
 								>
-									<span class="text-sm font-semibold uppercase tracking-[0.12em] text-surface-600"
+									<span
+										class="text-sm font-semibold uppercase tracking-[0.12em] text-surface-600 dark:text-surface-300"
 										>{hub.type}</span
 									>
 								</div>
@@ -128,7 +133,8 @@
 								<div
 									class="h-36 w-full bg-gradient-to-br from-primary-100 via-surface-50 to-secondary-100 flex items-center justify-center"
 								>
-									<span class="text-sm font-semibold uppercase tracking-[0.12em] text-surface-600"
+									<span
+										class="text-sm font-semibold uppercase tracking-[0.12em] text-surface-600 dark:text-surface-300"
 										>{hub.type}</span
 									>
 								</div>
@@ -137,26 +143,36 @@
 
 						<div class="flex flex-wrap items-center justify-between gap-3">
 							<div class="min-w-0">
-								<p class="text-xs uppercase tracking-[0.14em] text-primary-700 font-semibold">
+								<p
+									class="text-xs uppercase tracking-[0.14em] text-primary-700 font-semibold dark:text-primary-300"
+								>
 									{hub.type}
 								</p>
-								<h3 class="mt-1 text-lg md:text-xl font-semibold text-surface-900 truncate">
+								<h3
+									class="mt-1 text-lg md:text-xl font-semibold text-surface-900 truncate dark:text-surface-50"
+								>
 									{hub.title}
 								</h3>
 							</div>
 							<span
-								class="inline-flex items-center rounded-full border border-primary-200 bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700"
+								class="inline-flex items-center rounded-full border border-primary-200 bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-300"
 							>
 								{hub.publishedCount} published
 							</span>
 						</div>
 
-						<p class="mt-3 text-sm text-surface-700 leading-relaxed whitespace-pre-line">
+						<p
+							class="mt-3 text-sm text-surface-700 leading-relaxed whitespace-pre-line dark:text-surface-200"
+						>
 							{hub.description}
 						</p>
 
-						<div class="mt-4 rounded-xl border border-surface-200 bg-surface-50 p-4">
-							<p class="text-xs font-semibold uppercase tracking-[0.12em] text-surface-600 mb-3">
+						<div
+							class="mt-4 rounded-xl border border-surface-200 bg-surface-50 p-4 dark:border-surface-700 dark:bg-surface-900"
+						>
+							<p
+								class="text-xs font-semibold uppercase tracking-[0.12em] text-surface-600 mb-3 dark:text-surface-300"
+							>
 								Recent articles
 							</p>
 							{#if hub.recentPapers.length > 0}
@@ -167,7 +183,7 @@
 											></span>
 											<a
 												href={`/articles/${article.id}`}
-												class="text-sm text-surface-800 hover:text-primary-700 transition-colors line-clamp-2"
+												class="text-sm text-surface-800 hover:text-primary-700 transition-colors line-clamp-2 dark:text-surface-100 dark:hover:text-primary-300"
 											>
 												{article.title}
 											</a>
@@ -175,7 +191,9 @@
 									{/each}
 								</ul>
 							{:else}
-								<p class="text-sm text-surface-500">No published articles yet.</p>
+								<p class="text-sm text-surface-500 dark:text-surface-400">
+									No published articles yet.
+								</p>
 							{/if}
 						</div>
 					</article>
@@ -183,10 +201,12 @@
 			</div>
 		{:else}
 			<div
-				class="rounded-2xl border border-dashed border-surface-300 bg-surface-50 p-8 text-center"
+				class="rounded-2xl border border-dashed border-surface-300 bg-surface-50 p-8 text-center dark:border-surface-600 dark:bg-surface-900"
 			>
-				<p class="text-lg font-medium text-surface-800">No hubs with published articles yet.</p>
-				<p class="mt-2 text-surface-600">
+				<p class="text-lg font-medium text-surface-800 dark:text-surface-100">
+					No hubs with published articles yet.
+				</p>
+				<p class="mt-2 text-surface-600 dark:text-surface-300">
 					As soon as hubs publish papers, they will appear here publicly.
 				</p>
 			</div>

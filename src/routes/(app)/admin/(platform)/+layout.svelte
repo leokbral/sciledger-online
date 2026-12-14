@@ -24,10 +24,12 @@
 </script>
 
 <div class="mx-auto max-w-7xl space-y-6">
-	<header class="border-b border-slate-200 pb-4">
-		<p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Platform</p>
-		<h1 class="mt-1 text-2xl font-semibold text-slate-950">Administration</h1>
-		<p class="mt-1 text-sm text-slate-600">
+	<header class="border-b border-slate-200 pb-4 dark:border-surface-700">
+		<p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-surface-400">
+			Platform
+		</p>
+		<h1 class="mt-1 text-2xl font-semibold text-slate-950 dark:text-surface-50">Administration</h1>
+		<p class="mt-1 text-sm text-slate-600 dark:text-surface-300">
 			Global, read-only view of the platform. Editorial decisions stay inside each hub.
 		</p>
 	</header>
@@ -39,7 +41,7 @@
 				aria-current={isActive(section.href) ? 'page' : undefined}
 				class="rounded-lg border px-3 py-2 text-sm font-medium transition {isActive(section.href)
 					? 'border-primary-500 bg-primary-500 text-white'
-					: 'border-slate-200 bg-white text-slate-700 hover:border-primary-400 hover:text-slate-900'}"
+					: 'border-slate-200 bg-white text-slate-700 hover:border-primary-400 hover:text-slate-900 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-200 dark:hover:text-surface-50'}"
 			>
 				{section.label}
 			</a>

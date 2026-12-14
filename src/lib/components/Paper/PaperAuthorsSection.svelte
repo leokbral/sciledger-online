@@ -126,7 +126,7 @@
 		{/if}
 
 		<div
-			class="paper-export-authors grid grid-cols-1 gap-x-8 gap-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/60 px-4 py-3 lg:grid-cols-2"
+			class="paper-export-authors grid grid-cols-1 gap-x-8 gap-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/60 px-4 py-3 lg:grid-cols-2 dark:bg-surface-900/60"
 		>
 			{#each authorData.items as item, index (`${item.role}-${item.author?.id || item.author?._id || item.author?.username || index}`)}
 				{@const author = item.author}
@@ -141,13 +141,13 @@
 				<article class="paper-export-author min-w-0 py-1.5">
 					<div class="flex items-start gap-3">
 						<div
-							class="paper-export-author-avatar h-9 w-9 flex-shrink-0 overflow-hidden rounded-full bg-white ring-1 ring-slate-200"
+							class="paper-export-author-avatar h-9 w-9 flex-shrink-0 overflow-hidden rounded-full bg-white ring-1 ring-slate-200 dark:bg-surface-900"
 						>
 							{#if author?.profilePictureUrl}
 								<Avatar src={author.profilePictureUrl} name={displayName} size="w-9" />
 							{:else}
 								<div
-									class="flex h-full w-full items-center justify-center bg-slate-100 text-slate-500"
+									class="flex h-full w-full items-center justify-center bg-slate-100 text-slate-500 dark:bg-surface-800 dark:text-surface-400"
 								>
 									<span class="text-[11px] font-semibold uppercase">{getInitials(displayName)}</span
 									>
@@ -165,7 +165,7 @@
 							<div class="paper-export-author-name mt-1 min-w-0">
 								{#if profileUrl}
 									<a
-										class="block break-words text-[15px] font-medium leading-snug text-slate-800 hover:text-primary-700 hover:underline"
+										class="block break-words text-[15px] font-medium leading-snug text-slate-800 hover:text-primary-700 hover:underline dark:text-surface-100 dark:hover:text-primary-300"
 										href={profileUrl}
 									>
 										{displayName}
@@ -178,7 +178,7 @@
 									</a>
 								{:else}
 									<span
-										class="block break-words text-[15px] font-medium leading-snug text-slate-800"
+										class="block break-words text-[15px] font-medium leading-snug text-slate-800 dark:text-surface-100"
 									>
 										{displayName}
 										{#if affiliationMarks}
@@ -193,7 +193,7 @@
 
 							{#if snapshot.orcid}
 								<a
-									class="mt-1 inline-flex break-all text-[11px] font-medium text-primary-600 hover:text-primary-700 hover:underline"
+									class="mt-1 inline-flex break-all text-[11px] font-medium text-primary-600 hover:text-primary-700 hover:underline dark:hover:text-primary-300"
 									href={`https://orcid.org/${snapshot.orcid}`}
 									target="_blank"
 									rel="noopener"
@@ -204,7 +204,7 @@
 
 							{#if metaLine}
 								<p
-									class="paper-export-author-meta mt-1 break-words text-xs leading-5 text-slate-500"
+									class="paper-export-author-meta mt-1 break-words text-xs leading-5 text-slate-500 dark:text-surface-400"
 								>
 									{metaLine}
 								</p>
@@ -216,7 +216,9 @@
 		</div>
 
 		{#if authorData.affiliationEntries.length > 0}
-			<ol class="paper-export-affiliations mt-3 space-y-1 text-xs leading-5 text-slate-500">
+			<ol
+				class="paper-export-affiliations mt-3 space-y-1 text-xs leading-5 text-slate-500 dark:text-surface-400"
+			>
 				{#each authorData.affiliationEntries as item (item.key)}
 					<li class="flex gap-1.5">
 						<sup class="mt-0.5 text-[10px] leading-none">{item.index}</sup>
@@ -227,7 +229,9 @@
 		{/if}
 
 		{#if authorData.hasCorrespondingAuthor}
-			<p class="paper-export-corresponding-author mt-2 text-xs leading-5 text-slate-500">
+			<p
+				class="paper-export-corresponding-author mt-2 text-xs leading-5 text-slate-500 dark:text-surface-400"
+			>
 				* {authorData.correspondingCount > 1 ? 'Corresponding authors' : 'Corresponding author'}
 			</p>
 		{/if}

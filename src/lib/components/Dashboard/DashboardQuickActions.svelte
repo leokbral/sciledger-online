@@ -26,14 +26,14 @@
 			this={action.href && !action.disabled ? 'a' : 'button'}
 			type={action.href && !action.disabled ? undefined : 'button'}
 			href={action.href && !action.disabled ? action.href : undefined}
-			class="inline-flex items-center gap-2 rounded-full border border-surface-200 bg-white px-3.5 py-2 text-sm font-medium text-surface-700 transition hover:border-surface-300 hover:bg-surface-50 hover:text-surface-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+			class="inline-flex items-center gap-2 rounded-full border border-surface-200 bg-white px-3.5 py-2 text-sm font-medium text-surface-700 transition hover:border-surface-300 hover:bg-surface-50 hover:text-surface-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-200 dark:hover:border-surface-600 dark:hover:bg-surface-900 dark:hover:text-surface-50"
 			disabled={action.href ? undefined : (action.disabled ?? true)}
 			aria-disabled={action.disabled ? 'true' : undefined}
 			aria-label={action.label}
 			title={action.description}
 			data-sveltekit-preload-data={action.href ? 'hover' : undefined}
 		>
-			<span class="text-surface-500" aria-hidden="true">
+			<span class="text-surface-500 dark:text-surface-400" aria-hidden="true">
 				{#if action.icon === 'activity'}
 					<Activity size={16} />
 				{:else if action.icon === 'book'}

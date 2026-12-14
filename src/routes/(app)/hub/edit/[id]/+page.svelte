@@ -258,7 +258,9 @@
 	<div class="flex items-center justify-between">
 		<div>
 			<h2 class="text-2xl font-bold">Edit Hub</h2>
-			<p class="text-gray-600">Edit and manage the information displayed about your hub</p>
+			<p class="text-gray-600 dark:text-surface-300">
+				Edit and manage the information displayed about your hub
+			</p>
 		</div>
 		<a href="/hub/view/{hub._id}" class="btn preset-tonal">
 			<Icon icon="mdi:arrow-left" width="20" />
@@ -332,12 +334,13 @@
 			<div class="w-40">
 				<FileUpload name="logo-image" onFileChange={handleLogoUpload} maxFiles={1} accept="image/*">
 					<div
-						class="border-2 border-dashed border-surface-300 rounded-lg p-4 flex flex-col items-center justify-center hover:border-primary-500 transition-colors duration-200 group cursor-pointer"
+						class="border-2 border-dashed border-surface-300 rounded-lg p-4 flex flex-col items-center justify-center hover:border-primary-500 transition-colors duration-200 group cursor-pointer dark:border-surface-600"
 					>
 						<IconDropzone
 							class="w-8 h-8 text-gray-400 group-hover:text-primary-500 transition-colors duration-200"
 						/>
-						<span class="mt-1 text-sm font-medium text-gray-600 group-hover:text-gray-900"
+						<span
+							class="mt-1 text-sm font-medium text-gray-600 group-hover:text-gray-900 dark:text-surface-300 dark:group-hover:text-surface-50"
 							>Change Logo</span
 						>
 					</div>
@@ -348,12 +351,13 @@
 			<div class="flex-1">
 				<FileUpload name="card-image" onFileChange={handleCardUpload} maxFiles={1} accept="image/*">
 					<div
-						class="border-2 border-dashed border-surface-300 rounded-lg p-4 flex flex-col items-center justify-center hover:border-primary-500 transition-colors duration-200 group cursor-pointer"
+						class="border-2 border-dashed border-surface-300 rounded-lg p-4 flex flex-col items-center justify-center hover:border-primary-500 transition-colors duration-200 group cursor-pointer dark:border-surface-600"
 					>
 						<IconDropzone
 							class="w-8 h-8 text-gray-400 group-hover:text-primary-500 transition-colors duration-200"
 						/>
-						<span class="mt-1 text-sm font-medium text-gray-600 group-hover:text-gray-900"
+						<span
+							class="mt-1 text-sm font-medium text-gray-600 group-hover:text-gray-900 dark:text-surface-300 dark:group-hover:text-surface-50"
 							>Change Card Image</span
 						>
 					</div>
@@ -568,7 +572,7 @@
 						<!-- Website -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="mdi:web" class="text-gray-500" width="20" />
+								<Icon icon="mdi:web" class="text-gray-500 dark:text-surface-400" width="20" />
 							</div>
 							<input
 								bind:value={form.socialMedia.website}
@@ -580,7 +584,11 @@
 						<!-- Twitter -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="ri:twitter-x-fill" class="text-gray-500" width="20" />
+								<Icon
+									icon="ri:twitter-x-fill"
+									class="text-gray-500 dark:text-surface-400"
+									width="20"
+								/>
 							</div>
 							<input
 								bind:value={form.socialMedia.twitter}
@@ -592,7 +600,7 @@
 						<!-- Facebook -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="mdi:facebook" class="text-gray-500" width="20" />
+								<Icon icon="mdi:facebook" class="text-gray-500 dark:text-surface-400" width="20" />
 							</div>
 							<input
 								bind:value={form.socialMedia.facebook}
@@ -604,7 +612,7 @@
 						<!-- Instagram -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="mdi:instagram" class="text-gray-500" width="20" />
+								<Icon icon="mdi:instagram" class="text-gray-500 dark:text-surface-400" width="20" />
 							</div>
 							<input
 								bind:value={form.socialMedia.instagram}
@@ -616,7 +624,7 @@
 						<!-- LinkedIn -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="mdi:linkedin" class="text-gray-500" width="20" />
+								<Icon icon="mdi:linkedin" class="text-gray-500 dark:text-surface-400" width="20" />
 							</div>
 							<input
 								bind:value={form.socialMedia.linkedin}
@@ -628,7 +636,7 @@
 						<!-- YouTube -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="mdi:youtube" class="text-gray-500" width="20" />
+								<Icon icon="mdi:youtube" class="text-gray-500 dark:text-surface-400" width="20" />
 							</div>
 							<input
 								bind:value={form.socialMedia.youtube}
@@ -652,7 +660,7 @@
 						<!-- GitHub -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="mdi:github" class="text-gray-500" width="20" />
+								<Icon icon="mdi:github" class="text-gray-500 dark:text-surface-400" width="20" />
 							</div>
 							<input
 								bind:value={form.socialMedia.github}
@@ -664,7 +672,11 @@
 						<!-- Discord -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="ic:baseline-discord" class="text-gray-500" width="20" />
+								<Icon
+									icon="ic:baseline-discord"
+									class="text-gray-500 dark:text-surface-400"
+									width="20"
+								/>
 							</div>
 							<input
 								bind:value={form.socialMedia.discord}
@@ -676,7 +688,7 @@
 						<!-- Telegram -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="mdi:telegram" class="text-gray-500" width="20" />
+								<Icon icon="mdi:telegram" class="text-gray-500 dark:text-surface-400" width="20" />
 							</div>
 							<input
 								bind:value={form.socialMedia.telegram}
@@ -688,7 +700,7 @@
 						<!-- WhatsApp -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="mdi:whatsapp" class="text-gray-500" width="20" />
+								<Icon icon="mdi:whatsapp" class="text-gray-500 dark:text-surface-400" width="20" />
 							</div>
 							<input
 								bind:value={form.socialMedia.whatsapp}
@@ -700,7 +712,11 @@
 						<!-- WeChat -->
 						<div class="relative">
 							<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-								<Icon icon="ri:wechat-fill" class="text-gray-500" width="20" />
+								<Icon
+									icon="ri:wechat-fill"
+									class="text-gray-500 dark:text-surface-400"
+									width="20"
+								/>
 							</div>
 							<input
 								bind:value={form.socialMedia.wechat}

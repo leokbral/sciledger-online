@@ -651,7 +651,7 @@
 
 <div class="w-full md:sticky md:top-4 md:self-start md:max-h-[calc(100vh-2rem)]">
 	<div
-		class="w-full bg-white shadow-lg rounded-lg overflow-hidden border border-gray-100 flex flex-col md:max-h-[calc(100vh-2rem)]"
+		class="w-full bg-white shadow-lg rounded-lg overflow-hidden border border-gray-100 flex flex-col md:max-h-[calc(100vh-2rem)] dark:bg-surface-900 dark:border-surface-800"
 	>
 		<!-- Header -->
 		<div class="bg-blue-600 text-white p-6">
@@ -663,7 +663,7 @@
 					</h2>
 				</div>
 				<button
-					class="shrink-0 rounded-md border border-white/30 px-3 py-1 text-sm font-medium text-white/95 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/40"
+					class="shrink-0 rounded-md border border-white/30 px-3 py-1 text-sm font-medium text-white/95 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/40 dark:hover:bg-surface-900/10"
 					aria-expanded={!isCollapsed}
 					onclick={toggleCollapse}
 				>
@@ -695,14 +695,16 @@
 
 			<!-- Second Round Notice -->
 			{#if currentRound === 2}
-				<div class="mt-3 bg-purple-100 text-purple-900 p-3 rounded border border-purple-300">
+				<div
+					class="mt-3 bg-purple-100 text-purple-900 p-3 rounded border border-purple-300 dark:bg-purple-900/40 dark:text-purple-100 dark:border-purple-800"
+				>
 					<p class="text-sm font-medium">
 						✨ This is the second review round. The author has made corrections to address feedback
 						from the first round.
 					</p>
 					{#if previousReview}
 						<button
-							class="mt-2 text-sm underline hover:no-underline bg-purple-200 px-2 py-1 rounded"
+							class="mt-2 text-sm underline hover:no-underline bg-purple-200 px-2 py-1 rounded dark:bg-purple-800/50"
 							onclick={() => (viewingPreviousReview = !viewingPreviousReview)}
 						>
 							{viewingPreviousReview ? '📝 Hide' : '👁️ View'} Your First Review
@@ -721,7 +723,9 @@
 
 			<!-- Warning if already submitted -->
 			{#if hasSubmittedInCurrentRound}
-				<div class="mt-3 bg-yellow-100 text-yellow-900 p-3 rounded border border-yellow-300">
+				<div
+					class="mt-3 bg-yellow-100 text-yellow-900 p-3 rounded border border-yellow-300 dark:bg-yellow-900/40 dark:text-yellow-100 dark:border-yellow-800"
+				>
 					<p class="text-sm font-medium">
 						You have already submitted a review for round {currentRound}. You can only submit
 						another review in the next round.
@@ -734,7 +738,7 @@
 					<span>Step {currentStep + 1} of {totalSteps}</span>
 					<div class="flex-1 h-1 rounded-full bg-blue-400/40">
 						<div
-							class="h-1 rounded-full bg-white/90"
+							class="h-1 rounded-full bg-white/90 dark:bg-surface-900/90"
 							style="width: {((currentStep + 1) / totalSteps) * 100}%"
 						></div>
 					</div>
@@ -746,11 +750,13 @@
 			<div class="flex-1 overflow-y-auto">
 				<!-- View Previous Review Section (Round 2 only) -->
 				{#if currentRound === 2 && viewingPreviousReview && previousReview}
-					<div class="bg-gray-50 border-l-4 border-purple-500 p-6">
+					<div class="bg-gray-50 border-l-4 border-purple-500 p-6 dark:bg-surface-900">
 						<div class="flex justify-between items-center mb-4">
-							<h3 class="text-xl font-bold text-purple-900">👁️ Your First Round Review</h3>
+							<h3 class="text-xl font-bold text-purple-900 dark:text-purple-100">
+								👁️ Your First Round Review
+							</h3>
 							<button
-								class="text-sm underline text-purple-600 hover:text-purple-900"
+								class="text-sm underline text-purple-600 hover:text-purple-900 dark:hover:text-purple-100"
 								onclick={() => (viewingPreviousReview = false)}
 							>
 								Close
@@ -758,56 +764,66 @@
 						</div>
 
 						<div class="grid grid-cols-2 gap-4 mb-4">
-							<div class="bg-white p-3 rounded">
-								<p class="text-xs text-gray-500 font-semibold">ORIGINALITY</p>
+							<div class="bg-white p-3 rounded dark:bg-surface-900">
+								<p class="text-xs text-gray-500 font-semibold dark:text-surface-400">ORIGINALITY</p>
 								<p class="text-2xl font-bold text-purple-600">
 									{previousReview.form?.originality || 0}/5
 								</p>
 							</div>
-							<div class="bg-white p-3 rounded">
-								<p class="text-xs text-gray-500 font-semibold">CLARITY</p>
+							<div class="bg-white p-3 rounded dark:bg-surface-900">
+								<p class="text-xs text-gray-500 font-semibold dark:text-surface-400">CLARITY</p>
 								<p class="text-2xl font-bold text-purple-600">
 									{previousReview.form?.clarity || 0}/5
 								</p>
 							</div>
-							<div class="bg-white p-3 rounded">
-								<p class="text-xs text-gray-500 font-semibold">METHODOLOGY</p>
+							<div class="bg-white p-3 rounded dark:bg-surface-900">
+								<p class="text-xs text-gray-500 font-semibold dark:text-surface-400">METHODOLOGY</p>
 								<p class="text-2xl font-bold text-purple-600">
 									{previousReview.form?.methodology || 0}/5
 								</p>
 							</div>
-							<div class="bg-white p-3 rounded">
-								<p class="text-xs text-gray-500 font-semibold">OVERALL SCORE</p>
+							<div class="bg-white p-3 rounded dark:bg-surface-900">
+								<p class="text-xs text-gray-500 font-semibold dark:text-surface-400">
+									OVERALL SCORE
+								</p>
 								<p class="text-2xl font-bold text-purple-600">
 									{previousReview.form ? calculateScore(previousReview.form) : '0.00'}/5
 								</p>
 							</div>
 						</div>
 
-						<div class="bg-white p-4 rounded mb-4">
-							<h4 class="font-semibold text-purple-900 mb-2">✨ Strengths:</h4>
-							<p class="text-gray-700 text-sm whitespace-pre-wrap">
+						<div class="bg-white p-4 rounded mb-4 dark:bg-surface-900">
+							<h4 class="font-semibold text-purple-900 mb-2 dark:text-purple-100">✨ Strengths:</h4>
+							<p class="text-gray-700 text-sm whitespace-pre-wrap dark:text-surface-200">
 								{previousReview.form?.strengths || 'N/A'}
 							</p>
 						</div>
 
-						<div class="bg-white p-4 rounded mb-4">
-							<h4 class="font-semibold text-purple-900 mb-2">✏️ Corrections:</h4>
-							<p class="text-gray-700 text-sm whitespace-pre-wrap">
+						<div class="bg-white p-4 rounded mb-4 dark:bg-surface-900">
+							<h4 class="font-semibold text-purple-900 mb-2 dark:text-purple-100">
+								✏️ Corrections:
+							</h4>
+							<p class="text-gray-700 text-sm whitespace-pre-wrap dark:text-surface-200">
 								{previousReview.form?.corrections || 'N/A'}
 							</p>
 						</div>
 
-						<div class="bg-white p-4 rounded">
-							<h4 class="font-semibold text-purple-900 mb-2">📌 Recommendation:</h4>
-							<p class="text-gray-700 text-sm">{previousReview.form?.recommendation || 'N/A'}</p>
+						<div class="bg-white p-4 rounded dark:bg-surface-900">
+							<h4 class="font-semibold text-purple-900 mb-2 dark:text-purple-100">
+								📌 Recommendation:
+							</h4>
+							<p class="text-gray-700 text-sm dark:text-surface-200">
+								{previousReview.form?.recommendation || 'N/A'}
+							</p>
 						</div>
 
 						{#if previousReview.reviewAttachment}
-							<div class="bg-white p-4 rounded mt-4">
-								<h4 class="font-semibold text-purple-900 mb-2">Attached review file:</h4>
+							<div class="bg-white p-4 rounded mt-4 dark:bg-surface-900">
+								<h4 class="font-semibold text-purple-900 mb-2 dark:text-purple-100">
+									Attached review file:
+								</h4>
 								<a
-									class="text-sm font-medium text-blue-700 underline hover:text-blue-900"
+									class="text-sm font-medium text-blue-700 underline hover:text-blue-900 dark:text-blue-300 dark:hover:text-blue-100"
 									href={getReviewAttachmentUrl(previousReview.reviewAttachment)}
 									target="_blank"
 									rel="noreferrer"
@@ -821,8 +837,8 @@
 						{/if}
 
 						{#if previousReview.createdAt}
-							<div class="mt-4 pt-4 border-t border-gray-300">
-								<p class="text-xs text-gray-500">
+							<div class="mt-4 pt-4 border-t border-gray-300 dark:border-surface-600">
+								<p class="text-xs text-gray-500 dark:text-surface-400">
 									Review submitted on {new Date(previousReview.createdAt).toLocaleDateString()}
 								</p>
 							</div>
@@ -832,14 +848,14 @@
 
 				<!-- Progress Bar with Save Draft Button -->
 				{#if !viewingPreviousReview}
-					<div class="bg-gray-100 p-4">
+					<div class="bg-gray-100 p-4 dark:bg-surface-800">
 						<div class="flex justify-between items-center mb-4">
 							<div class="flex flex-1">
 								{#each Array(totalSteps) as _, i}
 									<button
 										class="flex-1 text-center py-2 px-4 mx-1 rounded {currentStep === i
 											? 'bg-blue-600 text-white'
-											: 'bg-gray-200 hover:bg-gray-300'}"
+											: 'bg-gray-200 hover:bg-gray-300 dark:bg-surface-700 dark:hover:bg-surface-700'}"
 										onclick={() => goToStep(i)}
 									>
 										Part {i + 1}
@@ -885,18 +901,22 @@
 
 						<!-- Draft Messages -->
 						{#if draftSaveError}
-							<div class="mb-2 bg-red-50 border border-red-200 rounded-lg p-2">
-								<p class="text-red-700 text-xs">{draftSaveError}</p>
+							<div
+								class="mb-2 bg-red-50 border border-red-200 rounded-lg p-2 dark:bg-red-950/40 dark:border-red-800"
+							>
+								<p class="text-red-700 text-xs dark:text-red-300">{draftSaveError}</p>
 							</div>
 						{/if}
 
 						{#if draftSaveSuccess}
-							<div class="mb-2 bg-green-50 border border-green-200 rounded-lg p-2">
-								<p class="text-green-700 text-xs">Draft saved successfully!</p>
+							<div
+								class="mb-2 bg-green-50 border border-green-200 rounded-lg p-2 dark:bg-green-950/40 dark:border-green-800"
+							>
+								<p class="text-green-700 text-xs dark:text-green-300">Draft saved successfully!</p>
 							</div>
 						{/if}
 
-						<div class="w-full bg-gray-200 rounded-full h-2">
+						<div class="w-full bg-gray-200 rounded-full h-2 dark:bg-surface-700">
 							<div
 								class="bg-blue-600 h-2 rounded-full transition-all duration-300"
 								style="width: {((currentStep + 1) / totalSteps) * 100}%"
@@ -909,30 +929,33 @@
 						{#if currentStep === 0}
 							<!-- Part I - Quantitative Evaluation -->
 							<div class="space-y-6">
-								<h3 class="text-xl font-bold text-gray-800 mb-4">
+								<h3 class="text-xl font-bold text-gray-800 mb-4 dark:text-surface-100">
 									Part I – Quantitative Evaluation
 								</h3>
-								<p class="text-gray-600 mb-6">
+								<p class="text-gray-600 mb-6 dark:text-surface-300">
 									Assign scores from 1 (very poor) to 5 (excellent) based on the provided
 									descriptions:
 								</p>
 
 								{#each criteria as criterio}
-									<div class="border border-gray-200 rounded-lg p-4">
+									<div class="border border-gray-200 rounded-lg p-4 dark:border-surface-700">
 										<div class="flex justify-between items-start mb-3">
-											<h4 class="font-medium text-gray-800">{criterio.title}</h4>
-											<span class="text-sm bg-blue-100 text-blue-600 px-2 py-1 rounded"
+											<h4 class="font-medium text-gray-800 dark:text-surface-100">
+												{criterio.title}
+											</h4>
+											<span
+												class="text-sm bg-blue-100 text-blue-600 px-2 py-1 rounded dark:bg-blue-900/40"
 												>Weight: {criterio.weight}</span
 											>
 										</div>
-										<p class="text-gray-600 mb-4">{criterio.description}</p>
+										<p class="text-gray-600 mb-4 dark:text-surface-300">{criterio.description}</p>
 
 										<div class="space-y-2">
 											{#each criterio.options as opcao, index}
 												<label
 													class="flex items-center space-x-3 {hasSubmittedInCurrentRound
 														? 'cursor-not-allowed opacity-60'
-														: 'cursor-pointer hover:bg-gray-50'} p-2 rounded"
+														: 'cursor-pointer hover:bg-gray-50 dark:hover:bg-surface-900'} p-2 rounded"
 												>
 													<input
 														type="radio"
@@ -948,7 +971,7 @@
 									</div>
 								{/each}
 
-								<div class="bg-blue-50 p-4 rounded-lg">
+								<div class="bg-blue-50 p-4 rounded-lg dark:bg-blue-950/40">
 									<p class="font-medium">
 										Average score: <span class="text-blue-600">{calculateAverage()}</span>
 									</p>
@@ -957,16 +980,19 @@
 						{:else if currentStep === 1}
 							<!-- Part II - Qualitative Evaluation -->
 							<div class="space-y-6">
-								<h3 class="text-xl font-bold text-gray-800 mb-4">
+								<h3 class="text-xl font-bold text-gray-800 mb-4 dark:text-surface-100">
 									Part II – Qualitative Evaluation
 								</h3>
 
 								<div class="space-y-4">
 									<div>
-										<label for="strengths" class="block text-sm font-medium text-gray-700 mb-2">
+										<label
+											for="strengths"
+											class="block text-sm font-medium text-gray-700 mb-2 dark:text-surface-200"
+										>
 											1. Strengths of the article:
 										</label>
-										<p class="text-sm text-gray-600 mb-3">
+										<p class="text-sm text-gray-600 mb-3 dark:text-surface-300">
 											Write a paragraph or bullet points highlighting the main positive aspects of
 											the manuscript.
 										</p>
@@ -976,17 +1002,20 @@
 											disabled={hasSubmittedInCurrentRound}
 											rows="4"
 											class="w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 {hasSubmittedInCurrentRound
-												? 'bg-gray-100 cursor-not-allowed'
+												? 'bg-gray-100 cursor-not-allowed dark:bg-surface-800'
 												: ''}"
 											placeholder="Describe the strengths of the article..."
 										></textarea>
 									</div>
 
 									<div>
-										<label for="corrections" class="block text-sm font-medium text-gray-700 mb-2">
+										<label
+											for="corrections"
+											class="block text-sm font-medium text-gray-700 mb-2 dark:text-surface-200"
+										>
 											2. Corrections and suggestions for improvement:
 										</label>
-										<p class="text-sm text-gray-600 mb-3">
+										<p class="text-sm text-gray-600 mb-3 dark:text-surface-300">
 											Indicate aspects that should be improved and offer constructive suggestions.
 										</p>
 										<textarea
@@ -995,27 +1024,29 @@
 											disabled={hasSubmittedInCurrentRound}
 											rows="4"
 											class="w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 {hasSubmittedInCurrentRound
-												? 'bg-gray-100 cursor-not-allowed'
+												? 'bg-gray-100 cursor-not-allowed dark:bg-surface-800'
 												: ''}"
 											placeholder="Describe the corrections and suggestions for improvement..."
 										></textarea>
 									</div>
 
-									<div class="rounded-lg border border-gray-200 bg-gray-50 p-4">
+									<div
+										class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-surface-700 dark:bg-surface-900"
+									>
 										<label
 											for="review-attachment"
-											class="block text-sm font-medium text-gray-700 mb-2"
+											class="block text-sm font-medium text-gray-700 mb-2 dark:text-surface-200"
 										>
 											3. Optional annotated review file
 										</label>
-										<p class="text-sm text-gray-600 mb-3">
+										<p class="text-sm text-gray-600 mb-3 dark:text-surface-300">
 											Attach a PDF, DOC, or DOCX with marked comments if it helps the author
 											understand the requested changes. The written review form is still required.
 										</p>
 
 										{#if submittedReviewAttachment}
 											<a
-												class="inline-flex items-center rounded-md border border-blue-200 bg-white px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50"
+												class="inline-flex items-center rounded-md border border-blue-200 bg-white px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:bg-surface-900 dark:text-blue-300 dark:hover:bg-blue-950/40"
 												href={getReviewAttachmentUrl(submittedReviewAttachment)}
 												target="_blank"
 												rel="noreferrer"
@@ -1030,19 +1061,19 @@
 												disabled={hasSubmittedInCurrentRound}
 												bind:this={attachmentInput}
 												onchange={handleReviewAttachmentChange}
-												class="block w-full text-sm text-gray-700 file:mr-4 file:rounded-md file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-blue-700 disabled:opacity-50"
+												class="block w-full text-sm text-gray-700 file:mr-4 file:rounded-md file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-blue-700 disabled:opacity-50 dark:text-surface-200"
 											/>
 											{#if reviewAttachment}
 												<div
-													class="mt-3 flex items-center justify-between gap-3 rounded-md border border-blue-200 bg-white p-3 text-sm"
+													class="mt-3 flex items-center justify-between gap-3 rounded-md border border-blue-200 bg-white p-3 text-sm dark:border-blue-800 dark:bg-surface-900"
 												>
-													<span class="min-w-0 truncate text-gray-700">
+													<span class="min-w-0 truncate text-gray-700 dark:text-surface-200">
 														{reviewAttachment.name}
 														{formatFileSize(reviewAttachment.size)}
 													</span>
 													<button
 														type="button"
-														class="shrink-0 text-sm font-medium text-red-600 hover:text-red-700"
+														class="shrink-0 text-sm font-medium text-red-600 hover:text-red-700 dark:hover:text-red-300"
 														onclick={removeReviewAttachment}
 													>
 														Remove
@@ -1060,11 +1091,13 @@
 						{:else if currentStep === 2}
 							<!-- Part III - Research Ethics -->
 							<div class="space-y-6">
-								<h3 class="text-xl font-bold text-gray-800 mb-4">Part III – Research Ethics</h3>
+								<h3 class="text-xl font-bold text-gray-800 mb-4 dark:text-surface-100">
+									Part III – Research Ethics
+								</h3>
 
 								<div class="space-y-4">
 									<div>
-										<p class="font-medium text-gray-700 mb-3">
+										<p class="font-medium text-gray-700 mb-3 dark:text-surface-200">
 											1. Does the study involve research with humans or animals that requires ethics
 											committee approval?
 										</p>
@@ -1102,7 +1135,7 @@
 
 									{#if form.involvesHumanResearch === 'yes'}
 										<div>
-											<p class="font-medium text-gray-700 mb-3">
+											<p class="font-medium text-gray-700 mb-3 dark:text-surface-200">
 												2. If the answer above is "Yes", select one of the following:
 											</p>
 											<div class="space-y-2">
@@ -1162,15 +1195,19 @@
 						{:else if currentStep === 3}
 							<!-- Part IV - Final Recommendation -->
 							<div class="space-y-6">
-								<h3 class="text-xl font-bold text-gray-800 mb-4">Part IV – Final Recommendation</h3>
+								<h3 class="text-xl font-bold text-gray-800 mb-4 dark:text-surface-100">
+									Part IV – Final Recommendation
+								</h3>
 
 								<div>
-									<p class="font-medium text-gray-700 mb-4">Select one of the following options:</p>
+									<p class="font-medium text-gray-700 mb-4 dark:text-surface-200">
+										Select one of the following options:
+									</p>
 									<div class="space-y-3">
 										<label
 											class="flex items-center space-x-3 {hasSubmittedInCurrentRound
 												? 'cursor-not-allowed opacity-60'
-												: 'cursor-pointer hover:bg-gray-50'} p-3 border border-gray-200 rounded-lg"
+												: 'cursor-pointer hover:bg-gray-50 dark:hover:bg-surface-900'} p-3 border border-gray-200 rounded-lg"
 										>
 											<input
 												type="radio"
@@ -1184,7 +1221,7 @@
 										<label
 											class="flex items-center space-x-3 {hasSubmittedInCurrentRound
 												? 'cursor-not-allowed opacity-60'
-												: 'cursor-pointer hover:bg-gray-50'} p-3 border border-gray-200 rounded-lg"
+												: 'cursor-pointer hover:bg-gray-50 dark:hover:bg-surface-900'} p-3 border border-gray-200 rounded-lg"
 										>
 											<input
 												type="radio"
@@ -1198,7 +1235,7 @@
 										<label
 											class="flex items-center space-x-3 {hasSubmittedInCurrentRound
 												? 'cursor-not-allowed opacity-60'
-												: 'cursor-pointer hover:bg-gray-50'} p-3 border border-gray-200 rounded-lg"
+												: 'cursor-pointer hover:bg-gray-50 dark:hover:bg-surface-900'} p-3 border border-gray-200 rounded-lg"
 										>
 											<input
 												type="radio"
@@ -1212,7 +1249,7 @@
 										<label
 											class="flex items-center space-x-3 {hasSubmittedInCurrentRound
 												? 'cursor-not-allowed opacity-60'
-												: 'cursor-pointer hover:bg-gray-50'} p-3 border border-gray-200 rounded-lg"
+												: 'cursor-pointer hover:bg-gray-50 dark:hover:bg-surface-900'} p-3 border border-gray-200 rounded-lg"
 										>
 											<input
 												type="radio"
@@ -1227,20 +1264,22 @@
 								</div>
 
 								<!-- Summary -->
-								<div class="bg-gray-50 p-4 rounded-lg">
-									<h4 class="font-medium text-gray-800 mb-2">Review Summary</h4>
-									<p class="text-sm text-gray-600">
+								<div class="bg-gray-50 p-4 rounded-lg dark:bg-surface-900">
+									<h4 class="font-medium text-gray-800 mb-2 dark:text-surface-100">
+										Review Summary
+									</h4>
+									<p class="text-sm text-gray-600 dark:text-surface-300">
 										Simple average: <span class="font-medium">{calculateAverage()}</span>
 									</p>
-									<p class="text-sm text-gray-600">
+									<p class="text-sm text-gray-600 dark:text-surface-300">
 										Weighted average: <span class="font-medium">{calculateWeightedAverage()}</span>
 									</p>
-									<p class="text-sm text-gray-600">
+									<p class="text-sm text-gray-600 dark:text-surface-300">
 										Recommendation: <span class="font-medium"
 											>{form.recommendation || 'Not selected'}</span
 										>
 									</p>
-									<p class="text-sm text-gray-600">
+									<p class="text-sm text-gray-600 dark:text-surface-300">
 										Attachment:
 										<span class="font-medium">
 											{reviewAttachment?.name || submittedReviewAttachment?.filename || 'None'}
@@ -1250,14 +1289,20 @@
 
 								<!-- Error/Success Messages -->
 								{#if submitError}
-									<div class="bg-red-50 border border-red-200 rounded-lg p-4">
-										<p class="text-red-700 text-sm">{submitError}</p>
+									<div
+										class="bg-red-50 border border-red-200 rounded-lg p-4 dark:bg-red-950/40 dark:border-red-800"
+									>
+										<p class="text-red-700 text-sm dark:text-red-300">{submitError}</p>
 									</div>
 								{/if}
 
 								{#if submitSuccess}
-									<div class="bg-green-50 border border-green-200 rounded-lg p-4">
-										<p class="text-green-700 text-sm">Review submitted successfully!</p>
+									<div
+										class="bg-green-50 border border-green-200 rounded-lg p-4 dark:bg-green-950/40 dark:border-green-800"
+									>
+										<p class="text-green-700 text-sm dark:text-green-300">
+											Review submitted successfully!
+										</p>
 									</div>
 								{/if}
 							</div>
@@ -1265,9 +1310,9 @@
 					</div>
 
 					<!-- Navigation -->
-					<div class="bg-gray-50 px-6 py-4 flex justify-between">
+					<div class="bg-gray-50 px-6 py-4 flex justify-between dark:bg-surface-900">
 						<button
-							class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+							class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed dark:border-surface-600 dark:text-surface-200 dark:bg-surface-900 dark:hover:bg-surface-900"
 							disabled={currentStep === 0}
 							onclick={prevStep}
 						>

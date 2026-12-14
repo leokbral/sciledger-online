@@ -350,20 +350,30 @@
 				{#if activeTab === 0}
 					<!-- Registered Users Tab -->
 					<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-1 mb-3">
-						<div class="rounded-lg border border-blue-200 bg-blue-50 p-3">
-							<div class="flex items-center gap-2 mb-1 text-blue-900 font-semibold">
+						<div
+							class="rounded-lg border border-blue-200 bg-blue-50 p-3 dark:border-blue-800 dark:bg-blue-950/40"
+						>
+							<div
+								class="flex items-center gap-2 mb-1 text-blue-900 font-semibold dark:text-blue-100"
+							>
 								<Icon icon="mdi:account-check" />
 								Reviewer
 							</div>
-							<p class="text-xs text-blue-800">Can review papers and receive review assignments.</p>
+							<p class="text-xs text-blue-800 dark:text-blue-200">
+								Can review papers and receive review assignments.
+							</p>
 						</div>
 						{#if canInviteVice}
-							<div class="rounded-lg border border-amber-200 bg-amber-50 p-3">
-								<div class="flex items-center gap-2 mb-1 text-amber-900 font-semibold">
+							<div
+								class="rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/40"
+							>
+								<div
+									class="flex items-center gap-2 mb-1 text-amber-900 font-semibold dark:text-amber-100"
+								>
 									<Icon icon="mdi:shield-account" />
 									Editor-in-chief
 								</div>
-								<p class="text-xs text-amber-800">
+								<p class="text-xs text-amber-800 dark:text-amber-200">
 									Can manage hub workflows, but cannot make final publication decisions.
 								</p>
 							</div>
@@ -418,7 +428,10 @@
 												/>
 											{:else}
 												<div class="w-full h-full flex items-center justify-center">
-													<Icon icon="mdi:account" class="text-2xl text-gray-500" />
+													<Icon
+														icon="mdi:account"
+														class="text-2xl text-gray-500 dark:text-surface-400"
+													/>
 												</div>
 											{/if}
 										</div>
@@ -427,7 +440,7 @@
 												{user.firstName}
 												{user.lastName}
 											</div>
-											<div class="text-sm text-gray-500">{user.email}</div>
+											<div class="text-sm text-gray-500 dark:text-surface-400">{user.email}</div>
 										</div>
 									</div>
 									<input
@@ -536,10 +549,12 @@
 							<div class="flex flex-wrap items-center justify-between gap-2">
 								<div class="text-sm text-gray-600 dark:text-gray-300">
 									Total: <strong>{reviewers.length}</strong>
-									<span class="ml-2 text-amber-700"
+									<span class="ml-2 text-amber-700 dark:text-amber-300"
 										>Editorial: {reviewers.length - getRegularReviewers().length}</span
 									>
-									<span class="ml-2 text-blue-700">Reviewer: {getRegularReviewers().length}</span>
+									<span class="ml-2 text-blue-700 dark:text-blue-300"
+										>Reviewer: {getRegularReviewers().length}</span
+									>
 								</div>
 								<div class="flex items-center gap-2">
 									<button
@@ -580,7 +595,7 @@
 								class="max-h-72 overflow-auto rounded-lg border border-surface-200 dark:border-surface-700"
 							>
 								<div
-									class="grid grid-cols-[1.6fr_1.2fr_auto] gap-2 px-3 py-2 text-xs font-semibold text-gray-500 bg-surface-50 dark:bg-surface-800 sticky top-0"
+									class="grid grid-cols-[1.6fr_1.2fr_auto] gap-2 px-3 py-2 text-xs font-semibold text-gray-500 bg-surface-50 dark:bg-surface-800 sticky top-0 dark:text-surface-400"
 								>
 									<div>Member</div>
 									<div>Role</div>
@@ -601,7 +616,7 @@
 														/>
 													{:else}
 														<div
-															class="w-7 h-7 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] font-bold"
+															class="w-7 h-7 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] font-bold dark:bg-surface-700 dark:text-surface-200"
 														>
 															{initialsFromName(member.fullName)}
 														</div>
@@ -610,7 +625,7 @@
 														<div class="text-sm font-medium text-gray-900 dark:text-white truncate">
 															{member.fullName}
 														</div>
-														<div class="text-xs text-gray-500 truncate">
+														<div class="text-xs text-gray-500 truncate dark:text-surface-400">
 															{member.email || 'No email'}
 														</div>
 													</div>
@@ -619,22 +634,22 @@
 											<div>
 												{#if member.role === 'owner'}
 													<span
-														class="inline-flex rounded-full bg-amber-100 text-amber-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+														class="inline-flex rounded-full bg-amber-100 text-amber-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide dark:bg-amber-900/40 dark:text-amber-100"
 														>Hub Owner</span
 													>
 												{:else if member.role === 'chief'}
 													<span
-														class="inline-flex rounded-full bg-amber-100 text-amber-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+														class="inline-flex rounded-full bg-amber-100 text-amber-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide dark:bg-amber-900/40 dark:text-amber-100"
 														>Editor-in-chief</span
 													>
 												{:else if member.role === 'associate'}
 													<span
-														class="inline-flex rounded-full bg-orange-100 text-orange-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+														class="inline-flex rounded-full bg-orange-100 text-orange-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide dark:bg-orange-900/40 dark:text-orange-100"
 														>Associate Editor</span
 													>
 												{:else}
 													<span
-														class="inline-flex rounded-full bg-blue-100 text-blue-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+														class="inline-flex rounded-full bg-blue-100 text-blue-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide dark:bg-blue-900/40 dark:text-blue-100"
 														>Reviewer</span
 													>
 												{/if}
@@ -650,14 +665,16 @@
 										</div>
 									{/each}
 								{:else}
-									<div class="px-3 py-6 text-sm text-center text-gray-500">
+									<div class="px-3 py-6 text-sm text-center text-gray-500 dark:text-surface-400">
 										No members found for this filter.
 									</div>
 								{/if}
 							</div>
 
 							{#if getFilteredManagedMembers().length > MEMBERS_PER_PAGE}
-								<div class="flex items-center justify-between text-xs text-gray-600">
+								<div
+									class="flex items-center justify-between text-xs text-gray-600 dark:text-surface-300"
+								>
 									<span
 										>Page {memberPage} of {getTotalPages()} ({getFilteredManagedMembers().length} results)</span
 									>
@@ -699,13 +716,13 @@
 									{reviewer?.lastName}
 									{#if (invite as any).role === 'vice_manager'}
 										<span
-											class="ml-2 rounded-full bg-amber-100 text-amber-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+											class="ml-2 rounded-full bg-amber-100 text-amber-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide dark:bg-amber-900/40 dark:text-amber-100"
 										>
 											Vice
 										</span>
 									{:else if (invite as any).role === 'reviewer'}
 										<span
-											class="ml-2 rounded-full bg-blue-100 text-blue-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+											class="ml-2 rounded-full bg-blue-100 text-blue-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide dark:bg-blue-900/40 dark:text-blue-100"
 										>
 											Reviewer
 										</span>

@@ -41,7 +41,7 @@
 <div class:hidden={notInView}>
 	<Splash message="Signing you in" />
 </div>
-<div class="h-screen flex flex-col items-center justify-center bg-surface-100">
+<div class="h-screen flex flex-col items-center justify-center bg-surface-100 dark:bg-surface-800">
 	<div
 		class="w-full flex justify-center md:max-w-xl md:bg-white md:rounded-3xl md:shadow-2xl md:shadow-surface-500/50"
 	>
@@ -54,7 +54,9 @@
 				class="self-start mb-4 h-auto w-40"
 			/>
 
-			<span class="text-2xl font-semibold mb-4 text-center text-surface-900">Sign in</span>
+			<span class="text-2xl font-semibold mb-4 text-center text-surface-900 dark:text-surface-50"
+				>Sign in</span
+			>
 
 			<div class="flex flex-col gap-5 w-full">
 				<fieldset class="flex flex-col">
@@ -63,7 +65,7 @@
 						required
 						placeholder="Email or Username"
 						bind:value={login}
-						class="bg-transparent rounded-xl border-b border-surface-500 text-black font-medium text-lg p-2 w-full focus:outline-hidden focus:border-primary-500 placeholder-gray-500"
+						class="bg-transparent rounded-xl border-b border-surface-500 text-black font-medium text-lg p-2 w-full focus:outline-hidden focus:border-primary-500 placeholder-gray-500 dark:text-surface-50"
 					/>
 				</fieldset>
 				<fieldset class="flex flex-col">
@@ -72,10 +74,12 @@
 						required
 						placeholder="Password"
 						bind:value={password}
-						class="bg-transparent rounded-xl border-b border-surface-500 text-black font-medium text-lg p-2 w-full focus:outline-hidden focus:border-primary-500 placeholder-gray-500"
+						class="bg-transparent rounded-xl border-b border-surface-500 text-black font-medium text-lg p-2 w-full focus:outline-hidden focus:border-primary-500 placeholder-gray-500 dark:text-surface-50"
 					/>
 				</fieldset>
-				<label class="flex items-center gap-2 text-sm font-medium text-surface-700">
+				<label
+					class="flex items-center gap-2 text-sm font-medium text-surface-700 dark:text-surface-200"
+				>
 					<input
 						type="checkbox"
 						bind:checked={rememberMe}
@@ -95,7 +99,7 @@
 			<div class="flex flex-col mt-12 w-full">
 				<button
 					type="submit"
-					class="group text-black font-bold py-2 px-4 rounded-sm hover:bg-primary-500 hover:text-black self-end"
+					class="group text-black font-bold py-2 px-4 rounded-sm hover:bg-primary-500 hover:text-black self-end dark:text-surface-50 dark:hover:text-surface-50"
 				>
 					Start
 					<img
@@ -108,7 +112,7 @@
 				</button>
 				<a
 					href={orcidHref}
-					class="mt-4 inline-flex items-center justify-center gap-2 rounded-md border border-emerald-600 px-4 py-2 font-semibold text-emerald-700 hover:bg-emerald-50 transition-colors"
+					class="mt-4 inline-flex items-center justify-center gap-2 rounded-md border border-emerald-600 px-4 py-2 font-semibold text-emerald-700 hover:bg-emerald-50 transition-colors dark:text-emerald-300 dark:hover:bg-emerald-950/40"
 				>
 					<svg class="w-5 h-5" viewBox="0 0 256 256" fill="currentColor">
 						<path

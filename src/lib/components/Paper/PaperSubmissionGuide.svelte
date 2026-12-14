@@ -74,7 +74,7 @@
 						<a
 							href="/paper-template.docx"
 							download="SciLedger_Paper_Template.docx"
-							class="btn inline-flex items-center justify-center gap-2 rounded-full border border-primary-300 bg-white px-3.5 py-2 text-sm font-medium text-primary-700 transition hover:bg-primary-50 dark:bg-surface-900 dark:text-primary-300"
+							class="btn inline-flex items-center justify-center gap-2 rounded-full border border-primary-300 bg-white px-3.5 py-2 text-sm font-medium text-primary-700 transition hover:bg-primary-50 dark:bg-surface-900 dark:text-primary-300 dark:border-primary-800 dark:hover:bg-primary-950/40"
 						>
 							<Icon icon="mdi:download" class="size-4" />
 							<span>Download template (.docx)</span>
@@ -99,7 +99,7 @@
 							style (Institute of Electrical and Electronics Engineers).
 						</p>
 						<span
-							class="inline-flex items-center gap-2 rounded-full border border-green-300 bg-white px-3.5 py-2 text-sm font-semibold text-green-800 dark:bg-surface-900 dark:text-green-300"
+							class="inline-flex items-center gap-2 rounded-full border border-green-300 bg-white px-3.5 py-2 text-sm font-semibold text-green-800 dark:bg-surface-900 dark:text-green-300 dark:border-green-800"
 						>
 							Reference style: IEEE
 						</span>
@@ -408,7 +408,9 @@
 											<div class="text-blue-700 dark:text-blue-300 font-bold mb-2">
 												Heading 2: Figure 1: System architecture
 											</div>
-											<div class="text-center text-surface-500 my-3">[Insert image here]</div>
+											<div class="text-center text-surface-500 my-3 dark:text-surface-400">
+												[Insert image here]
+											</div>
 											<div class="text-surface-700 dark:text-surface-300">
 												Normal text: Caption: Overview of the proposed architecture showing the
 												interaction between system components.

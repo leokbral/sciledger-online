@@ -360,11 +360,11 @@
 			<div
 				class="card rounded-xl border border-surface-200 bg-surface-50 p-4 dark:border-surface-700 dark:bg-surface-800"
 			>
-				<p class="text-sm text-gray-500">Loading notifications...</p>
+				<p class="text-sm text-gray-500 dark:text-surface-400">Loading notifications...</p>
 			</div>
 		{:else if filteredNotifications().length === 0}
 			<div
-				class="rounded-xl border border-dashed border-surface-300 bg-surface-50 p-6 text-center text-sm text-surface-500 dark:border-surface-700 dark:bg-surface-800"
+				class="rounded-xl border border-dashed border-surface-300 bg-surface-50 p-6 text-center text-sm text-surface-500 dark:border-surface-700 dark:bg-surface-800 dark:text-surface-400"
 			>
 				No notifications to show.
 			</div>
@@ -374,9 +374,11 @@
 					class="card rounded-2xl border border-surface-200 p-4 shadow-sm transition-all {priorityColors[
 						notification.priority
 					]} 
-                           {!notification.isRead ? 'bg-blue-50/60' : 'bg-white'} 
+                           {!notification.isRead
+						? 'bg-blue-50/60 dark:bg-blue-950/40'
+						: 'bg-white dark:bg-surface-900'} 
                            {getNotificationTargetUrl(notification)
-						? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-md hover:border-surface-300'
+						? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-md hover:border-surface-300 dark:hover:border-surface-600'
 						: ''}"
 					onclick={() => handleNotificationClick(notification)}
 					role={getNotificationTargetUrl(notification) ? 'button' : 'article'}
@@ -390,7 +392,8 @@
 							>
 								<Icon
 									icon={notificationConfig[notification.type]?.icon || 'mdi:bell-outline'}
-									class="h-5 w-5 {notificationConfig[notification.type]?.color || 'text-gray-500'}"
+									class="h-5 w-5 {notificationConfig[notification.type]?.color ||
+										'text-gray-500 dark:text-surface-400'}"
 								/>
 							</div>
 
@@ -416,7 +419,9 @@
 									<SafeHtml html={notification.content} />
 								</p>
 
-								<div class="flex flex-wrap items-center gap-3 text-xs text-surface-500">
+								<div
+									class="flex flex-wrap items-center gap-3 text-xs text-surface-500 dark:text-surface-400"
+								>
 									<span>{getTimeAgo(notification.createdAt)}</span>
 									<span class="capitalize">{notification.type.replace(/_/g, ' ')}</span>
 									{#if notification.expiresAt}

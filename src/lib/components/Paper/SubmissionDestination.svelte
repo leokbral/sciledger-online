@@ -12,7 +12,10 @@
 		: 'border-surface-300 bg-surface-50 dark:border-surface-700 dark:bg-surface-800'}"
 >
 	{#if hub && !compact && (hub.bannerUrl || hub.cardUrl)}
-		<div class="h-24 overflow-hidden bg-primary-100 sm:h-32" aria-hidden="true">
+		<div
+			class="h-24 overflow-hidden bg-primary-100 sm:h-32 dark:bg-primary-900/40"
+			aria-hidden="true"
+		>
 			<img
 				src={hubImageUrl(hub.bannerUrl || hub.cardUrl)}
 				alt=""
@@ -22,7 +25,7 @@
 	{/if}
 	<div class="flex items-start gap-4 {compact ? 'p-4' : 'p-5 sm:p-6'}">
 		<div
-			class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-surface-200 bg-white text-primary-700"
+			class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-surface-200 bg-white text-primary-700 dark:border-surface-700 dark:bg-surface-900 dark:text-primary-300"
 		>
 			{#if hub?.logoUrl}
 				<img

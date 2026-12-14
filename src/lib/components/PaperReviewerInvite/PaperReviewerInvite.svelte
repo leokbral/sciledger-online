@@ -275,7 +275,7 @@
 								? 'bg-green-100 border-green-500 text-green-700 dark:bg-green-900 dark:text-green-200'
 								: slot?.status === 'pending'
 									? 'bg-yellow-100 border-yellow-500 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200'
-									: 'bg-surface-100 border-surface-300 text-surface-500 dark:bg-surface-700 dark:border-surface-600'}"
+									: 'bg-surface-100 border-surface-300 text-surface-500 dark:bg-surface-700 dark:border-surface-600 dark:text-surface-400'}"
 						>
 							{#if slot?.status === 'occupied'}
 								<Icon icon="mdi:check-circle" class="size-5 mr-1" />
@@ -293,7 +293,7 @@
 
 				<div class="flex gap-4 text-xs text-surface-600 dark:text-surface-400 mb-2">
 					<div class="flex items-center gap-1">
-						<div class="w-3 h-3 rounded-full bg-surface-300"></div>
+						<div class="w-3 h-3 rounded-full bg-surface-300 dark:bg-surface-700"></div>
 						Available
 					</div>
 					<div class="flex items-center gap-1">
@@ -323,11 +323,11 @@
 				{/if}
 			</div>
 
-			<div class="flex border-b border-surface-300 mb-6">
+			<div class="flex border-b border-surface-300 mb-6 dark:border-surface-600">
 				<button
 					class="px-4 py-2 flex items-center gap-2 transition-colors {activeTab === 'hub'
 						? 'border-b-2 border-primary-500 text-primary-500 font-semibold'
-						: 'text-surface-600 hover:text-surface-900'}"
+						: 'text-surface-600 hover:text-surface-900 dark:text-surface-300 dark:hover:text-surface-50'}"
 					onclick={() => (activeTab = 'hub')}
 				>
 					<Icon icon="mdi:account-group" class="size-5" />
@@ -336,7 +336,7 @@
 				<button
 					class="px-4 py-2 flex items-center gap-2 transition-colors {activeTab === 'email'
 						? 'border-b-2 border-primary-500 text-primary-500 font-semibold'
-						: 'text-surface-600 hover:text-surface-900'}"
+						: 'text-surface-600 hover:text-surface-900 dark:text-surface-300 dark:hover:text-surface-50'}"
 					onclick={() => (activeTab = 'email')}
 				>
 					<Icon icon="mdi:email-plus" class="size-5" />
@@ -346,12 +346,14 @@
 
 			{#if activeTab === 'hub'}
 				{#if availableReviewers.length === 0}
-					<p class="text-surface-600 mb-4">
+					<p class="text-surface-600 mb-4 dark:text-surface-300">
 						There are no eligible hub reviewers available right now. Assigned, pending, author,
 						co-author, and submitter accounts are excluded from this list.
 					</p>
 				{:else}
-					<div class="flex items-center justify-between mb-4 text-surface-600">
+					<div
+						class="flex items-center justify-between mb-4 text-surface-600 dark:text-surface-300"
+					>
 						<p>Select reviewers from your hub to invite them to review this paper:</p>
 						<span
 							class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-semibold bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-200"
@@ -386,7 +388,7 @@
 					<div class="space-y-2 mb-6 max-h-96 overflow-y-auto">
 						{#each availableReviewers as reviewer}
 							<label
-								class="flex items-center gap-3 p-3 rounded-lg hover:bg-surface-100 cursor-pointer"
+								class="flex items-center gap-3 p-3 rounded-lg hover:bg-surface-100 cursor-pointer dark:hover:bg-surface-800"
 							>
 								<input
 									type="checkbox"
@@ -413,7 +415,7 @@
 											{reviewer.firstName}
 											{reviewer.lastName}
 										</p>
-										<p class="text-sm text-surface-600">{reviewer.email}</p>
+										<p class="text-sm text-surface-600 dark:text-surface-300">{reviewer.email}</p>
 									</div>
 								</div>
 							</label>
@@ -441,12 +443,16 @@
 				{/if}
 			{:else}
 				<div class="space-y-4">
-					<div class="bg-primary-50 border-l-4 border-primary-500 p-4 rounded">
+					<div
+						class="bg-primary-50 border-l-4 border-primary-500 p-4 rounded dark:bg-primary-950/40"
+					>
 						<div class="flex items-start gap-3">
 							<Icon icon="mdi:information" class="size-6 text-primary-500 flex-shrink-0 mt-0.5" />
 							<div>
-								<p class="font-semibold text-primary-900 mb-1">Invite a Reviewer by Email</p>
-								<p class="text-sm text-primary-700">
+								<p class="font-semibold text-primary-900 mb-1 dark:text-primary-100">
+									Invite a Reviewer by Email
+								</p>
+								<p class="text-sm text-primary-700 dark:text-primary-300">
 									Send an invitation to someone who doesn't have an account yet. They will receive
 									an email with a registration link to join the platform as a reviewer for this hub
 									and paper.
@@ -467,7 +473,7 @@
 							class="input"
 							disabled={loading}
 						/>
-						<p class="text-xs text-surface-500 mt-1">
+						<p class="text-xs text-surface-500 mt-1 dark:text-surface-400">
 							The reviewer will receive an invitation email with a registration link
 						</p>
 					</div>

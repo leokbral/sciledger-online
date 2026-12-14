@@ -83,7 +83,7 @@
 		<dl class="list-dl">
 			{#each papersData as paper}
 				<div class="flex flex-col gap-2 mb-4">
-					<div class="flex items-center gap-3 p-2 bg-gray-100 rounded-lg">
+					<div class="flex items-center gap-3 p-2 bg-gray-100 rounded-lg dark:bg-surface-800">
 						<a
 							data-sveltekit-reload
 							href="{rota}/{paper.id}"
@@ -92,13 +92,15 @@
 							<img src="/brand/logo/sciledger-symbol.svg" alt="Paper" class="w-8 h-8" />
 							<span class="min-w-0 flex-auto">
 								<dt class="font-bold"><SafeHtml html={paper.title} mode="inline" /></dt>
-								<p class="text-sm text-gray-600 capitalize">Status: {paper.status}</p>
+								<p class="text-sm text-gray-600 capitalize dark:text-surface-300">
+									Status: {paper.status}
+								</p>
 							</span>
 						</a>
 						{#if paper.status === 'draft'}
 							<button
 								type="button"
-								class="group inline-flex size-9 flex-shrink-0 items-center justify-center rounded-lg border border-transparent text-gray-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-500/30 disabled:cursor-not-allowed disabled:opacity-60"
+								class="group inline-flex size-9 flex-shrink-0 items-center justify-center rounded-lg border border-transparent text-gray-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-500/30 disabled:cursor-not-allowed disabled:opacity-60 dark:hover:border-red-800 dark:hover:bg-red-950/40 dark:hover:text-red-300"
 								onclick={() => requestDeleteDraft(paper)}
 								disabled={isDeletingDraft}
 								aria-label={`Delete draft ${getPaperTitle(paper)}`}
@@ -140,20 +142,22 @@
 		></button>
 		<div class="relative z-10 flex min-h-full items-center justify-center p-4">
 			<div
-				class="w-full max-w-md rounded-lg bg-white p-6 shadow-xl"
+				class="w-full max-w-md rounded-lg bg-white p-6 shadow-xl dark:bg-surface-900"
 				role="dialog"
 				aria-modal="true"
 				aria-labelledby="delete-draft-title"
 			>
-				<h2 id="delete-draft-title" class="text-xl font-bold text-gray-900">Delete draft?</h2>
-				<p class="mt-3 text-sm text-gray-700">
+				<h2 id="delete-draft-title" class="text-xl font-bold text-gray-900 dark:text-surface-50">
+					Delete draft?
+				</h2>
+				<p class="mt-3 text-sm text-gray-700 dark:text-surface-200">
 					This will permanently delete "{getPaperTitle(draftToDelete)}". This action cannot be
 					undone.
 				</p>
 
 				{#if deleteDraftError}
 					<div
-						class="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+						class="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300"
 					>
 						{deleteDraftError}
 					</div>
@@ -162,7 +166,7 @@
 				<div class="mt-6 flex justify-end gap-3">
 					<button
 						type="button"
-						class="rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-300 disabled:cursor-not-allowed disabled:opacity-60"
+						class="rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-300 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-surface-700 dark:text-surface-200 dark:hover:bg-surface-700"
 						onclick={cancelDeleteDraft}
 						disabled={isDeletingDraft}
 					>

@@ -93,7 +93,7 @@
 {#if hasValidData}
 	<div
 		class="bg-white dark:bg-surface-800 shadow-md rounded-lg p-6 space-y-4 max-w-2xl mx-auto border border-surface-200 dark:border-surface-700 transition-all duration-200 {isSelected
-			? 'ring-2 ring-green-500 border-green-300'
+			? 'ring-2 ring-green-500 border-green-300 dark:border-green-800'
 			: ''}"
 	>
 		{#if canSelect}
@@ -105,7 +105,7 @@
 						type="checkbox"
 						checked={isSelected}
 						onchange={handleSelect}
-						class="w-5 h-5 text-green-600 bg-surface-100 border-surface-300 rounded focus:ring-green-500 focus:ring-2"
+						class="w-5 h-5 text-green-600 bg-surface-100 border-surface-300 rounded focus:ring-green-500 focus:ring-2 dark:bg-surface-800 dark:border-surface-600"
 					/>
 					<span class="text-lg font-medium text-surface-800 dark:text-surface-200">
 						Select this profile
@@ -216,7 +216,8 @@
 									href={work.url}
 									target="_blank"
 									rel="noopener noreferrer"
-									class="text-blue-600 hover:text-blue-800 underline">{work.title}</a
+									class="text-blue-600 hover:text-blue-800 underline dark:hover:text-blue-200"
+									>{work.title}</a
 								>
 							{:else}
 								{work.title}

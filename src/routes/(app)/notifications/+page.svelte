@@ -241,7 +241,7 @@
 										<p class="font-medium text-gray-900 dark:text-white">
 											Invitation to review: {invite.hubId?.title || 'Unknown Hub'}
 										</p>
-										<p class="text-sm text-gray-500">
+										<p class="text-sm text-gray-500 dark:text-surface-400">
 											{invite.hubId?.type || 'Hub'} • Received {new Date(
 												invite.createdAt
 											).toLocaleDateString()}
@@ -297,7 +297,7 @@
 											<p class="font-semibold text-gray-900 dark:text-white text-lg">
 												Paper Review Request
 											</p>
-											<p class="text-sm text-gray-500">
+											<p class="text-sm text-gray-500 dark:text-surface-400">
 												{invite.hubId?.title || 'Unknown Hub'} • Received {new Date(
 													invite.invitedAt || invite.createdAt
 												).toLocaleDateString()}
@@ -315,7 +315,7 @@
 											</p>
 										{/if}
 										{#if invite.invitedBy}
-											<p class="text-xs text-gray-500">
+											<p class="text-xs text-gray-500 dark:text-surface-400">
 												Invited by: {invite.invitedBy.firstName}
 												{invite.invitedBy.lastName}
 											</p>

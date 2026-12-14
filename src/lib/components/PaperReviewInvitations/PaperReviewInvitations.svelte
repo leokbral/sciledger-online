@@ -120,23 +120,30 @@
 	});
 </script>
 
-<section class="mb-6 overflow-hidden rounded-lg border border-surface-200 bg-white">
-	<div class="flex items-center justify-between border-b border-surface-200 px-4 py-3">
-		<h2 class="text-lg font-semibold text-gray-950">My Review Invitations</h2>
-		<span class="text-sm font-medium text-gray-500">{invitations.length}</span>
+<section
+	class="mb-6 overflow-hidden rounded-lg border border-surface-200 bg-white dark:border-surface-700 dark:bg-surface-900"
+>
+	<div
+		class="flex items-center justify-between border-b border-surface-200 px-4 py-3 dark:border-surface-700"
+	>
+		<h2 class="text-lg font-semibold text-gray-950 dark:text-surface-50">My Review Invitations</h2>
+		<span class="text-sm font-medium text-gray-500 dark:text-surface-400">{invitations.length}</span
+		>
 	</div>
 
 	{#if loading}
-		<div class="flex items-center gap-2 px-4 py-6 text-sm text-gray-500">
+		<div class="flex items-center gap-2 px-4 py-6 text-sm text-gray-500 dark:text-surface-400">
 			<Icon icon="eos-icons:loading" class="size-5" />
 			Loading invitations...
 		</div>
 	{:else if invitations.length === 0}
-		<div class="px-4 py-6 text-sm text-gray-500">No review invitations.</div>
+		<div class="px-4 py-6 text-sm text-gray-500 dark:text-surface-400">No review invitations.</div>
 	{:else}
 		<div class="overflow-x-auto">
-			<table class="min-w-full divide-y divide-surface-200 text-sm">
-				<thead class="bg-surface-50 text-left text-xs font-semibold uppercase text-gray-500">
+			<table class="min-w-full divide-y divide-surface-200 text-sm dark:divide-surface-700">
+				<thead
+					class="bg-surface-50 text-left text-xs font-semibold uppercase text-gray-500 dark:bg-surface-900 dark:text-surface-400"
+				>
 					<tr>
 						<th class="px-4 py-3">Paper</th>
 						<th class="px-4 py-3">Invited by</th>
@@ -146,11 +153,15 @@
 						<th class="px-4 py-3 text-right">Actions</th>
 					</tr>
 				</thead>
-				<tbody class="divide-y divide-surface-100">
+				<tbody class="divide-y divide-surface-100 dark:divide-surface-800">
 					{#each invitations as invitation (invitation.id || invitation._id)}
 						<tr>
-							<td class="px-4 py-3 font-medium text-gray-950">{paperTitle(invitation)}</td>
-							<td class="px-4 py-3 text-gray-700">{invitedByName(invitation)}</td>
+							<td class="px-4 py-3 font-medium text-gray-950 dark:text-surface-50"
+								>{paperTitle(invitation)}</td
+							>
+							<td class="px-4 py-3 text-gray-700 dark:text-surface-200"
+								>{invitedByName(invitation)}</td
+							>
 							<td class="px-4 py-3">
 								<span
 									class="inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold {roleClass(
@@ -160,7 +171,7 @@
 									{invitationRole(invitation)}
 								</span>
 							</td>
-							<td class="px-4 py-3 text-gray-600">
+							<td class="px-4 py-3 text-gray-600 dark:text-surface-300">
 								{formatDate(invitation.createdAt || invitation.invitedAt)}
 							</td>
 							<td class="px-4 py-3">

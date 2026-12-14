@@ -347,7 +347,7 @@
 		<!-- Role-based rendering: reviewers get PDF + review form; authors/editors/admins can observe submitted reviews -->
 		{#if canSubmitReview || reviewerPreview}
 			{#if reviewerPreview}
-				<p class="mb-4 text-sm text-slate-600">
+				<p class="mb-4 text-sm text-slate-600 dark:text-surface-300">
 					Reviewer preview · {paper.status} · Read-only
 				</p>
 			{/if}
@@ -364,16 +364,16 @@
 							? 'w-full min-w-0 xl:flex-[4_1_0%]'
 							: 'w-full min-w-0 xl:flex-[1_1_0%]'}
 				>
-					<div class="bg-white p-0 shadow-lg sm:rounded-lg sm:p-2 md:p-4">
+					<div class="bg-white p-0 shadow-lg sm:rounded-lg sm:p-2 md:p-4 dark:bg-surface-900">
 						<div
 							class="mb-2 flex flex-col gap-3 px-2 pt-2 sm:mb-3 sm:flex-row sm:items-center sm:justify-between sm:px-0 sm:pt-0"
 						>
-							<h3 class="text-lg font-semibold text-slate-800">Paper PDF</h3>
+							<h3 class="text-lg font-semibold text-slate-800 dark:text-surface-100">Paper PDF</h3>
 							<div class="flex flex-col gap-2 min-[420px]:flex-row sm:items-center">
 								{#if reviewerPreview}
 									<button
 										type="button"
-										class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 disabled:opacity-60"
+										class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 disabled:opacity-60 dark:border-surface-600 dark:bg-surface-900 dark:text-surface-200"
 										onclick={() => generateServerPdf(true)}
 										disabled={isGeneratingPdf}
 									>
@@ -384,7 +384,7 @@
 								<!--
 								<button
 									type="button"
-									class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60 min-[420px]:w-auto"
+									class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60 min-[420px]:w-auto dark:border-surface-600 dark:bg-surface-900 dark:text-surface-200 dark:hover:bg-surface-900"
 									onclick={() => generateServerPdf(true)}
 									disabled={isGeneratingPdf}
 								>
@@ -393,7 +393,7 @@
 								-->
 								<button
 									type="button"
-									class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60 min-[420px]:w-auto"
+									class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60 min-[420px]:w-auto dark:border-surface-600 dark:bg-surface-900 dark:text-surface-200 dark:hover:bg-surface-900"
 									onclick={handleOpenPdfPreview}
 									disabled={!pdfUrl}
 								>
@@ -449,17 +449,27 @@
 			{/if}
 
 			{#if getReviewsForDisplay().length}
-				<div class="mt-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:p-6">
-					<h3 class="mb-4 text-base font-semibold text-slate-900">Reviews received so far</h3>
+				<div
+					class="mt-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:p-6 dark:border-surface-700 dark:bg-surface-900"
+				>
+					<h3 class="mb-4 text-base font-semibold text-slate-900 dark:text-surface-50">
+						Reviews received so far
+					</h3>
 					<div class="space-y-4">
 						{#each getReviewsForDisplay() as review, index (review.id || review._id || index)}
-							<div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+							<div
+								class="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-surface-700 dark:bg-surface-900"
+							>
 								<div class="flex flex-wrap items-center justify-between gap-2">
 									<div>
-										<div class="font-semibold text-slate-900">{getReviewerName(review)}</div>
-										<div class="text-xs text-slate-500">Round {getReviewRound(review)}</div>
+										<div class="font-semibold text-slate-900 dark:text-surface-50">
+											{getReviewerName(review)}
+										</div>
+										<div class="text-xs text-slate-500 dark:text-surface-400">
+											Round {getReviewRound(review)}
+										</div>
 									</div>
-									<div class="text-xs text-slate-500">
+									<div class="text-xs text-slate-500 dark:text-surface-400">
 										{#if review?.submissionDate}
 											Submitted {new Date(review.submissionDate).toLocaleString()}
 										{/if}
@@ -467,19 +477,23 @@
 								</div>
 
 								<div class="mt-3 grid gap-3 md:grid-cols-2">
-									<div class="rounded-md bg-white p-3">
-										<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+									<div class="rounded-md bg-white p-3 dark:bg-surface-900">
+										<div
+											class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-surface-400"
+										>
 											Recommendation
 										</div>
-										<div class="mt-1 text-sm font-medium text-slate-800">
+										<div class="mt-1 text-sm font-medium text-slate-800 dark:text-surface-100">
 											{getRecommendationLabel(review?.recommendation)}
 										</div>
 									</div>
-									<div class="rounded-md bg-white p-3">
-										<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+									<div class="rounded-md bg-white p-3 dark:bg-surface-900">
+										<div
+											class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-surface-400"
+										>
 											Scores
 										</div>
-										<div class="mt-1 text-sm text-slate-800">
+										<div class="mt-1 text-sm text-slate-800 dark:text-surface-100">
 											Average: {review?.averageScore ?? '-'} | Weighted: {review?.weightedScore ??
 												'-'}
 										</div>
@@ -487,17 +501,23 @@
 								</div>
 
 								<div class="mt-3 grid gap-3 md:grid-cols-2">
-									<div class="rounded-md bg-white p-3 md:col-span-2">
-										<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+									<div class="rounded-md bg-white p-3 md:col-span-2 dark:bg-surface-900">
+										<div
+											class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-surface-400"
+										>
 											Detailed quantitative scores
 										</div>
 										<div class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
 											{#each quantitativeFields as field}
-												<div class="rounded-md border border-slate-200 bg-slate-50 px-3 py-2">
-													<div class="text-xs uppercase tracking-wide text-slate-500">
+												<div
+													class="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 dark:border-surface-700 dark:bg-surface-900"
+												>
+													<div
+														class="text-xs uppercase tracking-wide text-slate-500 dark:text-surface-400"
+													>
 														{field.label}
 													</div>
-													<div class="mt-1 text-sm font-medium text-slate-900">
+													<div class="mt-1 text-sm font-medium text-slate-900 dark:text-surface-50">
 														{review?.quantitativeEvaluation?.[field.key] ?? '—'}/5
 													</div>
 												</div>
@@ -505,64 +525,80 @@
 										</div>
 									</div>
 
-									<div class="rounded-md bg-white p-3">
-										<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+									<div class="rounded-md bg-white p-3 dark:bg-surface-900">
+										<div
+											class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-surface-400"
+										>
 											Strengths
 										</div>
-										<p class="mt-1 whitespace-pre-wrap text-sm text-slate-700">
+										<p
+											class="mt-1 whitespace-pre-wrap text-sm text-slate-700 dark:text-surface-200"
+										>
 											{review?.qualitativeEvaluation?.strengths || '-'}
 										</p>
 									</div>
-									<div class="rounded-md bg-white p-3">
-										<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+									<div class="rounded-md bg-white p-3 dark:bg-surface-900">
+										<div
+											class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-surface-400"
+										>
 											Weaknesses
 										</div>
-										<p class="mt-1 whitespace-pre-wrap text-sm text-slate-700">
+										<p
+											class="mt-1 whitespace-pre-wrap text-sm text-slate-700 dark:text-surface-200"
+										>
 											{review?.qualitativeEvaluation?.weaknesses || '-'}
 										</p>
 									</div>
 								</div>
 
 								<div class="mt-3 grid gap-3 md:grid-cols-2">
-									<div class="rounded-md bg-white p-3">
-										<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+									<div class="rounded-md bg-white p-3 dark:bg-surface-900">
+										<div
+											class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-surface-400"
+										>
 											Ethics - Human research
 										</div>
-										<div class="mt-1 text-sm text-slate-800">
+										<div class="mt-1 text-sm text-slate-800 dark:text-surface-100">
 											{getEthicsLabel(review?.ethics?.involvesHumanResearch)}
 										</div>
 									</div>
-									<div class="rounded-md bg-white p-3">
-										<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+									<div class="rounded-md bg-white p-3 dark:bg-surface-900">
+										<div
+											class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-surface-400"
+										>
 											Ethics - Approval
 										</div>
-										<div class="mt-1 text-sm text-slate-800">
+										<div class="mt-1 text-sm text-slate-800 dark:text-surface-100">
 											{getEthicsLabel(review?.ethics?.ethicsApproval ?? '')}
 										</div>
 									</div>
 								</div>
 
 								{#if review?.reviewAttachment}
-									<div class="mt-3 rounded-md bg-white p-3">
-										<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+									<div class="mt-3 rounded-md bg-white p-3 dark:bg-surface-900">
+										<div
+											class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-surface-400"
+										>
 											Attachment
 										</div>
 										<a
 											href={`/api/reviews/attachments/${encodeURIComponent(review.reviewAttachment.fileId || review.reviewAttachment.id)}`}
 											target="_blank"
 											rel="noreferrer"
-											class="mt-1 inline-flex text-sm font-medium text-blue-600 hover:text-blue-700"
+											class="mt-1 inline-flex text-sm font-medium text-blue-600 hover:text-blue-700 dark:hover:text-blue-300"
 										>
 											Open attachment
 										</a>
 									</div>
 								{/if}
 
-								<div class="mt-3 rounded-md bg-slate-100 p-3">
-									<div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+								<div class="mt-3 rounded-md bg-slate-100 p-3 dark:bg-surface-800">
+									<div
+										class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-surface-400"
+									>
 										Submission date
 									</div>
-									<div class="mt-1 text-sm text-slate-800">
+									<div class="mt-1 text-sm text-slate-800 dark:text-surface-100">
 										{#if review?.submissionDate}
 											{new Date(review.submissionDate).toLocaleString()}
 										{:else}

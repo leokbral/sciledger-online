@@ -150,12 +150,12 @@
 							<input
 								type="text"
 								bind:value={editedTitle}
-								class="mt-2 p-2 text-surface-900 border rounded-sm w-full"
+								class="mt-2 p-2 text-surface-900 border rounded-sm w-full dark:text-surface-50"
 							/>
 							<input
 								type="text"
 								bind:value={editedInstitution}
-								class="mt-2 p-2 text-surface-900 border rounded-sm w-full"
+								class="mt-2 p-2 text-surface-900 border rounded-sm w-full dark:text-surface-50"
 							/>
 						{:else}
 							{user.title} at {user.institution}
@@ -181,7 +181,7 @@
 					<h2 class="text-xl font-semibold">About</h2>
 					{#if isEditing}
 						<textarea
-							class="mt-2 p-2 text-surface-900 border rounded-sm w-full"
+							class="mt-2 p-2 text-surface-900 border rounded-sm w-full dark:text-surface-50"
 							bind:value={editedBio}
 							maxlength={maxBioLength}
 						></textarea>

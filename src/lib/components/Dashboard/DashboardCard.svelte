@@ -31,15 +31,21 @@
 		: 'p-6'} {className}"
 >
 	{#if label}
-		<p class="max-w-36 text-[11px] font-medium uppercase leading-4 tracking-wide text-surface-500">
+		<p
+			class="max-w-36 text-[11px] font-medium uppercase leading-4 tracking-wide text-surface-500 dark:text-surface-400"
+		>
 			{label}
 		</p>
 	{/if}
 	{#if title}
-		<p class="mt-4 text-3xl font-semibold leading-none tracking-tight text-surface-950">{title}</p>
+		<p
+			class="mt-4 text-3xl font-semibold leading-none tracking-tight text-surface-950 dark:text-surface-50"
+		>
+			{title}
+		</p>
 	{/if}
 	{#if description}
-		<p class="mt-2 text-sm leading-relaxed text-surface-500">{description}</p>
+		<p class="mt-2 text-sm leading-relaxed text-surface-500 dark:text-surface-400">{description}</p>
 	{/if}
 	{#if children}
 		<div class="mt-4">{@render children()}</div>

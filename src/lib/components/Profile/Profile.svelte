@@ -10,7 +10,9 @@
 	let alt: string = 'meta';
 </script>
 
-<div class="mt-[85 px] m-auto card bg-white! text-surface-800 card-hover overflow-hidden">
+<div
+	class="mt-[85 px] m-auto card bg-white! text-surface-800 card-hover overflow-hidden dark:text-surface-100"
+>
 	<header>
 		<img {src} class="bg-black/50 w-full aspect-21/9" {alt} />
 	</header>

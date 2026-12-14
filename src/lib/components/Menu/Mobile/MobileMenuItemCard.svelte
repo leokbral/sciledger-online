@@ -28,7 +28,9 @@
 	<header class="card-header">
 		<section class="text-white p-4 space-y-4">
 			<h1 class="h1 capitalize font-semibold" data-toc-ignore="">
-				<span class="bg-surface-100 bg-clip-text text-transparent box-decoration-clone">{name}</span
+				<span
+					class="bg-surface-100 bg-clip-text text-transparent box-decoration-clone dark:bg-surface-800"
+					>{name}</span
 				>
 			</h1>
 			<article>

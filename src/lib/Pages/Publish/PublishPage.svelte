@@ -70,7 +70,7 @@
 				{#each papers as papersData, i}
 					{#if tabSet === 'tab' + i.toString()}
 						<div class="card page max-w-[700px] p-4 m-auto">
-							<div class="text-surface-900">
+							<div class="text-surface-900 dark:text-surface-50">
 								<MyPapers rota={tabs[i].rota} {papersData} currentUser={user}></MyPapers>
 							</div>
 						</div>

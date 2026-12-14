@@ -1048,12 +1048,14 @@
 
 					{#if review.reviewAttachment}
 						<div class="mb-6">
-							<h4 class="text-lg font-semibold text-gray-700 mb-3">Attached Review File</h4>
+							<h4 class="text-lg font-semibold text-gray-700 mb-3 dark:text-surface-200">
+								Attached Review File
+							</h4>
 							<div
 								class="rounded-lg border border-surface-200 bg-surface-50 p-4 dark:border-surface-700 dark:bg-surface-900"
 							>
 								<a
-									class="font-medium text-primary-600 underline underline-offset-2 hover:text-primary-700 dark:text-primary-400"
+									class="font-medium text-primary-600 underline underline-offset-2 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300"
 									href={getReviewAttachmentUrl(review.reviewAttachment)}
 									target="_blank"
 									rel="noreferrer"
@@ -1093,12 +1095,14 @@
 					{/if}
 
 					<!-- Review Status -->
-					<div class="flex justify-between items-center pt-4 border-t border-gray-200">
-						<span class="text-sm text-gray-500">
+					<div
+						class="flex justify-between items-center pt-4 border-t border-gray-200 dark:border-surface-700"
+					>
+						<span class="text-sm text-gray-500 dark:text-surface-400">
 							Status: <span class="capitalize font-medium">{review.status}</span>
 						</span>
 						{#if review.completionDate}
-							<span class="text-sm text-gray-500">
+							<span class="text-sm text-gray-500 dark:text-surface-400">
 								Completed: {new Date(review.completionDate).toLocaleDateString()}
 							</span>
 						{/if}
@@ -1129,7 +1133,7 @@
 				Correction Checklist
 			</h2>
 			<div class="flex flex-wrap items-center gap-3">
-				<div class="text-sm text-gray-600">
+				<div class="text-sm text-gray-600 dark:text-surface-300">
 					Progress: {getCompletionPercentage()}% complete
 				</div>
 				<div class="h-2 w-32 rounded-full bg-surface-200 dark:bg-surface-700">
@@ -1236,7 +1240,7 @@
 				{/each}
 			</div>
 		{:else}
-			<p class="text-gray-600">No specific actions required at this time.</p>
+			<p class="text-gray-600 dark:text-surface-300">No specific actions required at this time.</p>
 		{/if}
 	</div>
 
@@ -1377,7 +1381,7 @@
 			<div class="flex flex-wrap items-start justify-between gap-5">
 				<div>
 					<h2 class="text-2xl font-semibold text-gray-900 dark:text-slate-100">Your Article</h2>
-					<p class="text-gray-600 mt-1">
+					<p class="text-gray-600 mt-1 dark:text-surface-300">
 						{#if isEditMode}
 							Edit your article content based on reviewer feedback.
 						{:else}
@@ -1403,7 +1407,7 @@
 							Back to Review Summary
 						</button>
 					</div>
-					<span class="text-sm text-gray-500">
+					<span class="text-sm text-gray-500 dark:text-surface-400">
 						{getCompletionPercentage()}% corrections completed
 					</span>
 				</div>

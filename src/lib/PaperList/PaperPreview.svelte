@@ -143,15 +143,15 @@
 						/>
 					{:else if paper.mainAuthor?.firstName && paper.mainAuthor?.lastName}
 						<div
-							class="w-9 h-9 flex items-center justify-center bg-gray-300 text-white rounded-full"
+							class="w-9 h-9 flex items-center justify-center bg-gray-300 text-white rounded-full dark:bg-surface-700"
 						>
-							<span class="text-xs font-bold text-gray-600">
+							<span class="text-xs font-bold text-gray-600 dark:text-surface-300">
 								{getInitials(paper.mainAuthor.firstName, paper.mainAuthor.lastName)}</span
 							>
 						</div>
 					{:else}
 						<div
-							class="w-9 h-9 flex items-center justify-center bg-gray-300 text-white rounded-full"
+							class="w-9 h-9 flex items-center justify-center bg-gray-300 text-white rounded-full dark:bg-surface-700"
 						>
 							<span class="text-sm font-bold">N/A</span>
 						</div>
@@ -177,15 +177,15 @@
 								/>
 							{:else if ca.firstName && ca.lastName}
 								<div
-									class="w-9 h-9 flex items-center justify-center bg-gray-300 text-white rounded-full"
+									class="w-9 h-9 flex items-center justify-center bg-gray-300 text-white rounded-full dark:bg-surface-700"
 								>
-									<span class="text-xs font-bold text-gray-600">
+									<span class="text-xs font-bold text-gray-600 dark:text-surface-300">
 										{getInitials(ca.firstName, ca.lastName)}
 									</span>
 								</div>
 							{:else}
 								<div
-									class="w-9 h-9 flex items-center justify-center bg-gray-300 text-white rounded-full"
+									class="w-9 h-9 flex items-center justify-center bg-gray-300 text-white rounded-full dark:bg-surface-700"
 								>
 									<span class="text-sm font-bold">N/A</span>
 								</div>

@@ -2088,19 +2088,19 @@
 						<a
 							href="/paper-template.docx"
 							download
-							class="font-medium text-primary-700 underline hover:text-primary-800"
+							class="font-medium text-primary-700 underline hover:text-primary-800 dark:text-primary-300 dark:hover:text-primary-200"
 						>
 							Download the template (.docx)
 						</a>
 						<a
 							href="/help/how-to-submit"
-							class="font-medium text-primary-700 underline hover:text-primary-800"
+							class="font-medium text-primary-700 underline hover:text-primary-800 dark:text-primary-300 dark:hover:text-primary-200"
 						>
 							How to submit
 						</a>
 						<a
 							href="/help/support"
-							class="font-medium text-primary-700 underline hover:text-primary-800"
+							class="font-medium text-primary-700 underline hover:text-primary-800 dark:text-primary-300 dark:hover:text-primary-200"
 						>
 							Contact support
 						</a>
@@ -2161,28 +2161,28 @@
 				</div>
 				{#if mainDocumentStatusMessage}
 					<div
-						class="mt-3 rounded-lg border border-primary-200 bg-primary-50 px-3 py-2 text-sm text-primary-800"
+						class="mt-3 rounded-lg border border-primary-200 bg-primary-50 px-3 py-2 text-sm text-primary-800 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-200"
 					>
 						{mainDocumentStatusMessage}
 					</div>
 				{/if}
 				{#if mainDocumentUploadState === 'success' && docxFile}
 					<div
-						class="mt-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800"
+						class="mt-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200"
 					>
 						{docxFile.name} processed. Metadata and preview were updated from this document.
 					</div>
 				{/if}
 				{#if mainDocumentWarning}
 					<div
-						class="mt-3 rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-800"
+						class="mt-3 rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-800 dark:border-yellow-800 dark:bg-yellow-950/40 dark:text-yellow-200"
 					>
 						{mainDocumentWarning}
 					</div>
 				{/if}
 				{#if mainDocumentError}
 					<div
-						class="mt-3 rounded-lg border border-error-200 bg-error-50 px-3 py-2 text-sm text-error-700"
+						class="mt-3 rounded-lg border border-error-200 bg-error-50 px-3 py-2 text-sm text-error-700 dark:border-error-800 dark:bg-error-950/40 dark:text-error-300"
 					>
 						{mainDocumentError}
 					</div>
@@ -2205,7 +2205,7 @@
 					{#if titleDisplayHtml}
 						<SafeHtml html={titleDisplayHtml} mode="inline" />
 					{:else}
-						<p class="text-sm font-normal italic text-surface-500">
+						<p class="text-sm font-normal italic text-surface-500 dark:text-surface-400">
 							Will be filled from the uploaded document.
 						</p>
 					{/if}
@@ -2224,7 +2224,7 @@
 					{#if abstractDisplayHtml}
 						<SafeHtml html={abstractDisplayHtml} />
 					{:else}
-						<p class="text-sm italic text-surface-500">
+						<p class="text-sm italic text-surface-500 dark:text-surface-400">
 							Will be filled from the uploaded document.
 						</p>
 					{/if}
@@ -2247,7 +2247,7 @@
 							{/each}
 						</ul>
 					{:else}
-						<p class="text-sm italic text-surface-500">
+						<p class="text-sm italic text-surface-500 dark:text-surface-400">
 							Will be filled from the uploaded document.
 						</p>
 					{/if}
@@ -2258,7 +2258,7 @@
 			<section class="mb-4 w-full" aria-labelledby="preview-label">
 				<p id="preview-label" class="block mb-1 font-semibold">Paper preview</p>
 				{#if mainDocumentError}
-					<p class="text-xs text-error-700 mb-2">
+					<p class="text-xs text-error-700 mb-2 dark:text-error-300">
 						The document could not be rendered. Correct the original file, upload it again and check
 						the preview below. If it still does not render, contact support.
 					</p>
@@ -2277,10 +2277,12 @@
 					</p>
 				{/if}
 				<div class="mb-8" id="docx">
-					<div class="border border-gray-300 p-4 h-[80vh] w-full overflow-auto">
+					<div
+						class="border border-gray-300 p-4 h-[80vh] w-full overflow-auto dark:border-surface-600"
+					>
 						{#if content}
 							<div
-								class="mt-4 text-surface-950 prose prose-m max-w-none [&>p]:text-lg [&>ol>li]:text-base [&>ol>li]:marker:text-primary-500 [&>*:first-child]:mb-7 [&>*:first-child]:border-b [&>*:first-child]:border-surface-200 [&>*:first-child]:pb-4 [&>*:first-child]:text-3xl [&>*:first-child]:font-bold [&>*:first-child]:leading-tight [&>*:first-child]:tracking-normal [&>*:first-child]:text-surface-950 [&>*:first-child]:break-words md:[&>*:first-child]:text-4xl paper-content paper-preview-content"
+								class="mt-4 text-surface-950 prose prose-m max-w-none [&>p]:text-lg [&>ol>li]:text-base [&>ol>li]:marker:text-primary-500 [&>*:first-child]:mb-7 [&>*:first-child]:border-b [&>*:first-child]:border-surface-200 [&>*:first-child]:pb-4 [&>*:first-child]:text-3xl [&>*:first-child]:font-bold [&>*:first-child]:leading-tight [&>*:first-child]:tracking-normal [&>*:first-child]:text-surface-950 [&>*:first-child]:break-words md:[&>*:first-child]:text-4xl paper-content paper-preview-content dark:text-surface-50 dark:prose-invert"
 							>
 								<SafeHtml html={content} />
 							</div>
@@ -2288,12 +2290,12 @@
 							<div class="mt-4 overflow-auto">
 								<p class="text-center text-green-500">DOCX file selected</p>
 								<!-- Note: Browsers cannot directly preview DOCX files -->
-								<p class="text-center text-gray-500 text-sm">
+								<p class="text-center text-gray-500 text-sm dark:text-surface-400">
 									Preview not available for DOCX files
 								</p>
 							</div>
 						{:else}
-							<p class="text-center text-gray-500">No DOCX file selected</p>
+							<p class="text-center text-gray-500 dark:text-surface-400">No DOCX file selected</p>
 						{/if}
 					</div>
 				</div>
@@ -2348,7 +2350,9 @@
 								<span class="cursor-grab select-none text-surface-400" aria-hidden="true"
 									>&#8942;&#8942;</span
 								>
-								<span class="text-xs font-semibold text-surface-500">{authorIndex + 1}</span>
+								<span class="text-xs font-semibold text-surface-500 dark:text-surface-400"
+									>{authorIndex + 1}</span
+								>
 								<span class="text-sm">{username}</span>
 								{#if authorIndex === 0}
 									<span class="badge preset-filled-primary-500 text-xs">Main</span>
@@ -2356,21 +2360,21 @@
 								<!-- Keyboard and screen-reader route to the same reorder: a drag is pointer-only -->
 								<button
 									type="button"
-									class="text-surface-500 hover:text-surface-900 disabled:opacity-30"
+									class="text-surface-500 hover:text-surface-900 disabled:opacity-30 dark:hover:text-surface-50 dark:text-surface-400"
 									disabled={authorIndex === 0}
 									aria-label={`Move ${username} earlier`}
 									onclick={() => moveAuthor(authorIndex, authorIndex - 1)}>&larr;</button
 								>
 								<button
 									type="button"
-									class="text-surface-500 hover:text-surface-900 disabled:opacity-30"
+									class="text-surface-500 hover:text-surface-900 disabled:opacity-30 dark:hover:text-surface-50 dark:text-surface-400"
 									disabled={authorIndex === inputAuthorList.length - 1}
 									aria-label={`Move ${username} later`}
 									onclick={() => moveAuthor(authorIndex, authorIndex + 1)}>&rarr;</button
 								>
 								<button
 									type="button"
-									class="text-surface-500 hover:text-error-500"
+									class="text-surface-500 hover:text-error-500 dark:text-surface-400"
 									aria-label={`Remove ${username}`}
 									onclick={() => removeAuthor(authorIndex)}>&times;</button
 								>
@@ -2429,14 +2433,14 @@
 					</p>
 
 					{#if inputAuthorList.length === 0}
-						<p class="text-sm text-surface-500">
+						<p class="text-sm text-surface-500 dark:text-surface-400">
 							Select the authors first — their existing affiliations are gathered here
 							automatically.
 						</p>
 					{:else}
 						{#if affiliationCatalogue.length === 0}
 							<p
-								class="rounded-lg border border-dashed border-surface-300 p-3 text-sm text-surface-500 dark:border-surface-600"
+								class="rounded-lg border border-dashed border-surface-300 p-3 text-sm text-surface-500 dark:border-surface-600 dark:text-surface-400"
 							>
 								No affiliation on file for these authors yet. Add the first one below.
 							</p>
@@ -2455,7 +2459,9 @@
 						<div
 							class="rounded-lg border border-surface-200 bg-white p-3 dark:border-surface-700 dark:bg-surface-900"
 						>
-							<p class="mb-2 text-xs font-semibold uppercase tracking-wide text-surface-500">
+							<p
+								class="mb-2 text-xs font-semibold uppercase tracking-wide text-surface-500 dark:text-surface-400"
+							>
 								Add affiliation
 							</p>
 							<div class="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -2539,7 +2545,7 @@
 								type="button"
 								onclick={addAffiliationToCatalogue}
 								disabled={!canAddNewAffiliation()}
-								class="mt-3 rounded-lg border border-primary-200 px-3 py-1.5 text-xs font-medium text-primary-700 hover:bg-primary-50 disabled:cursor-not-allowed disabled:border-surface-200 disabled:text-surface-400 dark:border-primary-700 dark:text-primary-200"
+								class="mt-3 rounded-lg border border-primary-200 px-3 py-1.5 text-xs font-medium text-primary-700 hover:bg-primary-50 disabled:cursor-not-allowed disabled:border-surface-200 disabled:text-surface-400 dark:border-primary-700 dark:text-primary-200 dark:hover:bg-primary-950/40"
 							>
 								+ Add affiliation
 							</button>
@@ -2559,7 +2565,7 @@
 					</p>
 
 					{#if inputAuthorList.length === 0}
-						<p class="text-sm text-surface-500">
+						<p class="text-sm text-surface-500 dark:text-surface-400">
 							Add at least one author to fill affiliation details.
 						</p>
 					{:else}
@@ -2575,14 +2581,16 @@
 											<div>
 												<p class="text-sm font-semibold text-surface-800 dark:text-surface-100">
 													{authorAffiliations[username].name || username}
-													<span class="text-surface-500 font-normal"> (@{username})</span>
+													<span class="text-surface-500 font-normal dark:text-surface-400">
+														(@{username})</span
+													>
 												</p>
 												{#if authorAffiliations[username].orcid}
 													<a
 														href={`https://orcid.org/${authorAffiliations[username].orcid}`}
 														target="_blank"
 														rel="noopener"
-														class="mt-1 inline-flex text-xs font-medium text-primary-600 hover:text-primary-700 hover:underline"
+														class="mt-1 inline-flex text-xs font-medium text-primary-600 hover:text-primary-700 hover:underline dark:hover:text-primary-300"
 													>
 														ORCID {authorAffiliations[username].orcid}
 													</a>
@@ -2616,13 +2624,13 @@
 
 										<div class="mt-4">
 											<p
-												class="mb-2 text-xs font-semibold uppercase tracking-wide text-surface-500"
+												class="mb-2 text-xs font-semibold uppercase tracking-wide text-surface-500 dark:text-surface-400"
 											>
 												Affiliation
 											</p>
 											{#if affiliationCatalogue.length === 0}
 												<p
-													class="rounded-lg border border-dashed border-surface-300 p-3 text-sm text-surface-500 dark:border-surface-600"
+													class="rounded-lg border border-dashed border-surface-300 p-3 text-sm text-surface-500 dark:border-surface-600 dark:text-surface-400"
 												>
 													The submission has no affiliations yet. Add one in <strong
 														>Affiliations</strong
@@ -2633,7 +2641,8 @@
 													{#each Array(MAX_AFFILIATIONS_PER_AUTHOR) as _slot, slot (slot)}
 														{#if slotEnabled(username, slot)}
 															<div class="flex items-center gap-2">
-																<span class="w-7 shrink-0 text-xs font-semibold text-surface-500"
+																<span
+																	class="w-7 shrink-0 text-xs font-semibold text-surface-500 dark:text-surface-400"
 																	>{slot + 1}<sup>a</sup></span
 																>
 																<select
@@ -2670,7 +2679,7 @@
 
 										<div class="mt-4">
 											<p
-												class="mb-2 text-xs font-semibold uppercase tracking-wide text-surface-500"
+												class="mb-2 text-xs font-semibold uppercase tracking-wide text-surface-500 dark:text-surface-400"
 											>
 												Author details
 											</p>
@@ -2842,7 +2851,7 @@
 									type="text"
 									bind:value={orcidId}
 									placeholder="0000-0000-0000-0000"
-									class="w-full p-2 border border-surface-300 rounded-lg text-sm"
+									class="w-full p-2 border border-surface-300 rounded-lg text-sm dark:border-surface-600"
 									disabled={isSearchingOrcid}
 								/>
 							</div>
@@ -2875,7 +2884,7 @@
 
 						{#if orcidError}
 							<div
-								class="mb-3 p-3 bg-error-100 border border-error-300 text-error-700 rounded-lg text-sm"
+								class="mb-3 p-3 bg-error-100 border border-error-300 text-error-700 rounded-lg text-sm dark:bg-error-900/40 dark:border-error-800 dark:text-error-300"
 							>
 								{orcidError}
 							</div>
@@ -2884,7 +2893,9 @@
 						{#if isSearchingOrcid}
 							<div class="flex items-center justify-center py-8">
 								<div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-500"></div>
-								<span class="ml-2 text-sm text-surface-600">Searching ORCID profile...</span>
+								<span class="ml-2 text-sm text-surface-600 dark:text-surface-300"
+									>Searching ORCID profile...</span
+								>
 							</div>
 						{/if}
 
@@ -3232,7 +3243,7 @@
 											<button
 												type="button"
 												onclick={() => removePendingSupplementaryFile(index)}
-												class="text-error-600 hover:text-error-700 text-xs px-2 py-1 rounded hover:bg-error-50 dark:hover:bg-error-900/20"
+												class="text-error-600 hover:text-error-700 text-xs px-2 py-1 rounded hover:bg-error-50 dark:hover:bg-error-900/20 dark:hover:text-error-300"
 											>
 												Remove
 											</button>
@@ -3273,7 +3284,9 @@
 					image replaces the current cover. This field is optional.
 				</p>
 				<div class="grid grid-cols-2 gap-4">
-					<div class="border-2 border-dashed border-surface-300 rounded-lg p-4">
+					<div
+						class="border-2 border-dashed border-surface-300 rounded-lg p-4 dark:border-surface-600"
+					>
 						<FileUpload
 							name="paper-images"
 							onFileChange={handleImageUpload}
@@ -3380,7 +3393,7 @@
 		</section>
 
 		<!-- <div class="mb-8">
-			<div class="border border-gray-300 p-4 h-[80vh] w-full">
+			<div class="border border-gray-300 p-4 h-[80vh] w-full dark:border-surface-600">
 				{#if pdfPaperPreview}
 					<iframe src={`${pdfPaperPreview}`} title="PDF file" frameborder="1" class="h-full w-full"
 					></iframe>
@@ -3392,7 +3405,7 @@
 						class="h-full w-full"
 					></iframe>
 				{:else}
-					<p class="text-center text-gray-500">No PDF selected</p>
+					<p class="text-center text-gray-500 dark:text-surface-400">No PDF selected</p>
 				{/if}
 			</div>
 		</div> -->
@@ -3430,34 +3443,41 @@
 				class="relative z-10 flex min-h-full items-start justify-center p-4 py-8 sm:items-center"
 			>
 				<div
-					class="flex max-h-[calc(100dvh-4rem)] w-full max-w-md flex-col overflow-hidden rounded-lg bg-white shadow-xl"
+					class="flex max-h-[calc(100dvh-4rem)] w-full max-w-md flex-col overflow-hidden rounded-lg bg-white shadow-xl dark:bg-surface-900"
 					role="dialog"
 					aria-modal="true"
 					aria-labelledby="submit-confirmation-title"
 				>
 					<div class="overflow-y-auto p-6">
-						<h2 id="submit-confirmation-title" class="text-2xl font-bold text-gray-900 mb-4">
+						<h2
+							id="submit-confirmation-title"
+							class="text-2xl font-bold text-gray-900 mb-4 dark:text-surface-50"
+						>
 							Confirm Submission
 						</h2>
 						{#if submissionHub !== undefined}
 							<div class="mb-4"><SubmissionDestination hub={submissionHub} compact /></div>
 						{/if}
 
-						<div class="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-							<p class="text-yellow-800 font-semibold mb-2">
+						<div
+							class="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg dark:bg-yellow-950/40 dark:border-yellow-800"
+						>
+							<p class="text-yellow-800 font-semibold mb-2 dark:text-yellow-200">
 								Important: This action cannot be undone!
 							</p>
-							<p class="text-gray-700">
+							<p class="text-gray-700 dark:text-surface-200">
 								Once you submit your article for review, you will not be able to edit it until the
 								review process is complete.
 							</p>
 						</div>
 
 						<div class="mb-6">
-							<p class="text-gray-700 mb-3 font-semibold">
+							<p class="text-gray-700 mb-3 font-semibold dark:text-surface-200">
 								Please verify the following before submitting:
 							</p>
-							<ul class="list-disc list-inside space-y-1 text-gray-700 text-sm ml-2">
+							<ul
+								class="list-disc list-inside space-y-1 text-gray-700 text-sm ml-2 dark:text-surface-200"
+							>
 								<li>All required information is complete and accurate</li>
 								<li>DOCX files are uploaded correctly</li>
 								<li>All authors and affiliations are correct</li>
@@ -3473,7 +3493,7 @@
 									bind:checked={confirmInformationAccurate}
 									class="mt-1 w-4 h-4 text-primary-500 rounded"
 								/>
-								<span class="text-sm text-gray-700">
+								<span class="text-sm text-gray-700 dark:text-surface-200">
 									I confirm that all information submitted in this article is accurate and truthful.
 									I understand that submitting false or misleading information may result in
 									rejection or retraction of the article.
@@ -3488,7 +3508,7 @@
 									bind:checked={confirmPoliciesAgreed}
 									class="mt-1 w-4 h-4 text-primary-500 rounded"
 								/>
-								<span class="text-sm text-gray-700">
+								<span class="text-sm text-gray-700 dark:text-surface-200">
 									I have read and agree to the <a
 										href="/policies"
 										target="_blank"
@@ -3499,9 +3519,11 @@
 							</label>
 						</div>
 					</div>
-					<div class="flex flex-shrink-0 gap-3 justify-end border-t border-gray-200 bg-white p-4">
+					<div
+						class="flex flex-shrink-0 gap-3 justify-end border-t border-gray-200 bg-white p-4 dark:border-surface-700 dark:bg-surface-900"
+					>
 						<button
-							class="px-4 py-2 text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300"
+							class="px-4 py-2 text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 dark:text-surface-200 dark:bg-surface-700 dark:hover:bg-surface-700"
 							onclick={cancelSubmit}
 						>
 							Cancel

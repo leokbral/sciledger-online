@@ -59,10 +59,10 @@
 	<section class="space-y-5">
 		<div class="flex flex-wrap items-center justify-between gap-4">
 			<div class="max-w-3xl">
-				<h2 class="text-xl font-semibold tracking-tight text-surface-950">
+				<h2 class="text-xl font-semibold tracking-tight text-surface-950 dark:text-surface-50">
 					What is happening inside this Hub?
 				</h2>
-				<p class="mt-1 text-sm leading-6 text-surface-500">
+				<p class="mt-1 text-sm leading-6 text-surface-500 dark:text-surface-400">
 					Editorial activity, people, and controls in {hubTitle}.
 				</p>
 			</div>

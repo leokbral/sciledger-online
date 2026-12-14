@@ -51,7 +51,12 @@
 	aria-labelledby="editor-paper-pdf-heading"
 >
 	<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-		<h3 id="editor-paper-pdf-heading" class="text-lg font-semibold text-slate-800">Paper PDF</h3>
+		<h3
+			id="editor-paper-pdf-heading"
+			class="text-lg font-semibold text-slate-800 dark:text-surface-100"
+		>
+			Paper PDF
+		</h3>
 		<div class="flex flex-col gap-2 min-[420px]:flex-row sm:items-center">
 			<button
 				type="button"
@@ -64,7 +69,7 @@
 			{#if pdfHref && !showViewer}
 				<button
 					type="button"
-					class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 min-[420px]:w-auto"
+					class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 min-[420px]:w-auto dark:border-surface-600 dark:bg-surface-900 dark:text-surface-200 dark:hover:bg-surface-900"
 					onclick={() => (viewerRequested = true)}
 				>
 					Show PDF
@@ -76,7 +81,7 @@
 					target="_blank"
 					rel="noopener"
 					data-sveltekit-reload
-					class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-center text-sm font-medium text-slate-700 hover:bg-slate-50 min-[420px]:w-auto"
+					class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-center text-sm font-medium text-slate-700 hover:bg-slate-50 min-[420px]:w-auto dark:border-surface-600 dark:bg-surface-900 dark:text-surface-200 dark:hover:bg-surface-900"
 				>
 					Open in new tab
 				</a>

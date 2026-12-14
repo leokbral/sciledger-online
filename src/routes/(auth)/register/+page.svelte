@@ -139,8 +139,10 @@
 	}
 </script>
 
-<div class="flex items-center justify-center min-h-screen bg-surface-100">
-	<div class="w-full max-w-lg p-6 bg-white rounded-xl md:shadow-2xl md:shadow-surface-500/50">
+<div class="flex items-center justify-center min-h-screen bg-surface-100 dark:bg-surface-800">
+	<div
+		class="w-full max-w-lg p-6 bg-white rounded-xl md:shadow-2xl md:shadow-surface-500/50 dark:bg-surface-900"
+	>
 		<form onsubmit={preventDefault(submit)} class="space-y-6">
 			<img
 				src="/brand/logo/sciledger-logo.svg"
@@ -150,12 +152,12 @@
 				class="mx-auto h-auto w-40"
 			/>
 
-			<h3 class="text-2xl font-bold text-center text-surface-900">
+			<h3 class="text-2xl font-bold text-center text-surface-900 dark:text-surface-50">
 				{isInvite ? 'Complete Your Reviewer Registration' : 'Create Your Account'}
 			</h3>
 
 			{#if isInvite}
-				<p class="text-center text-sm text-surface-600">
+				<p class="text-center text-sm text-surface-600 dark:text-surface-300">
 					You've been invited to join as a reviewer. Complete your registration below.
 				</p>
 			{/if}
@@ -163,7 +165,9 @@
 			<div class="space-y-4">
 				<div class="grid grid-cols-2 w-full gap-1">
 					<fieldset class="space-y-1">
-						<label for="firstName" class="block text-sm font-medium text-surface-700"
+						<label
+							for="firstName"
+							class="block text-sm font-medium text-surface-700 dark:text-surface-200"
 							>First Name</label
 						>
 						<input
@@ -172,12 +176,14 @@
 							required
 							placeholder="First Name"
 							bind:value={firstName}
-							class="w-full p-2 border border-surface-500 rounded-md text-surface-900"
+							class="w-full p-2 border border-surface-500 rounded-md text-surface-900 dark:text-surface-50"
 						/>
 					</fieldset>
 
 					<fieldset class="space-y-1">
-						<label for="lastName" class="block text-sm font-medium text-surface-700"
+						<label
+							for="lastName"
+							class="block text-sm font-medium text-surface-700 dark:text-surface-200"
 							>Last Name</label
 						>
 						<input
@@ -186,32 +192,38 @@
 							required
 							placeholder="Last Name"
 							bind:value={lastName}
-							class="w-full p-2 border border-surface-500 rounded-md text-surface-900"
+							class="w-full p-2 border border-surface-500 rounded-md text-surface-900 dark:text-surface-50"
 						/>
 					</fieldset>
 				</div>
 
 				<fieldset class="space-y-1">
-					<label for="username" class="block text-sm font-medium text-surface-700">User Name</label>
+					<label
+						for="username"
+						class="block text-sm font-medium text-surface-700 dark:text-surface-200"
+						>User Name</label
+					>
 					<input
 						id="username"
 						type="text"
 						required
 						placeholder="@username"
 						bind:value={username}
-						class="w-full p-2 border border-surface-500 rounded-md text-surface-900"
+						class="w-full p-2 border border-surface-500 rounded-md text-surface-900 dark:text-surface-50"
 					/>
 				</fieldset>
 
 				<fieldset class="space-y-1">
-					<label for="country" class="block text-sm font-medium text-surface-700"
+					<label
+						for="country"
+						class="block text-sm font-medium text-surface-700 dark:text-surface-200"
 						>Country / Region</label
 					>
 					<select
 						id="country"
 						required
 						bind:value={countryIso}
-						class="w-full p-2 border border-surface-500 rounded-md text-surface-900"
+						class="w-full p-2 border border-surface-500 rounded-md text-surface-900 dark:text-surface-50"
 					>
 						<option value="" disabled>Choose a country</option>
 						{#each countries as countryItem}
@@ -221,14 +233,16 @@
 				</fieldset>
 
 				<fieldset class="space-y-1">
-					<label for="state" class="block text-sm font-medium text-surface-700"
+					<label
+						for="state"
+						class="block text-sm font-medium text-surface-700 dark:text-surface-200"
 						>State / Province</label
 					>
 					<select
 						id="state"
 						bind:value={regionState}
 						disabled={!states.length}
-						class="w-full p-2 border border-surface-500 rounded-md text-surface-900 disabled:bg-surface-100 disabled:cursor-not-allowed"
+						class="w-full p-2 border border-surface-500 rounded-md text-surface-900 disabled:bg-surface-100 disabled:cursor-not-allowed dark:text-surface-50"
 					>
 						<option value="">
 							{states.length ? 'State / Province (optional)' : 'Select a country first'}
@@ -240,19 +254,24 @@
 				</fieldset>
 
 				<fieldset class="space-y-1">
-					<label for="dob" class="block text-sm font-medium text-surface-700">Date of Birth</label>
+					<label for="dob" class="block text-sm font-medium text-surface-700 dark:text-surface-200"
+						>Date of Birth</label
+					>
 					<input
 						id="dob"
 						type="date"
 						required
 						placeholder="Date of Birth"
 						bind:value={dob}
-						class="w-full p-2 border border-surface-500 rounded-md text-surface-900"
+						class="w-full p-2 border border-surface-500 rounded-md text-surface-900 dark:text-surface-50"
 					/>
 				</fieldset>
 
 				<fieldset class="space-y-1">
-					<label for="email" class="block text-sm font-medium text-surface-700">Email</label>
+					<label
+						for="email"
+						class="block text-sm font-medium text-surface-700 dark:text-surface-200">Email</label
+					>
 					<input
 						id="email"
 						type="email"
@@ -260,24 +279,29 @@
 						placeholder="Email"
 						bind:value={email}
 						disabled={isInvite}
-						class="w-full p-2 border border-surface-500 rounded-md text-surface-900 disabled:bg-surface-100 disabled:cursor-not-allowed"
+						class="w-full p-2 border border-surface-500 rounded-md text-surface-900 disabled:bg-surface-100 disabled:cursor-not-allowed dark:text-surface-50"
 					/>
 				</fieldset>
 
 				<fieldset class="space-y-1">
-					<label for="password" class="block text-sm font-medium text-surface-700">Password</label>
+					<label
+						for="password"
+						class="block text-sm font-medium text-surface-700 dark:text-surface-200">Password</label
+					>
 					<input
 						id="password"
 						type="password"
 						required
 						placeholder="Password"
 						bind:value={password}
-						class="w-full p-2 border border-surface-500 rounded-md text-surface-900"
+						class="w-full p-2 border border-surface-500 rounded-md text-surface-900 dark:text-surface-50"
 					/>
 				</fieldset>
 
 				<fieldset class="space-y-1">
-					<label for="confirmPassword" class="block text-sm font-medium text-surface-700"
+					<label
+						for="confirmPassword"
+						class="block text-sm font-medium text-surface-700 dark:text-surface-200"
 						>Confirm Password</label
 					>
 					<input
@@ -286,16 +310,18 @@
 						required
 						placeholder="Confirm Password"
 						bind:value={confirmPassword}
-						class="w-full p-2 border border-surface-500 rounded-md text-surface-900"
+						class="w-full p-2 border border-surface-500 rounded-md text-surface-900 dark:text-surface-50"
 					/>
 				</fieldset>
 
-				<div class="space-y-3 rounded-md border border-surface-200 bg-surface-50 p-3">
-					<label class="flex gap-3 text-sm text-surface-700">
+				<div
+					class="space-y-3 rounded-md border border-surface-200 bg-surface-50 p-3 dark:border-surface-700 dark:bg-surface-900"
+				>
+					<label class="flex gap-3 text-sm text-surface-700 dark:text-surface-200">
 						<input type="checkbox" bind:checked={termsAccepted} class="mt-1 h-4 w-4" />
 						<span>I accept the SciLedger Terms of Service.</span>
 					</label>
-					<label class="flex gap-3 text-sm text-surface-700">
+					<label class="flex gap-3 text-sm text-surface-700 dark:text-surface-200">
 						<input type="checkbox" bind:checked={privacyAccepted} class="mt-1 h-4 w-4" />
 						<span>I accept the SciLedger Privacy Policy.</span>
 					</label>
@@ -312,7 +338,7 @@
 
 			<a
 				href="/orcid/redirect"
-				class="w-full inline-flex items-center justify-center gap-2 rounded-md border border-emerald-600 px-4 py-2 font-semibold text-emerald-700 hover:bg-emerald-50 transition-colors"
+				class="w-full inline-flex items-center justify-center gap-2 rounded-md border border-emerald-600 px-4 py-2 font-semibold text-emerald-700 hover:bg-emerald-50 transition-colors dark:text-emerald-300 dark:hover:bg-emerald-950/40"
 			>
 				<svg class="w-5 h-5" viewBox="0 0 256 256" fill="currentColor">
 					<path
@@ -333,7 +359,7 @@
 				>
 				<button
 					type="submit"
-					class="group text-black font-bold py-2 px-4 rounded-sm hover:bg-primary-500 hover:text-black"
+					class="group text-black font-bold py-2 px-4 rounded-sm hover:bg-primary-500 hover:text-black dark:text-surface-50 dark:hover:text-surface-50"
 					disabled={processing}
 				>
 					Start

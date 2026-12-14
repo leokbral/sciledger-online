@@ -20,26 +20,33 @@
 
 <div class="space-y-6 max-w-[900px] ml-6">
 	{#if paper}
-		<div class="p-6 bg-white rounded-lg shadow-lg hover:shadow-xl transition-shadow">
+		<div
+			class="p-6 bg-white rounded-lg shadow-lg hover:shadow-xl transition-shadow dark:bg-surface-900"
+		>
 			<div class="flex flex-col gap-1 mb-2">
 				{#if showReviewedBadge}
-					<span class="text-xs font-medium text-green-700 bg-green-100 px-2 py-1 rounded w-fit">
+					<span
+						class="text-xs font-medium text-green-700 bg-green-100 px-2 py-1 rounded w-fit dark:text-green-300 dark:bg-green-900/40"
+					>
 						✓ REVIEWED BY YOU
 					</span>
 				{/if}
 				{#if paper.hubId && paper.isLinkedToHub}
-					<span class="text-xs font-medium text-primary-700 bg-primary-100 px-2 py-1 rounded w-fit">
+					<span
+						class="text-xs font-medium text-primary-700 bg-primary-100 px-2 py-1 rounded w-fit dark:text-primary-300 dark:bg-primary-900/40"
+					>
 						{typeof paper.hubId === 'object' && paper.hubId !== null && 'type' in paper.hubId
 							? paper.hubId.type.toUpperCase() + ' PAPER'
 							: 'Hub'}
 					</span>
 					{#if typeof paper.hubId === 'object' && paper.hubId !== null && 'title' in paper.hubId}
-						<span class="text-xs text-gray-600 ml-2">{paper.hubId.title}</span>
+						<span class="text-xs text-gray-600 ml-2 dark:text-surface-300">{paper.hubId.title}</span
+						>
 					{/if}
 				{/if}
 			</div>
 
-			<h2 class="text-3xl font-semibold text-gray-800 mb-4">
+			<h2 class="text-3xl font-semibold text-gray-800 mb-4 dark:text-surface-100">
 				<SafeHtml html={paper.title} mode="inline" />
 			</h2>
 
@@ -48,9 +55,11 @@
 			<span class="text-xs">Published: {new Date(paper.createdAt).toDateString()}</span>
 
 			{#if paper.peer_review}
-				<div class="mt-2 p-3 bg-gray-50 rounded-lg">
-					<h4 class="text-sm font-semibold text-gray-700 mb-1">Review Information</h4>
-					<div class="text-xs text-gray-600">
+				<div class="mt-2 p-3 bg-gray-50 rounded-lg dark:bg-surface-900">
+					<h4 class="text-sm font-semibold text-gray-700 mb-1 dark:text-surface-200">
+						Review Information
+					</h4>
+					<div class="text-xs text-gray-600 dark:text-surface-300">
 						<p>Average Score: {paper.peer_review.averageScore}/5</p>
 						<p>Total Reviews: {paper.peer_review.reviewCount}</p>
 						<p>Review Status: {paper.peer_review.reviewStatus}</p>
@@ -66,19 +75,25 @@
 				/>
 			{:else}
 				<div
-					class="bg-gray-300 w-full h-48 rounded-sm flex items-center justify-center text-gray-500 mb-4 mt-4"
+					class="bg-gray-300 w-full h-48 rounded-sm flex items-center justify-center text-gray-500 mb-4 mt-4 dark:text-surface-400 dark:bg-surface-700"
 				>
 					<span>No image available</span>
 				</div>
 			{/if}
 
-			<h2 class="mt-4 text-surface-900 font-bold prose text-2xl max-w-none">Abstract</h2>
-			<div class="mt-4 text-surface-950 prose prose-m max-w-none [&>p]:text-lg paper-content">
+			<h2
+				class="mt-4 text-surface-900 font-bold prose text-2xl max-w-none dark:text-surface-50 dark:prose-invert"
+			>
+				Abstract
+			</h2>
+			<div
+				class="mt-4 text-surface-950 prose prose-m max-w-none [&>p]:text-lg paper-content dark:text-surface-50 dark:prose-invert"
+			>
 				<SafeHtml html={paper.abstract} />
 			</div>
 
 			<div
-				class="mt-4 text-surface-950 prose prose-m max-w-none [&>p]:text-lg [&>ol>li]:text-base [&>ol>li]:marker:text-primary-500 paper-content"
+				class="mt-4 text-surface-950 prose prose-m max-w-none [&>p]:text-lg [&>ol>li]:text-base [&>ol>li]:marker:text-primary-500 paper-content dark:text-surface-50 dark:prose-invert"
 			>
 				<SafeHtml html={paper.content} />
 			</div>
@@ -98,7 +113,10 @@
 			{#if paper.keywords && paper.keywords.length > 0}
 				<div class="mt-4 flex flex-wrap gap-2">
 					{#each paper.keywords as keyword}
-						<span class="bg-primary-100 text-primary-800 text-xs px-2 py-1 rounded">{keyword}</span>
+						<span
+							class="bg-primary-100 text-primary-800 text-xs px-2 py-1 rounded dark:bg-primary-900/40 dark:text-primary-200"
+							>{keyword}</span
+						>
 					{/each}
 				</div>
 			{/if}
@@ -125,7 +143,7 @@
 		</div>
 	{:else}
 		<div class="text-center py-10">
-			<p class="text-gray-600">No published paper found.</p>
+			<p class="text-gray-600 dark:text-surface-300">No published paper found.</p>
 		</div>
 	{/if}
 </div>

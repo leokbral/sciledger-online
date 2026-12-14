@@ -20,26 +20,30 @@
 	});
 </script>
 
-<!-- <main class="bg-gray-100 min-h-screen p-6"> -->
+<!-- <main class="bg-gray-100 min-h-screen p-6 dark:bg-surface-800"> -->
 <!-- Título da Página -->
-<!-- <h1 class="text-4xl font-bold text-center text-gray-800 mb-8">Published Paper</h1> -->
+<!-- <h1 class="text-4xl font-bold text-center text-gray-800 mb-8 dark:text-surface-100">Published Paper</h1> -->
 
 <!-- Lista de Papers -->
 <div class="space-y-6 max-w-[900px] ml-6">
 	{#each publishedPapers as paper}
-		<div class="p-6 bg-white rounded-lg shadow-lg hover:shadow-xl transition-shadow">
+		<div
+			class="p-6 bg-white rounded-lg shadow-lg hover:shadow-xl transition-shadow dark:bg-surface-900"
+		>
 			<!-- Hub Info (if exists) -->
 			{#if paper.hubId && paper.isLinkedToHub}
 				<div class="flex flex-col gap-1 mb-2">
-					<span class="text-xs font-medium text-primary-700 bg-primary-100 px-2 py-1 rounded w-fit">
+					<span
+						class="text-xs font-medium text-primary-700 bg-primary-100 px-2 py-1 rounded w-fit dark:text-primary-300 dark:bg-primary-900/40"
+					>
 						{typeof paper.hubId === 'object' && paper.hubId !== null && 'type' in paper.hubId
 							? paper.hubId.type.toUpperCase() + ' PAPER'
 							: 'Hub'}
 					</span>
-					<span class="text-xs text-gray-600 ml-2">
+					<span class="text-xs text-gray-600 ml-2 dark:text-surface-300">
 						<a
 							href={`/hub/view/${typeof paper.hubId === 'object' && paper.hubId !== null && '_id' in paper.hubId ? paper.hubId._id : paper.hubId}`}
-							class="text-primary-500 hover:text-primary-700"
+							class="text-primary-500 hover:text-primary-700 dark:hover:text-primary-300"
 						>
 							{typeof paper.hubId === 'object' && paper.hubId !== null && 'title' in paper.hubId
 								? paper.hubId.title
@@ -50,11 +54,11 @@
 			{/if}
 
 			<!-- Título do Paper -->
-			<h2 class="text-3xl font-semibold text-gray-800 mb-2">
+			<h2 class="text-3xl font-semibold text-gray-800 mb-2 dark:text-surface-100">
 				<SafeHtml html={paper.title} mode="inline" />
 			</h2>
 			{#if paper.doi}
-				<div class="text-sm text-primary-700 font-medium mb-3">
+				<div class="text-sm text-primary-700 font-medium mb-3 dark:text-primary-300">
 					<span class="uppercase text-xs tracking-wide text-primary-500 mr-2">DOI</span>
 					<a
 						class="hover:underline break-words"
@@ -80,24 +84,30 @@
 			{:else}
 				<!-- Placeholder caso não haja imagem -->
 				<div
-					class="bg-gray-300 w-full h-48 rounded-sm flex items-center justify-center text-gray-500 mb-4"
+					class="bg-gray-300 w-full h-48 rounded-sm flex items-center justify-center text-gray-500 mb-4 dark:text-surface-400 dark:bg-surface-700"
 				>
 					<span>No image available</span>
 				</div>
 			{/if}
 
 			<!-- Corpo do Texto (Abstract) -->
-			<h2 class="mt-4 text-surface-900 font-bold prose text-2xl max-w-none">Abstract</h2>
+			<h2
+				class="mt-4 text-surface-900 font-bold prose text-2xl max-w-none dark:text-surface-50 dark:prose-invert"
+			>
+				Abstract
+			</h2>
 
-			<!-- <p class="mt-4 text-gray-700">{paper.abstract}</p> -->
+			<!-- <p class="mt-4 text-gray-700 dark:text-surface-200">{paper.abstract}</p> -->
 
-			<div class="mt-4 text-surface-950 prose prose-m max-w-none [&>p]:text-lg paper-content">
+			<div
+				class="mt-4 text-surface-950 prose prose-m max-w-none [&>p]:text-lg paper-content dark:text-surface-50 dark:prose-invert"
+			>
 				<SafeHtml html={paper.abstract} />
 			</div>
 
 			<!-- Corpo do Texto (Content) -->
 			<div
-				class="mt-4 text-surface-950 prose prose-m max-w-none [&>p]:text-lg [&>ol>li]:text-base [&>ol>li]:marker:text-primary-500 paper-content"
+				class="mt-4 text-surface-950 prose prose-m max-w-none [&>p]:text-lg [&>ol>li]:text-base [&>ol>li]:marker:text-primary-500 paper-content dark:text-surface-50 dark:prose-invert"
 			>
 				<SafeHtml html={paper.content} />
 			</div>
@@ -121,7 +131,9 @@
 			{#if paper.keywords && paper.keywords.length > 0}
 				<div class="mt-4 flex flex-wrap gap-2">
 					{#each paper.keywords as keyword}
-						<span class="bg-primary-100 text-primary-800 text-xs px-2 py-1 rounded">
+						<span
+							class="bg-primary-100 text-primary-800 text-xs px-2 py-1 rounded dark:bg-primary-900/40 dark:text-primary-200"
+						>
 							{keyword}
 						</span>
 					{/each}
@@ -134,7 +146,7 @@
 <!-- Se não houver papers publicados -->
 {#if publishedPapers.length === 0}
 	<div class="text-center py-10">
-		<p class="text-gray-600">No published papers found.</p>
+		<p class="text-gray-600 dark:text-surface-300">No published papers found.</p>
 	</div>
 {/if}
 
@@ -142,10 +154,10 @@
 {#if !data}
 	<div class="space-y-6">
 		{#each [1, 2, 3] as _}
-			<div class="p-6 bg-white rounded-lg shadow-lg animate-pulse">
-				<div class="h-6 bg-gray-300 rounded w-3/4 mb-4"></div>
-				<div class="h-4 bg-gray-300 rounded w-1/2 mb-2"></div>
-				<div class="h-4 bg-gray-300 rounded w-5/6"></div>
+			<div class="p-6 bg-white rounded-lg shadow-lg animate-pulse dark:bg-surface-900">
+				<div class="h-6 bg-gray-300 rounded w-3/4 mb-4 dark:bg-surface-700"></div>
+				<div class="h-4 bg-gray-300 rounded w-1/2 mb-2 dark:bg-surface-700"></div>
+				<div class="h-4 bg-gray-300 rounded w-5/6 dark:bg-surface-700"></div>
 			</div>
 		{/each}
 	</div>
