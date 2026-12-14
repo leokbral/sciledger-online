@@ -2,6 +2,7 @@
 	import SettingsCard from '$lib/components/Settings/SettingsCard.svelte';
 	import SettingsField from '$lib/components/Settings/SettingsField.svelte';
 	import StatusBadge from '$lib/components/Settings/StatusBadge.svelte';
+	import ReviewerPayoutRetryList from '$lib/components/Settings/ReviewerPayoutRetryList.svelte';
 	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
 	import type { PageData } from './$types';
@@ -222,6 +223,8 @@
 				/>
 			</div>
 		</div>
+
+		<ReviewerPayoutRetryList payouts={data.retryablePayouts ?? []} onPaid={refreshStatus} />
 
 		<div class="flex flex-wrap gap-3">
 			<button class="btn preset-filled" onclick={startOnboarding} disabled={isLoading}>

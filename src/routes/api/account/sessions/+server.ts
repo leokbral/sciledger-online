@@ -14,7 +14,9 @@ export const GET: RequestHandler = async ({ request, locals }) => {
 
 	const cookies = cookie.parse(request.headers.get('cookie') || '');
 	const currentSessionToken = cookies[SESSION_COOKIE_NAME];
-	const currentSessionTokenHash = currentSessionToken ? hashSessionToken(currentSessionToken) : null;
+	const currentSessionTokenHash = currentSessionToken
+		? hashSessionToken(currentSessionToken)
+		: null;
 
 	const sessions = await listActiveSessions(locals.user.id);
 

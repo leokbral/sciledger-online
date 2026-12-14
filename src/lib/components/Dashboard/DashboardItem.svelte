@@ -7,13 +7,7 @@
 		generic?: import('svelte').Snippet;
 	}
 
-	let {
-		classes = '',
-		tittle,
-		message,
-		description,
-		generic
-	}: Props = $props();
+	let { classes = '', tittle, message, description, generic }: Props = $props();
 </script>
 
 <div

@@ -53,7 +53,7 @@
 				throw new Error(`Conversion failed: ${response.status}`);
 			}
 
-			const data = await response.json();
+			await response.json();
 			// src = data.html;
 
 			// with open(filename, "w", encoding="utf-8") as f:
@@ -71,9 +71,7 @@
 		<span>Select File</span>
 	</button>
 </FileUpload>
-<button class="btn preset-filled" onclick={() => saveImage(imdFile)}>
-	Convert Document
-</button>
+<button class="btn preset-filled" onclick={() => saveImage(imdFile)}> Convert Document </button>
 
 <hr class="m-10" />
 <img src={src as string} alt="Converted " class="w-80 h-auto" />

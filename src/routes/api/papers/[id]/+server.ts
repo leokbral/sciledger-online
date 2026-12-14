@@ -27,7 +27,11 @@ export const GET: RequestHandler = async ({ params }) => {
 					select: 'firstName lastName email roles'
 				}
 			})
-			.populate({ path: 'peer_review.assignedReviewers', model: 'User', select: 'firstName lastName email roles' })
+			.populate({
+				path: 'peer_review.assignedReviewers',
+				model: 'User',
+				select: 'firstName lastName email roles'
+			})
 			.lean()
 			.exec();
 

@@ -16,7 +16,10 @@ export const POST: RequestHandler = async ({ request, url }) => {
 
 		// Verifica se os dados foram enviados
 		if (!login || !password) {
-			return json({ errors: 'Email/Username and password are required.', status: 400 }, { status: 400 });
+			return json(
+				{ errors: 'Email/Username and password are required.', status: 400 },
+				{ status: 400 }
+			);
 		}
 
 		// Adiciona o '@' se não estiver presente no login (no caso de ser um username)
@@ -27,8 +30,8 @@ export const POST: RequestHandler = async ({ request, url }) => {
 		// Encontra o usuário no banco de dados
 		const user = await Users.findOne({
 			$or: [{ email: emailCandidate }, { username: usernameCandidate }]
-		});
-		
+		}).select('+password');
+
 		if (!user) {
 			return json({ errors: 'Invalid credentials.', status: 401 }, { status: 401 });
 		}
@@ -52,7 +55,10 @@ export const POST: RequestHandler = async ({ request, url }) => {
 			);
 		}
 
-		const response = await respondWithSession({ user }, { request, url, rememberMe: Boolean(rememberMe) });
+		const response = await respondWithSession(
+			{ user },
+			{ request, url, rememberMe: Boolean(rememberMe) }
+		);
 		clearAuthReturnTo(response, isSecureRequest(url, request));
 		return response;
 	} catch (err) {

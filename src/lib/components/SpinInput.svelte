@@ -8,26 +8,12 @@
         FIX the RANGE in type == range
         
     */
-	
-
-	
-
-	
 
 	/**
 	 * What type to use
 	 */
 	//export let type;
 
-	
-	
-	
-
-	
-
-	
-
-	
 	/** @type {{height?: number, width?: number, color?: string, step?: number, min?: number, max?: number, value: any, readonly?: boolean, disabled?: any, style?: any}} */
 	let {
 		height = 24,
@@ -48,7 +34,17 @@
 </script>
 
 <div class="input-container">
-	<input type="number" {style} bind:value {readonly} {disabled} onchange={bubble('change')} {step} {min} {max} />
+	<input
+		type="number"
+		{style}
+		bind:value
+		{readonly}
+		{disabled}
+		onchange={bubble('change')}
+		{step}
+		{min}
+		{max}
+	/>
 </div>
 
 <style>

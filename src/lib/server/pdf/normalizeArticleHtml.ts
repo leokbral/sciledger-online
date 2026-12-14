@@ -48,7 +48,8 @@ function stripTags(html: string): string {
  * um `<h1>`. Sem reconhecer esse formato, a seção de referências nunca é extraída
  * e as citações `[N]` do texto ficam sem lista para apontar.
  */
-const PSEUDO_HEADING = /<p\b[^>]*>\s*(?:<(?:strong|b|em|u|span)\b[^>]*>\s*)+([^<]{2,80}?)\s*(?:<\/(?:strong|b|em|u|span)\s*>\s*)+<\/p\s*>/gi;
+const PSEUDO_HEADING =
+	/<p\b[^>]*>\s*(?:<(?:strong|b|em|u|span)\b[^>]*>\s*)+([^<]{2,80}?)\s*(?:<\/(?:strong|b|em|u|span)\s*>\s*)+<\/p\s*>/gi;
 
 function findHeadings(html: string): Heading[] {
 	const out: Heading[] = [];
@@ -209,7 +210,10 @@ export function normalizeArticleHtml(
 	html = buildTableCaptions(html);
 	html = html.replace(/<table\b([^>]*)>/gi, (all, attrs: string) => {
 		if (/class\s*=/i.test(attrs)) {
-			return all.replace(/class\s*=\s*("|')(.*?)\1/i, (_m, q: string, v: string) => `class=${q}${v} data${q}`);
+			return all.replace(
+				/class\s*=\s*("|')(.*?)\1/i,
+				(_m, q: string, v: string) => `class=${q}${v} data${q}`
+			);
 		}
 		return `<table${attrs} class="data">`;
 	});

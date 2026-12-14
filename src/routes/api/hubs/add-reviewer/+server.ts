@@ -7,49 +7,51 @@ import { resolveEffectiveHubRoles } from '$lib/server/authorization/effectiveHub
 import { assignHighestHubRole } from '$lib/server/authorization/roleAssignmentService';
 
 export const POST: RequestHandler = async ({ request, locals }) => {
-    try {
-        await start_mongo();
-        if (!locals.user) {
-            return json({ error: 'User not authenticated' }, { status: 401 });
-        }
-        
-        const { hubId, userId } = await request.json();
+	try {
+		await start_mongo();
+		if (!locals.user) {
+			return json({ error: 'User not authenticated' }, { status: 401 });
+		}
 
-        if (!hubId || !userId) {
-            return json({ error: 'hubId and userId are required' }, { status: 400 });
-        }
+		const { hubId, userId } = await request.json();
 
-        const hub = await Hubs.findById(hubId);
-        
-        if (!hub) {
-            return json({ error: 'Hub not found' }, { status: 404 });
-        }
+		if (!hubId || !userId) {
+			return json({ error: 'hubId and userId are required' }, { status: 400 });
+		}
 
-        const authorization = await authorize(locals.user, 'hub.manageMembers', { hub });
-        if (!authorization.allowed) {
-            return json(
-                { error: 'Insufficient permissions', reason: authorization.reason },
-                { status: 403 }
-            );
-        }
+		const hub = await Hubs.findById(hubId);
 
-        await assignHighestHubRole(userId, hubId, 'Reviewer', locals.user.id, {
-            auditUser: locals.user
-        });
+		if (!hub) {
+			return json({ error: 'Hub not found' }, { status: 404 });
+		}
 
-        const effectiveRoles = await resolveEffectiveHubRoles(hub);
+		const authorization = await authorize(locals.user, 'hub.manageMembers', { hub });
+		if (!authorization.allowed) {
+			return json(
+				{ error: 'Insufficient permissions', reason: authorization.reason },
+				{ status: 403 }
+			);
+		}
 
-        return json({ 
-            success: true, 
-            message: 'Reviewer added to hub successfully',
-            reviewers: effectiveRoles.reviewers 
-        });
+		await assignHighestHubRole(userId, hubId, 'Reviewer', locals.user.id, {
+			auditUser: locals.user
+		});
 
-    } catch (error) {
-        console.error('Error adding reviewer to hub:', error);
-        return json({ 
-            error: 'Failed to add reviewer to hub',
-            details: error instanceof Error ? error.message : 'Unknown error'
-        }, { status: 500 });
-    }
+		const effectiveRoles = await resolveEffectiveHubRoles(hub);
+
+		return json({
+			success: true,
+			message: 'Reviewer added to hub successfully',
+			reviewers: effectiveRoles.reviewers
+		});
+	} catch (error) {
+		console.error('Error adding reviewer to hub:', error);
+		return json(
+			{
+				error: 'Failed to add reviewer to hub',
+				details: error instanceof Error ? error.message : 'Unknown error'
+			},
+			{ status: 500 }
+		);
+	}
 };

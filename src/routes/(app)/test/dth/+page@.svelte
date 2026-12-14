@@ -1,8 +1,8 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	// import { writeFile } from 'fs/promises';
 	import { FileUpload } from '@skeletonlabs/skeleton-svelte';
 
-	
 	let papertest: File | null = $state(null);
 	let convertedHtml = $state('');
 
@@ -43,7 +43,7 @@
 
 		try {
 			// const response = await fetch('http://127.0.0.1:8000/api/convert', {
-			const response = await fetch('https://scideep.imd.ufrn.br/dth/api/convert', {
+			const response = await fetch('/dth/api/convert', {
 				method: 'POST',
 				body: formData,
 				mode: 'cors',
@@ -79,7 +79,7 @@
 	Convert Document
 </button>
 {#if convertedHtml}
-	{@html convertedHtml}
+	<SafeHtml html={convertedHtml} />
 {/if}
-<hr class="m-10">
+<hr class="m-10" />
 {convertedHtml}

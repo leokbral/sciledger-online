@@ -55,7 +55,8 @@
 		} catch (error: unknown) {
 			toaster.error({
 				title: 'Could not terminate session',
-				description: error instanceof Error ? error.message : 'Something went wrong. Please try again.'
+				description:
+					error instanceof Error ? error.message : 'Something went wrong. Please try again.'
 			});
 		} finally {
 			revokingSessionId = null;
@@ -85,7 +86,8 @@
 		} catch (error: unknown) {
 			toaster.error({
 				title: 'Could not terminate other sessions',
-				description: error instanceof Error ? error.message : 'Something went wrong. Please try again.'
+				description:
+					error instanceof Error ? error.message : 'Something went wrong. Please try again.'
 			});
 		} finally {
 			isRevokingAll = false;
@@ -161,9 +163,7 @@
 		<h2 class="text-lg font-semibold">Change Password</h2>
 		<StatusBadge label="Coming Soon" tone="neutral" />
 	</div>
-	<p class="text-sm text-surface-600-400">
-		Password changes will be available here soon.
-	</p>
+	<p class="text-sm text-surface-600-400">Password changes will be available here soon.</p>
 	<div>
 		<button class="btn preset-tonal" disabled>Change Password</button>
 	</div>

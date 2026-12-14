@@ -63,10 +63,6 @@ function escapeHtml(value: string): string {
 		.replace(/'/g, '&#39;');
 }
 
-function escapeAttribute(value: string): string {
-	return escapeHtml(value).replace(/`/g, '&#96;');
-}
-
 function getReferenceId(value: unknown): string | null {
 	if (!value) {
 		return null;
@@ -84,27 +80,6 @@ function getReferenceId(value: unknown): string | null {
 	}
 
 	return null;
-}
-
-function toAbsoluteUrl(baseUrl: string, value: unknown): string | null {
-	if (typeof value !== 'string') {
-		return null;
-	}
-
-	const trimmed = value.trim();
-	if (!trimmed) {
-		return null;
-	}
-
-	if (/^https?:\/\//i.test(trimmed)) {
-		return trimmed;
-	}
-
-	try {
-		return new URL(trimmed, baseUrl).toString();
-	} catch {
-		return null;
-	}
 }
 
 function normalizeName(author: Record<string, unknown> | null): string {
@@ -126,13 +101,6 @@ function normalizeName(author: Record<string, unknown> | null): string {
 
 	const email = String(author.email ?? '').trim();
 	return email || 'Unknown author';
-}
-
-function getInitials(name: string): string {
-	const parts = name.split(/\s+/).filter(Boolean);
-	if (parts.length === 0) return 'NA';
-	if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-	return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
 function getReferenceTitle(value: unknown): string | null {
@@ -173,8 +141,14 @@ function normalizePaperQuery(paperId: string) {
 }
 
 async function resolveUserByReference(reference: unknown): Promise<Record<string, unknown> | null> {
-	const populated = reference && typeof reference === 'object' ? (reference as Record<string, unknown>) : null;
-	if (populated?.firstName || populated?.lastName || populated?.username || populated?.profilePictureUrl) {
+	const populated =
+		reference && typeof reference === 'object' ? (reference as Record<string, unknown>) : null;
+	if (
+		populated?.firstName ||
+		populated?.lastName ||
+		populated?.username ||
+		populated?.profilePictureUrl
+	) {
 		return populated;
 	}
 
@@ -205,7 +179,11 @@ async function resolvePaperAuthors(paper: PaperRecord) {
 	const [mainAuthor, correspondingAuthor, coAuthors] = await Promise.all([
 		resolveUserByReference(paper.mainAuthor),
 		resolveUserByReference(paper.correspondingAuthor),
-		Promise.all((Array.isArray(paper.coAuthors) ? paper.coAuthors : []).map((author) => resolveUserByReference(author)))
+		Promise.all(
+			(Array.isArray(paper.coAuthors) ? paper.coAuthors : []).map((author) =>
+				resolveUserByReference(author)
+			)
+		)
 	]);
 
 	return {
@@ -257,11 +235,18 @@ function getPaperAuthorItems(authors: {
 
 	return items.filter((item, index, self) => {
 		const key = String(item.id ?? item._id ?? item.username ?? index);
-		return self.findIndex((candidate) => String(candidate.id ?? candidate._id ?? candidate.username ?? '') === key) === index;
+		return (
+			self.findIndex(
+				(candidate) => String(candidate.id ?? candidate._id ?? candidate.username ?? '') === key
+			) === index
+		);
 	});
 }
 
-function getPaperAuthorSnapshot(paper: PaperRecord, author: Record<string, unknown>): PaperAuthorSnapshot {
+function getPaperAuthorSnapshot(
+	paper: PaperRecord,
+	author: Record<string, unknown>
+): PaperAuthorSnapshot {
 	const storedSnapshots = normalizeAuthorSnapshots(paper.authorAffiliations);
 	const matchedSnapshot = storedSnapshots.find((snapshot) =>
 		authorSnapshotMatchesReference(snapshot, author)
@@ -279,10 +264,9 @@ function getPaperAuthorSnapshot(paper: PaperRecord, author: Record<string, unkno
 		...matchedSnapshot,
 		name: matchedSnapshot?.name || profileSnapshot.name,
 		orcid: matchedSnapshot?.orcid || profileSnapshot.orcid,
-		affiliations:
-			matchedSnapshot?.affiliations?.length
-				? matchedSnapshot.affiliations
-				: profileSnapshot.affiliations || [],
+		affiliations: matchedSnapshot?.affiliations?.length
+			? matchedSnapshot.affiliations
+			: profileSnapshot.affiliations || [],
 		isCorresponding
 	};
 }
@@ -338,8 +322,14 @@ function buildPaperHtml(
 	const plainTitle = stripHtml(paper.title) || 'Untitled Paper';
 	const safeTitle = escapeHtml(plainTitle);
 	const titleHtml = typeof paper.title === 'string' && paper.title.trim() ? paper.title : safeTitle;
-	const abstractHtml = typeof paper.abstract === 'string' && paper.abstract.trim() ? paper.abstract : '<p>No abstract provided.</p>';
-	const contentHtml = typeof paper.content === 'string' && paper.content.trim() ? paper.content : '<p>No content provided.</p>';
+	const abstractHtml =
+		typeof paper.abstract === 'string' && paper.abstract.trim()
+			? paper.abstract
+			: '<p>No abstract provided.</p>';
+	const contentHtml =
+		typeof paper.content === 'string' && paper.content.trim()
+			? paper.content
+			: '<p>No content provided.</p>';
 	const keywords = Array.isArray(paper.keywords)
 		? paper.keywords.map((item) => escapeHtml(String(item))).filter(Boolean)
 		: [];
@@ -758,7 +748,11 @@ async function generatePaperPdfBuffer(
 
 				const firstLineTop = lines[0].top;
 				if (firstLineTop > baseStep * 1.25) {
-					for (let initialTop = 0; initialTop < firstLineTop - baseStep * 0.45; initialTop += baseStep) {
+					for (
+						let initialTop = 0;
+						initialTop < firstLineTop - baseStep * 0.45;
+						initialTop += baseStep
+					) {
 						appendUniqueOffset(offsets, initialTop);
 					}
 				}
@@ -771,16 +765,28 @@ async function generatePaperPdfBuffer(
 					if (!nextLine) continue;
 
 					const gap = nextLine.top - currentLine.top;
-					const naturalGap = Math.max(baseStep * 1.35, currentLine.height * 1.15, nextLine.height * 1.15);
+					const naturalGap = Math.max(
+						baseStep * 1.35,
+						currentLine.height * 1.15,
+						nextLine.height * 1.15
+					);
 					if (gap <= naturalGap) continue;
 
-					for (let gapTop = currentLine.top + baseStep; gapTop < nextLine.top - baseStep * 0.45; gapTop += baseStep) {
+					for (
+						let gapTop = currentLine.top + baseStep;
+						gapTop < nextLine.top - baseStep * 0.45;
+						gapTop += baseStep
+					) {
 						appendUniqueOffset(offsets, gapTop);
 					}
 				}
 
 				const lastOffset = offsets.length ? offsets[offsets.length - 1] : 0;
-				for (let tailTop = lastOffset + baseStep; tailTop <= contentBottom - baseStep * 0.25; tailTop += baseStep) {
+				for (
+					let tailTop = lastOffset + baseStep;
+					tailTop <= contentBottom - baseStep * 0.25;
+					tailTop += baseStep
+				) {
 					appendUniqueOffset(offsets, tailTop);
 				}
 
@@ -788,7 +794,9 @@ async function generatePaperPdfBuffer(
 			}
 
 			function getOrCreateLayer(root: HTMLElement) {
-				const existingLayer = Array.from(root.children).find((child) => child.classList.contains(LAYER_CLASS));
+				const existingLayer = Array.from(root.children).find((child) =>
+					child.classList.contains(LAYER_CLASS)
+				);
 				if (existingLayer instanceof HTMLDivElement) {
 					return existingLayer;
 				}
@@ -849,7 +857,11 @@ async function generatePaperPdfBuffer(
 	}
 }
 
-async function uploadPdfBuffer(paperId: string, filename: string, pdfBuffer: Buffer): Promise<string> {
+async function uploadPdfBuffer(
+	paperId: string,
+	filename: string,
+	pdfBuffer: Buffer
+): Promise<string> {
 	const fileHash = crypto.createHash('sha256').update(pdfBuffer).digest('hex');
 	const existing = await fsFiles.findOne({ 'metadata.fileHash': fileHash });
 	if (existing?.metadata?.id) {
@@ -965,7 +977,12 @@ export const POST: RequestHandler = async ({ params, request }) => {
 
 		const authors = await resolvePaperAuthors(paper);
 		const hubName = await resolveHubName(paper.hubId);
-		const pdfBuffer = await generatePaperPdfBuffer(paper, new URL(request.url).origin, authors, hubName);
+		const pdfBuffer = await generatePaperPdfBuffer(
+			paper,
+			new URL(request.url).origin,
+			authors,
+			hubName
+		);
 		const filename = `${paper.id || paperId}-submission.pdf`;
 		const generatedPdfId = await uploadPdfBuffer(paperId, filename, pdfBuffer);
 
@@ -987,11 +1004,16 @@ export const POST: RequestHandler = async ({ params, request }) => {
 		return new Response(
 			JSON.stringify({
 				message: 'Failed to generate paper PDF',
-				detail: process.env.NODE_ENV === 'production' ? undefined : error instanceof Error ? error.message : String(error)
+				detail:
+					process.env.NODE_ENV === 'production'
+						? undefined
+						: error instanceof Error
+							? error.message
+							: String(error)
 			}),
 			{
-			status: 500,
-			headers: { 'Content-Type': 'application/json' }
+				status: 500,
+				headers: { 'Content-Type': 'application/json' }
 			}
 		);
 	}

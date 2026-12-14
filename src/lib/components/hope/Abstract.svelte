@@ -24,7 +24,7 @@
 		</span> -->
 		<!-- <div class="w-full h-full text-lg" slot="generic">Abstract</div> -->
 		{#snippet generic()}
-				<div class="w-full h-full text-lg bg-initial" >{abstract}</div>
-			{/snippet}
+			<div class="w-full h-full text-lg bg-initial">{abstract}</div>
+		{/snippet}
 	</DashboardItem>
 </DashboadButton>

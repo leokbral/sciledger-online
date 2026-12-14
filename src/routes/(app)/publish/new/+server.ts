@@ -160,14 +160,19 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 		}
 
 		const normalizedMainAuthorId = normalizeUserId(mainAuthor);
-		const normalizedCoAuthors = coAuthors.map((author: User) => normalizeUserId(author)).filter(Boolean);
-		const normalizedAuthors = authors?.map((author: User) => normalizeUserId(author)).filter(Boolean) || [];
+		const normalizedCoAuthors = coAuthors
+			.map((author: User) => normalizeUserId(author))
+			.filter(Boolean);
+		const normalizedAuthors =
+			authors?.map((author: User) => normalizeUserId(author)).filter(Boolean) || [];
 		const normalizedAuthorAffiliations = normalizeAuthorSnapshots(authorAffiliations);
 		const affiliationLimit = validateAuthorAffiliationLimits(normalizedAuthorAffiliations);
 		if (!affiliationLimit.ok) {
 			return json({ error: affiliationLimit.message }, { status: 400 });
 		}
-		const authorIds = new Set([normalizedMainAuthorId, ...normalizedCoAuthors, ...normalizedAuthors].filter(Boolean));
+		const authorIds = new Set(
+			[normalizedMainAuthorId, ...normalizedCoAuthors, ...normalizedAuthors].filter(Boolean)
+		);
 		const correspondingResolution = reconcileCorrespondingAuthor(
 			normalizedAuthorAffiliations,
 			correspondingAuthor,
@@ -175,7 +180,10 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 			currentStatus !== 'draft'
 		);
 		if ('error' in correspondingResolution) {
-			return json({ error: correspondingResolution.error }, { status: correspondingResolution.status });
+			return json(
+				{ error: correspondingResolution.error },
+				{ status: correspondingResolution.status }
+			);
 		}
 		const supplementaryValidation = validateSupplementaryFilesTotal(supplementaryFiles || []);
 		if (!supplementaryValidation.ok) {
@@ -262,7 +270,8 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 		}
 
 		if (newPaper.status && newPaper.status !== 'draft') {
-			const submitterName = `${(submittedBy?.firstName || '').trim()} ${(submittedBy?.lastName || '').trim()}`.trim();
+			const submitterName =
+				`${(submittedBy?.firstName || '').trim()} ${(submittedBy?.lastName || '').trim()}`.trim();
 
 			try {
 				await emitPaperLifecycleEvent('paper.submitted', newPaper, {

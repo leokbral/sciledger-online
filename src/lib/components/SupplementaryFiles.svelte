@@ -16,7 +16,12 @@
 		if (mimeType.includes('pdf')) return 'mdi:file-pdf-box';
 		if (mimeType.includes('word') || mimeType.includes('document')) return 'mdi:file-document';
 		if (mimeType.includes('sheet') || mimeType.includes('excel')) return 'mdi:file-excel';
-		if (mimeType.includes('zip') || mimeType.includes('archive') || mimeType.includes('tar') || mimeType.includes('gzip'))
+		if (
+			mimeType.includes('zip') ||
+			mimeType.includes('archive') ||
+			mimeType.includes('tar') ||
+			mimeType.includes('gzip')
+		)
 			return 'mdi:folder-zip';
 		if (mimeType.includes('text') || mimeType.includes('csv')) return 'mdi:file-text';
 		return 'mdi:file';
@@ -43,7 +48,9 @@
 </script>
 
 {#if files && files.length > 0}
-	<section class="w-full bg-white/95 dark:bg-surface-900/95 backdrop-blur-sm border border-surface-200/80 dark:border-surface-700 rounded-2xl p-5 mb-6 shadow-[0_10px_35px_-20px_rgba(0,0,0,0.45)]">
+	<section
+		class="w-full bg-white/95 dark:bg-surface-900/95 backdrop-blur-sm border border-surface-200/80 dark:border-surface-700 rounded-2xl p-5 mb-6 shadow-[0_10px_35px_-20px_rgba(0,0,0,0.45)]"
+	>
 		<div class="mb-4 pb-4 border-b border-surface-200 dark:border-surface-700">
 			<h3 class="text-xl font-semibold text-surface-900 dark:text-surface-100 tracking-tight">
 				{title}
@@ -67,7 +74,9 @@
 									<Icon icon={getFileIcon(file.mimeType)} class="w-5 h-5" />
 								</div>
 								<div class="min-w-0 flex-1">
-									<h4 class="font-semibold text-surface-900 dark:text-surface-100 tracking-tight truncate">
+									<h4
+										class="font-semibold text-surface-900 dark:text-surface-100 tracking-tight truncate"
+									>
 										{file.title}
 									</h4>
 									<p class="text-xs text-surface-500 dark:text-surface-400 font-mono truncate">
@@ -82,7 +91,9 @@
 								</p>
 							{/if}
 
-							<div class="flex items-center gap-2 mt-2 text-xs text-surface-500 dark:text-surface-400">
+							<div
+								class="flex items-center gap-2 mt-2 text-xs text-surface-500 dark:text-surface-400"
+							>
 								<span class="px-2 py-1 bg-surface-100 dark:bg-surface-800 rounded-md">
 									{formatFileSize(file.fileSize)}
 								</span>
@@ -106,8 +117,17 @@
 								title="Download file"
 								aria-label="Download file"
 							>
-								<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-									<path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+								<svg
+									xmlns="http://www.w3.org/2000/svg"
+									class="h-4 w-4"
+									viewBox="0 0 20 20"
+									fill="currentColor"
+								>
+									<path
+										fill-rule="evenodd"
+										d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"
+										clip-rule="evenodd"
+									/>
 								</svg>
 								Download
 							</button>
@@ -118,7 +138,8 @@
 		</div>
 
 		<p class="mt-4 text-xs text-surface-500 dark:text-surface-400">
-			These supplementary materials are directly available for download. The total upload limit is 20MB.
+			These supplementary materials are directly available for download. The total upload limit is
+			20MB.
 		</p>
 	</section>
 {/if}

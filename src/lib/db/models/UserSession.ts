@@ -17,7 +17,6 @@ export interface IUserSession extends mongoose.Document {
 }
 
 const UserSession =
-	mongoose.models.UserSession ||
-	mongoose.model<IUserSession>('UserSession', UserSessionSchema);
+	mongoose.models.UserSession || mongoose.model<IUserSession>('UserSession', UserSessionSchema);
 
 export default UserSession;

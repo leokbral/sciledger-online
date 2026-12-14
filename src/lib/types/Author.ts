@@ -1,9 +1,9 @@
 export type Author = {
-    id: string,
-    name: string;
-    profilePicture: string;
-    username: string;
-}
+	id: string;
+	name: string;
+	profilePicture: string;
+	username: string;
+};
 
-        // bio: null,
-        // following: false
+// bio: null,
+// following: false

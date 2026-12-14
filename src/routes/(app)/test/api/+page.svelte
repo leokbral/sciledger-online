@@ -37,7 +37,6 @@
 		});
 
 		if (response.ok) {
-			const data = await response.json();
 			//location.reload(); descomente para atualizar a pagina depois de salvar
 		} else {
 			console.error('Erro ao fazer upload do arquivo:', response.statusText);
@@ -54,7 +53,13 @@
 			<label class="block">
 				<span class="font-bold text-surface-900-100">Selecione um pdf</span>
 				<span class="block text-surface-900-100">Ou selecione os arquivos aqui</span>
-				<input type="file" name="files" accept="application/pdf" multiple onchange={onChangeHandler} />
+				<input
+					type="file"
+					name="files"
+					accept="application/pdf"
+					multiple
+					onchange={onChangeHandler}
+				/>
 			</label>
 		</div>
 	</header>

@@ -4,7 +4,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const myPapers = readFileSync(resolve(here, 'MyPapers.svelte'), 'utf8');
+// Prettier wraps long text, so compare with whitespace collapsed.
+const myPapers = readFileSync(resolve(here, 'MyPapers.svelte'), 'utf8').replace(/\s+/g, ' ');
 
 describe('MyPapers draft deletion guardrails', () => {
 	it('shows draft deletion only for drafts and confirms before calling the delete endpoint', () => {

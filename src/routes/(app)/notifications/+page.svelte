@@ -1,10 +1,12 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import { page } from '$app/stores';
 	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
 	import { formatDistance } from 'date-fns';
 	import { ptBR } from 'date-fns/locale';
 	import Icon from '@iconify/svelte';
+	import ReviewerPayoutOfferNotice from '$lib/components/ReviewerPayoutOffer/ReviewerPayoutOfferNotice.svelte';
 	import { toaster } from '$lib/toaster-svelte';
 
 	export let data: PageData;
@@ -305,11 +307,11 @@
 
 									<div class="mt-3 pl-8">
 										<p class="font-medium text-gray-900 dark:text-white mb-1">
-											{@html invite.paper?.title || 'Untitled Paper'}
+											<SafeHtml html={invite.paper?.title || 'Untitled Paper'} mode="inline" />
 										</p>
 										{#if invite.paper?.abstract}
 											<p class="text-sm text-gray-600 dark:text-gray-400 mb-2 line-clamp-3">
-												{@html invite.paper.abstract}
+												<SafeHtml html={invite.paper.abstract} />
 											</p>
 										{/if}
 										{#if invite.invitedBy}
@@ -318,6 +320,13 @@
 												{invite.invitedBy.lastName}
 											</p>
 										{/if}
+
+										<div class="mt-3">
+											<ReviewerPayoutOfferNotice
+												offer={invite.payoutOffer}
+												accountReady={data.payoutAccountReady}
+											/>
+										</div>
 
 										<!-- Read More Link -->
 										{#if invite.paper?.id}
@@ -404,7 +413,7 @@
 											{/if}
 										</div>
 										<p class="text-gray-600 dark:text-gray-400 mb-3">
-											{@html notification.content}
+											<SafeHtml html={notification.content} />
 										</p>
 										<div
 											class="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400"

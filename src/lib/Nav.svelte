@@ -78,14 +78,6 @@
 		await post(`/logout`);
 		invalidateAll();
 	}
-
-	function removeSpaces(str: string): string {
-		return str.replace(/\s+/g, '');
-	}
-
-	function getCount(value: string[] | undefined): number {
-		return Array.isArray(value) ? value.length : 0;
-	}
 </script>
 
 {#if user}
@@ -145,8 +137,8 @@
 				<div class="space-y-4 flex flex-col">
 					<div class="flex gap-2">
 						{#if user.profilePictureUrl}
-							<img 
-								src={user.profilePictureUrl} 
+							<img
+								src={user.profilePictureUrl}
 								alt={user.firstName}
 								class="w-16 h-16 rounded-full object-cover"
 							/>
@@ -183,13 +175,7 @@
 					>
 						Profile
 					</a>
-					<a
-						data-sveltekit-reload
-						class="btn preset-tonal w-full"
-						href="/settings"
-					>
-						Settings
-					</a>
+					<a data-sveltekit-reload class="btn preset-tonal w-full" href="/settings"> Settings </a>
 					<button class="btn preset-filled justify-start" onclick={logout}>Sign out</button>
 				</div>
 			{/snippet}

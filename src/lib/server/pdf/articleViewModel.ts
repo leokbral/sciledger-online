@@ -145,7 +145,8 @@ export function buildContributions(paper: any): string {
 /** supplementaryMaterials + supplementaryFiles ➜ "Data availability". */
 export function buildDataAvailability(paper: any): string {
 	const links = (paper?.supplementaryMaterials ?? []).map(
-		(x: any) => `${esc(x?.title ?? 'Repository')}: <a href="${esc(x?.url ?? '')}">${esc(x?.url ?? '')}</a>`
+		(x: any) =>
+			`${esc(x?.title ?? 'Repository')}: <a href="${esc(x?.url ?? '')}">${esc(x?.url ?? '')}</a>`
 	);
 	const files = (paper?.supplementaryFiles ?? []).map(
 		(x: any) => `${esc(x?.title ?? x?.filename ?? 'File')} (supplementary file)`
@@ -213,7 +214,7 @@ export function buildArticleTokens(paper: any, opts: BuildOptions = {}): Article
 	const revised = paper?.phaseTimestamps?.correctionEnd ?? null;
 
 	const rounds = paper?.reviewRound ?? (paper?.phaseTimestamps?.round2Start ? 2 : 1);
-	const reports = paper?.peer_review?.reviewCount ?? (paper?.peer_review?.reviews?.length ?? 0);
+	const reports = paper?.peer_review?.reviewCount ?? paper?.peer_review?.reviews?.length ?? 0;
 	const events = (paper?.statusHistory ?? []).length;
 
 	const year = published ? new Date(published).getFullYear() : new Date().getFullYear();

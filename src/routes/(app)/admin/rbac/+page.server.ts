@@ -294,7 +294,12 @@ export const actions: Actions = {
 			return fail(403, { message: SUPER_ADMIN_REFUSAL });
 		}
 
-		const role = await Role.findOne({ key: roleKey, scopeType: 'global', scopeId: null, isActive: true });
+		const role = await Role.findOne({
+			key: roleKey,
+			scopeType: 'global',
+			scopeId: null,
+			isActive: true
+		});
 		if (!role) {
 			return fail(404, { message: 'Global role not found' });
 		}

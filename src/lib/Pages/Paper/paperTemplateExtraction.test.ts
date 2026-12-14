@@ -52,7 +52,6 @@ async function convert(relativePath: string): Promise<string> {
 	return result.value;
 }
 
-
 /** HTML sem os data: URIs, para varrer texto sem cair no base64 das imagens. */
 function textOnly(value: string): string {
 	return value.replace(/src="data:[^"]*"/g, 'src=""');
@@ -113,7 +112,10 @@ describe('template de submissao: extracao de metadados', () => {
 	});
 
 	it('nao devolve a linha de keywords nem um heading como resumo', () => {
-		const abstract = extraction.extractAbstractFromHtml(html).replace(/<[^>]*>/g, '').trim();
+		const abstract = extraction
+			.extractAbstractFromHtml(html)
+			.replace(/<[^>]*>/g, '')
+			.trim();
 
 		expect(abstract.toLowerCase()).not.toMatch(/^keywords/);
 		expect(abstract.toLowerCase()).not.toMatch(/^(abstract|introduction)$/);

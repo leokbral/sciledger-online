@@ -4,17 +4,15 @@
 
 <main class="max-w-4xl mx-auto px-4 py-8">
 	<nav class="mb-6">
-		<a href="/policies" class="text-primary-500 hover:text-primary-600">
-			← Back to Policies
-		</a>
+		<a href="/policies" class="text-primary-500 hover:text-primary-600"> ← Back to Policies </a>
 	</nav>
 
 	<article class="prose prose-lg max-w-none">
 		<h1 class="text-4xl font-bold text-gray-900 mb-4">Data Sharing Policy</h1>
-		
+
 		<div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-8">
 			<p class="text-gray-700">
-				SciLedger is committed to promoting open science and research transparency through 
+				SciLedger is committed to promoting open science and research transparency through
 				appropriate data sharing practices.
 			</p>
 		</div>
@@ -22,7 +20,8 @@
 		<section class="mb-8">
 			<h2 class="text-2xl font-semibold text-gray-900 mb-4">Data Availability Requirements</h2>
 			<p class="text-gray-700 mb-4">
-				Authors are required to include a Data Availability Statement in all research articles, specifying:
+				Authors are required to include a Data Availability Statement in all research articles,
+				specifying:
 			</p>
 			<ul class="list-disc list-inside space-y-2 text-gray-700 ml-4">
 				<li>Where the data supporting the findings can be accessed</li>
@@ -33,9 +32,7 @@
 
 		<section class="mb-8">
 			<h2 class="text-2xl font-semibold text-gray-900 mb-4">Types of Research Data</h2>
-			<p class="text-gray-700 mb-4">
-				Research data may include:
-			</p>
+			<p class="text-gray-700 mb-4">Research data may include:</p>
 			<ul class="list-disc list-inside space-y-2 text-gray-700 ml-4">
 				<li>Raw and processed data files</li>
 				<li>Software code and scripts</li>
@@ -80,19 +77,22 @@
 				<div>
 					<p class="text-sm font-semibold text-gray-800 mb-1">Publicly Available:</p>
 					<p class="text-sm text-gray-700 italic">
-						"The data supporting the findings of this study are openly available in [repository name] at [DOI/URL]."
+						"The data supporting the findings of this study are openly available in [repository
+						name] at [DOI/URL]."
 					</p>
 				</div>
 				<div>
 					<p class="text-sm font-semibold text-gray-800 mb-1">Available on Request:</p>
 					<p class="text-sm text-gray-700 italic">
-						"The data that support the findings of this study are available from the corresponding author upon reasonable request."
+						"The data that support the findings of this study are available from the corresponding
+						author upon reasonable request."
 					</p>
 				</div>
 				<div>
 					<p class="text-sm font-semibold text-gray-800 mb-1">Restricted Access:</p>
 					<p class="text-sm text-gray-700 italic">
-						"The data are not publicly available due to [privacy/ethical restrictions]. Access can be requested through [institution/ethics committee]."
+						"The data are not publicly available due to [privacy/ethical restrictions]. Access can
+						be requested through [institution/ethics committee]."
 					</p>
 				</div>
 			</div>

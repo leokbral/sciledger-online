@@ -6,7 +6,10 @@ describe('admin login dates', () => {
 		expect(formatAdminLoginDate('2026-10-02T02:30:00Z')).toBe('1 Oct 2026, 23:30');
 	});
 
-	it.each([null, undefined, '', 'invalid'])('labels unavailable dates without inventing a login: %s', (value) => {
-		expect(formatAdminLoginDate(value)).toBe('No login recorded');
-	});
+	it.each([null, undefined, '', 'invalid'])(
+		'labels unavailable dates without inventing a login: %s',
+		(value) => {
+			expect(formatAdminLoginDate(value)).toBe('No login recorded');
+		}
+	);
 });

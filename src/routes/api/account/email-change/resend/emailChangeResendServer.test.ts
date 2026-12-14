@@ -4,6 +4,7 @@ import { hashEmailChangeToken } from '$lib/server/auth/emailChange';
 const mocks = vi.hoisted(() => ({
 	startMongo: vi.fn(),
 	findOne: vi.fn(),
+	select: vi.fn(),
 	sendEmailChangeConfirmation: vi.fn()
 }));
 
@@ -11,9 +12,9 @@ vi.mock('$lib/db/mongooseConnection', () => ({
 	start_mongo: mocks.startMongo
 }));
 
-vi.mock('$lib/db/models/User', () => ({
+vi.mock('$lib/db/models/User', async () => ({
 	default: {
-		findOne: mocks.findOne
+		findOne: (await import('$lib/testing/selectableQuery')).selectable(mocks.findOne, mocks.select)
 	}
 }));
 
@@ -82,7 +83,9 @@ describe('POST /api/account/email-change/resend', () => {
 	it('enforces the 60 second cooldown', async () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date('2026-07-10T12:00:00.000Z'));
-		const user = createCurrentUser({ pendingEmailLastSentAt: new Date('2026-07-10T11:59:30.000Z') });
+		const user = createCurrentUser({
+			pendingEmailLastSentAt: new Date('2026-07-10T11:59:30.000Z')
+		});
 		mocks.findOne.mockResolvedValue(user);
 		const { POST } = await import('./+server');
 
@@ -98,7 +101,9 @@ describe('POST /api/account/email-change/resend', () => {
 	it('renews the token hash, resends the email, and updates the cooldown timestamp once it has elapsed', async () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date('2026-07-10T12:00:00.000Z'));
-		const user = createCurrentUser({ pendingEmailLastSentAt: new Date('2026-07-10T11:58:00.000Z') });
+		const user = createCurrentUser({
+			pendingEmailLastSentAt: new Date('2026-07-10T11:58:00.000Z')
+		});
 		mocks.findOne.mockResolvedValue(user);
 		const { POST } = await import('./+server');
 

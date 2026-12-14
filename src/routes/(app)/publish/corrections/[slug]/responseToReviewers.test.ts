@@ -22,11 +22,19 @@ function mockPaper(paper: unknown) {
 
 function mockUpdatedPaper(responseToReviewers: string, version = 1) {
 	mocks.findOneAndUpdate.mockReturnValue({
-		select: () => ({ lean: () => ({ exec: async () => ({ responseToReviewers, responseToReviewersVersion: version }) }) })
+		select: () => ({
+			lean: () => ({
+				exec: async () => ({ responseToReviewers, responseToReviewersVersion: version })
+			})
+		})
 	});
 }
 
-async function saveResponse(content: string, user: unknown = { id: 'author-1' }, expectedVersion = 0) {
+async function saveResponse(
+	content: string,
+	user: unknown = { id: 'author-1' },
+	expectedVersion = 0
+) {
 	const { POST } = await import('./+server');
 	return POST({
 		params: { slug: 'paper-1' },
@@ -34,7 +42,11 @@ async function saveResponse(content: string, user: unknown = { id: 'author-1' },
 		request: new Request('http://localhost/publish/corrections/paper-1', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ action: 'saveResponseToReviewers', responseToReviewers: content, expectedVersion })
+			body: JSON.stringify({
+				action: 'saveResponseToReviewers',
+				responseToReviewers: content,
+				expectedVersion
+			})
 		})
 	} as any);
 }
@@ -56,12 +68,13 @@ describe('Response to Reviewers save', () => {
 	it('sanitizes HTML and saves only while the paper needs corrections', async () => {
 		const response = await saveResponse('<p>We revised the methods.</p><script>alert(1)</script>');
 		expect(response.status).toBe(200);
-		expect(await response.json()).toEqual({ responseToReviewers: '<p>We revised the methods.</p>', version: 1 });
-		expect(mocks.authorize).toHaveBeenCalledWith(
-			{ id: 'author-1' },
-			'paper.edit',
-			{ paper: expect.objectContaining({ id: 'paper-1' }) }
-		);
+		expect(await response.json()).toEqual({
+			responseToReviewers: '<p>We revised the methods.</p>',
+			version: 1
+		});
+		expect(mocks.authorize).toHaveBeenCalledWith({ id: 'author-1' }, 'paper.edit', {
+			paper: expect.objectContaining({ id: 'paper-1' })
+		});
 		expect(mocks.findOneAndUpdate).toHaveBeenCalledWith(
 			{
 				id: 'paper-1',
@@ -69,7 +82,10 @@ describe('Response to Reviewers save', () => {
 				$or: [{ responseToReviewersVersion: 0 }, { responseToReviewersVersion: { $exists: false } }]
 			},
 			{
-				$set: { responseToReviewers: '<p>We revised the methods.</p>', updatedAt: expect.any(String) },
+				$set: {
+					responseToReviewers: '<p>We revised the methods.</p>',
+					updatedAt: expect.any(String)
+				},
 				$inc: { responseToReviewersVersion: 1 }
 			},
 			{ new: true }
@@ -77,22 +93,43 @@ describe('Response to Reviewers save', () => {
 	});
 
 	it('does not write when the response has not changed', async () => {
-		mockPaper({ id: 'paper-1', status: 'needing corrections', responseToReviewers: '<p>Already saved</p>', responseToReviewersVersion: 2 });
+		mockPaper({
+			id: 'paper-1',
+			status: 'needing corrections',
+			responseToReviewers: '<p>Already saved</p>',
+			responseToReviewersVersion: 2
+		});
 		const response = await saveResponse('<p>Already saved</p>', { id: 'author-1' }, 2);
 		expect(response.status).toBe(200);
-		expect(await response.json()).toEqual({ responseToReviewers: '<p>Already saved</p>', version: 2 });
+		expect(await response.json()).toEqual({
+			responseToReviewers: '<p>Already saved</p>',
+			version: 2
+		});
 		expect(mocks.findOneAndUpdate).not.toHaveBeenCalled();
 	});
 
 	it('returns the latest saved version for another open tab', async () => {
-		mockPaper({ id: 'paper-1', status: 'needing corrections', responseToReviewers: '<p>Latest text</p>', responseToReviewersVersion: 4 });
+		mockPaper({
+			id: 'paper-1',
+			status: 'needing corrections',
+			responseToReviewers: '<p>Latest text</p>',
+			responseToReviewersVersion: 4
+		});
 		const response = await getResponse();
 		expect(response.status).toBe(200);
-		expect(await response.json()).toEqual({ responseToReviewers: '<p>Latest text</p>', version: 4 });
+		expect(await response.json()).toEqual({
+			responseToReviewers: '<p>Latest text</p>',
+			version: 4
+		});
 	});
 
 	it('returns the latest response instead of overwriting a newer version', async () => {
-		mockPaper({ id: 'paper-1', status: 'needing corrections', responseToReviewers: '<p>Other tab</p>', responseToReviewersVersion: 2 });
+		mockPaper({
+			id: 'paper-1',
+			status: 'needing corrections',
+			responseToReviewers: '<p>Other tab</p>',
+			responseToReviewersVersion: 2
+		});
 		const response = await saveResponse('<p>My old edit</p>', { id: 'author-1' }, 1);
 		expect(response.status).toBe(409);
 		expect(await response.json()).toEqual({
@@ -104,12 +141,21 @@ describe('Response to Reviewers save', () => {
 	});
 
 	it('conditions later saves on the version the author edited', async () => {
-		mockPaper({ id: 'paper-1', status: 'needing corrections', responseToReviewers: '<p>Previous</p>', responseToReviewersVersion: 2 });
+		mockPaper({
+			id: 'paper-1',
+			status: 'needing corrections',
+			responseToReviewers: '<p>Previous</p>',
+			responseToReviewersVersion: 2
+		});
 		mockUpdatedPaper('<p>Updated</p>', 3);
 		const response = await saveResponse('<p>Updated</p>', { id: 'author-1' }, 2);
 		expect(response.status).toBe(200);
 		expect(mocks.findOneAndUpdate).toHaveBeenCalledWith(
-			{ id: 'paper-1', status: { $in: ['needing corrections', 'under correction'] }, responseToReviewersVersion: 2 },
+			{
+				id: 'paper-1',
+				status: { $in: ['needing corrections', 'under correction'] },
+				responseToReviewersVersion: 2
+			},
 			{
 				$set: { responseToReviewers: '<p>Updated</p>', updatedAt: expect.any(String) },
 				$inc: { responseToReviewersVersion: 1 }

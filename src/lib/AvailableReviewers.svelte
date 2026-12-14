@@ -12,10 +12,6 @@
 	let imageSize = 100;
 	let imagePositionX = 0;
 	let imagePositionY = 0;
-	let averageReview: number = 10;
-	let userAditionalInfo = {
-		responseTime: '' // Default value, you can adjust as needed
-	};
 </script>
 
 <section class="mt-4">
@@ -47,7 +43,8 @@
 					<!-- Informações Pessoais e Profissionais -->
 					<div class="flex-1">
 						<div class="flex text-xl font-bold">
-							{reviewer.firstName} {reviewer.lastName}
+							{reviewer.firstName}
+							{reviewer.lastName}
 							<Icon class="text-primary-500 size-6" icon="bitcoin-icons:verify-filled" />
 						</div>
 						<div class="flex text-base font-semi-bold">{reviewer.username}</div>

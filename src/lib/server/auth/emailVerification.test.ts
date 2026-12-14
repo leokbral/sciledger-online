@@ -24,9 +24,7 @@ describe('email verification token helpers', () => {
 		const token = 'verification-token';
 		const hash = hashEmailVerificationToken(token);
 
-		expect(hash).toBe(
-			'46f6e828be35b9e2482ea7fc7a6a8f43f95a131098470486be3d137d408c8811'
-		);
+		expect(hash).toBe('46f6e828be35b9e2482ea7fc7a6a8f43f95a131098470486be3d137d408c8811');
 		expect(hash).not.toContain(token);
 		expect(hash).toHaveLength(64);
 	});

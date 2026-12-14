@@ -1,11 +1,13 @@
 import Papers from '$lib/db/models/Paper';
 import Users from '$lib/db/models/User';
+import { PUBLIC_USER_FIELDS } from '$lib/server/users/userProjection';
 import Reviews from '$lib/db/models/Review';
 import PaperReviewInvitation from '$lib/db/models/PaperReviewInvitation';
 import { start_mongo } from '$lib/db/mongo';
 import { redirect } from '@sveltejs/kit';
 import { sanitizePaper } from '$lib/helpers/sanitizePaper';
 import { serializeReviewInvitations } from '$lib/server/reviewInvitations';
+import { getMinAcceptedReviewers } from '$lib/server/reviewers/reviewerRequirementsConfig';
 import {
 	getEffectiveHubMemberForUser,
 	resolveEffectiveHubRoles
@@ -33,9 +35,7 @@ function getIdAliases(value: unknown): string[] {
 		toString?: () => string;
 	};
 
-	const aliases = [candidate.id, candidate._id]
-		.filter(Boolean)
-		.map((alias) => String(alias));
+	const aliases = [candidate.id, candidate._id].filter(Boolean).map((alias) => String(alias));
 
 	const stringified = candidate.toString?.();
 	if (stringified && stringified !== '[object Object]') {
@@ -88,10 +88,12 @@ export async function load({ locals }) {
 		await start_mongo();
 
 		const fetchUsers = async () => {
-			return await Users.find({}, {}).lean().exec();
+			return await Users.find({}, PUBLIC_USER_FIELDS).lean().exec();
 		};
 
 		const fetchPapers = async () => {
+			// Stays in the reviewers' pool until the platform minimum has accepted.
+			const minAcceptedReviewers = getMinAcceptedReviewers();
 			const ReviewQueue = (await import('$lib/db/models/ReviewQueue')).default;
 			const acceptedReviews = await ReviewQueue.find({
 				reviewer: user.id,
@@ -187,8 +189,7 @@ export async function load({ locals }) {
 					const userId = user.id;
 					const responses = paper.peer_review?.responses ?? [];
 					const acceptedOrCompleted = responses.filter(
-						(response: any) =>
-							response.status === 'accepted' || response.status === 'completed'
+						(response: any) => response.status === 'accepted' || response.status === 'completed'
 					);
 
 					const isMainAuthor = matchesUser(paper.mainAuthor, userId);
@@ -197,8 +198,7 @@ export async function load({ locals }) {
 					const isCoAuthor = (paper.coAuthors ?? []).some((author: any) =>
 						matchesUser(author, userId)
 					);
-					const isPaperAuthor =
-						isMainAuthor || isCorrespondingAuthor || isSubmitter || isCoAuthor;
+					const isPaperAuthor = isMainAuthor || isCorrespondingAuthor || isSubmitter || isCoAuthor;
 
 					const isHubOwner = paper.currentUserHubRole?.primaryRoleKey === 'HubOwner';
 					const isHubReviewer = paper.currentUserHubRole?.canReview === true;
@@ -223,7 +223,7 @@ export async function load({ locals }) {
 					if (paper.status === 'reviewer assignment') {
 						return (
 							!isPaperAuthor &&
-							(acceptedOrCompleted.length < 3 ||
+							(acceptedOrCompleted.length < minAcceptedReviewers ||
 								isReviewer ||
 								isHubReviewer ||
 								isHubOwner ||
@@ -248,10 +248,7 @@ export async function load({ locals }) {
 		const fetchReviewInvitation = async () => {
 			const reviewerAliases = getIdAliases(user);
 			const invitations = await PaperReviewInvitation.find({
-				$or: [
-					{ reviewerId: { $in: reviewerAliases } },
-					{ reviewer: { $in: reviewerAliases } }
-				],
+				$or: [{ reviewerId: { $in: reviewerAliases } }, { reviewer: { $in: reviewerAliases } }],
 				status: { $ne: 'duplicate' }
 			})
 				.populate({

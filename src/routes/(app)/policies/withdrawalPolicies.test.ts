@@ -2,8 +2,12 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
+// Prettier wraps long text, so compare with whitespace collapsed.
 function read(relative: string) {
-	return readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
+	return readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8').replace(
+		/\s+/g,
+		' '
+	);
 }
 
 const indexSource = read('./+page.svelte');
@@ -23,7 +27,9 @@ describe('the two policies are presented as different situations', () => {
 	it('has distinct titles', () => {
 		expect(submissionSource).toContain('Submission Withdrawal Policy');
 		expect(publicationSource).toContain('Publication Withdrawal Policy');
-		expect(submissionSource).not.toContain('<h1 class="text-4xl font-bold text-gray-900 mb-4">Publication Withdrawal Policy</h1>');
+		expect(submissionSource).not.toContain(
+			'<h1 class="text-4xl font-bold text-gray-900 mb-4">Publication Withdrawal Policy</h1>'
+		);
 	});
 
 	it('each policy points at the other so an author lands on the right one', () => {
@@ -100,7 +106,9 @@ describe('neither policy states an absolute refund rule', () => {
 
 	for (const [name, source] of Object.entries(sources)) {
 		it(`${name}: avoids "never / always refunded" phrasing`, () => {
-			expect(source).not.toMatch(/never be refunded|no refund will|always be refunded|always fully refund/i);
+			expect(source).not.toMatch(
+				/never be refunded|no refund will|always be refunded|always fully refund/i
+			);
 		});
 
 		it(`${name}: does not turn a seven-day window into a refund rule`, () => {

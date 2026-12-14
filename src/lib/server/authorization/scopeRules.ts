@@ -20,13 +20,11 @@ export type RolePermissions = {
 	isActive?: boolean;
 };
 
-export function assignmentAppliesToContext(
-	assignment: ScopedAssignment,
-	context: ScopedContext
-) {
+export function assignmentAppliesToContext(assignment: ScopedAssignment, context: ScopedContext) {
 	if (assignment.isActive === false) return false;
 	if (assignment.scopeType === 'global') return true;
-	if (assignment.scopeType === 'hub') return !!context.hubId && assignment.scopeId === context.hubId;
+	if (assignment.scopeType === 'hub')
+		return !!context.hubId && assignment.scopeId === context.hubId;
 	if (assignment.scopeType === 'paper') {
 		return !!context.paperId && assignment.scopeId === context.paperId;
 	}

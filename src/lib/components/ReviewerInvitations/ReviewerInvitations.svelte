@@ -24,13 +24,13 @@
 		loading = true;
 		try {
 			const response = await fetch('/api/reviewer-invitations');
-			
+
 			if (!response.ok) {
 				const errorData = await response.json();
 				console.error('API error:', errorData);
 				throw new Error('Failed to fetch invitations');
 			}
-			
+
 			const data = await response.json();
 			invitations = data.reviewerInvitations || [];
 		} catch (error) {
@@ -54,7 +54,7 @@
 			});
 
 			if (response.ok) {
-				invitations = invitations.filter((invite: { _id: string; }) => invite._id !== inviteId);
+				invitations = invitations.filter((invite: { _id: string }) => invite._id !== inviteId);
 				toaster.success({
 					title: `Invitation ${action}ed`,
 					description: `You have successfully ${action}ed the invitation.`
@@ -96,16 +96,22 @@
 								class="w-12 h-12 rounded-full object-cover"
 							/>
 						{:else}
-							<div class="w-12 h-12 bg-primary-500 rounded-full flex items-center justify-center text-white font-bold">
+							<div
+								class="w-12 h-12 bg-primary-500 rounded-full flex items-center justify-center text-white font-bold"
+							>
 								{invite.hubId?.title?.substring(0, 2).toUpperCase() || 'HB'}
 							</div>
 						{/if}
 						<div>
 							<p class="font-medium">
-								Invitation to join as {invite.role === 'vice_manager' ? 'Editor-in-chief' : 'Reviewer'}: {invite.hubId?.title || 'Unknown Hub'}
+								Invitation to join as {invite.role === 'vice_manager'
+									? 'Editor-in-chief'
+									: 'Reviewer'}: {invite.hubId?.title || 'Unknown Hub'}
 							</p>
 							<p class="text-sm text-gray-500">
-								{invite.hubId?.type || 'Hub'} • Received {new Date(invite.createdAt).toLocaleDateString()}
+								{invite.hubId?.type || 'Hub'} • Received {new Date(
+									invite.createdAt
+								).toLocaleDateString()}
 							</p>
 							{#if invite.hubId?.description}
 								<p class="text-xs text-gray-400 mt-1 line-clamp-2">{invite.hubId.description}</p>

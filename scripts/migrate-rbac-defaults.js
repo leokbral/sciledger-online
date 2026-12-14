@@ -55,7 +55,8 @@ const DEFAULT_GLOBAL_ROLES = [
 	{
 		key: 'Reviewer',
 		name: 'Reviewer',
-		description: 'Global reviewer compatibility role. review.submit also requires an active assignment.',
+		description:
+			'Global reviewer compatibility role. review.submit also requires an active assignment.',
 		priority: 20,
 		inheritsFrom: [],
 		permissions: ['review.submit'],
@@ -182,7 +183,9 @@ async function upsertRole(roles, role, scopeType, scopeId, dryRun) {
 		const expectedInheritance = JSON.stringify(role.inheritsFrom || []);
 		if (existing.priority === role.priority && existingInheritance === expectedInheritance) return;
 
-		console.log(`Update ${scopeType} role ${role.key} hierarchy${scopeId ? ` for hub ${scopeId}` : ''}`);
+		console.log(
+			`Update ${scopeType} role ${role.key} hierarchy${scopeId ? ` for hub ${scopeId}` : ''}`
+		);
 		if (!dryRun) {
 			await roles.updateOne(filter, {
 				$set: {
@@ -205,7 +208,9 @@ async function upsertAssignment(assignments, filter, grantedBy, dryRun) {
 	const existing = await assignments.findOne(filter);
 	if (existing) {
 		if (existing.isActive === false) {
-			console.log(`Reactivate ${filter.roleKey} for user ${filter.userId} (${filter.scopeType}:${filter.scopeId ?? 'global'})`);
+			console.log(
+				`Reactivate ${filter.roleKey} for user ${filter.userId} (${filter.scopeType}:${filter.scopeId ?? 'global'})`
+			);
 			if (!dryRun) {
 				await assignments.updateOne(filter, {
 					$set: {
@@ -219,7 +224,9 @@ async function upsertAssignment(assignments, filter, grantedBy, dryRun) {
 		return;
 	}
 
-	console.log(`Assign ${filter.roleKey} to user ${filter.userId} (${filter.scopeType}:${filter.scopeId ?? 'global'})`);
+	console.log(
+		`Assign ${filter.roleKey} to user ${filter.userId} (${filter.scopeType}:${filter.scopeId ?? 'global'})`
+	);
 	if (!dryRun) {
 		const now = new Date();
 		await assignments.insertOne({
@@ -292,7 +299,14 @@ async function deactivateSupersededHubAssignments(
 	}
 }
 
-async function assignHighestHubRole(assignments, userId, hubId, requestedRoleKey, grantedBy, dryRun) {
+async function assignHighestHubRole(
+	assignments,
+	userId,
+	hubId,
+	requestedRoleKey,
+	grantedBy,
+	dryRun
+) {
 	const roleKey = normalizeHubRoleKey(requestedRoleKey);
 	const rolesByKey = new Map(DEFAULT_HUB_ROLES.map((role) => [role.key, role]));
 	const activeAssignments = await assignments
@@ -321,7 +335,9 @@ async function assignHighestHubRole(assignments, userId, hubId, requestedRoleKey
 			rolesByKey,
 			dryRun
 		);
-		console.log(`Skip ${roleKey} for user ${userId}; covered by ${coveringRoleKey} in hub ${hubId}`);
+		console.log(
+			`Skip ${roleKey} for user ${userId}; covered by ${coveringRoleKey} in hub ${hubId}`
+		);
 		return;
 	}
 

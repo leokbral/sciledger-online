@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import Papers from '$lib/db/models/Paper';
 import { start_mongo } from '$lib/db/mongooseConnection';
-import { authorize } from './authorizationService';
+import { authorizePaperWorkflowAction } from './authorizationService';
 import { createEditorialAuditLog } from './audit';
 import type { PermissionKey } from './permissions';
 import { normalizeEntityId } from './roleResolver';
@@ -176,7 +176,11 @@ export async function transitionPaperStatus(input: TransitionPaperStatusInput) {
 
 	const definition = EDITORIAL_TRANSITIONS[input.action];
 	if (!definition) {
-		throw new EditorialTransitionError(`Transicao editorial desconhecida: ${input.action}`, 400, 'unknown_transition');
+		throw new EditorialTransitionError(
+			`Transicao editorial desconhecida: ${input.action}`,
+			400,
+			'unknown_transition'
+		);
 	}
 
 	if (!definition.from.includes(input.expectedStatus)) {
@@ -204,15 +208,19 @@ export async function transitionPaperStatus(input: TransitionPaperStatusInput) {
 		let roleKeys = ['system'];
 
 		if (!input.system) {
-			const authorization = await authorize(
+			const authorization = await authorizePaperWorkflowAction(
 				input.user,
 				definition.permission,
-				{ paper: paperBefore },
+				paperBefore,
 				{ session }
 			);
 
 			if (!authorization.allowed) {
-				throw new EditorialTransitionError('Permissao insuficiente para esta acao editorial.', 403, authorization.reason ?? 'forbidden');
+				throw new EditorialTransitionError(
+					'Permissao insuficiente para esta acao editorial.',
+					403,
+					authorization.reason ?? 'forbidden'
+				);
 			}
 
 			roleKeys = authorization.roleKeys;

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import '../app.css';
-	
+
 	// Highlight JS
 	import hljs from 'highlight.js/lib/core';
 	import 'highlight.js/styles/github-dark.css';
@@ -16,7 +16,7 @@
 	//storeHighlightJs.set(hljs);
 
 	//initializeStores();
-	
+
 	// Floating UI for Popups
 	// import { computePosition, autoUpdate, flip, shift, offset, arrow } from '@floating-ui/dom';
 	interface Props {

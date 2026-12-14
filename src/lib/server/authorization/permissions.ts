@@ -84,7 +84,8 @@ export const DEFAULT_GLOBAL_ROLES = [
 	{
 		key: 'Reviewer',
 		name: 'Reviewer',
-		description: 'Global reviewer compatibility role. review.submit also requires an active assignment.',
+		description:
+			'Global reviewer compatibility role. review.submit also requires an active assignment.',
 		priority: 20,
 		inheritsFrom: [],
 		permissions: ['review.submit'],

@@ -4,8 +4,9 @@ import * as crypto from 'crypto';
 /**
  * A half-finished ORCID sign-up.
  *
- * When ORCID authenticates someone whose record exposes no public e-mail, the
- * platform cannot tell whether that person already has an account here. It
+ * When ORCID authenticates a new identity, its public e-mail (if any) is not
+ * proof of the contact address. The platform also cannot tell whether the
+ * person already has an account here. It
  * used to invent a `<orcid>@orcid.placeholder` address and create a second,
  * orphan account on the spot. This collection replaces that: the ORCID
  * identity is parked here until the person proves control of a real address,
@@ -30,6 +31,7 @@ export const OrcidSignupClaimSchema: Schema = new Schema(
 		/** Names as ORCID reported them, used to seed the account on confirmation. */
 		firstName: { type: String, default: '' },
 		lastName: { type: String, default: '' },
+		suggestedEmail: { type: String },
 
 		/**
 		 * The address the person typed, still unproven. Absent until they
@@ -40,6 +42,7 @@ export const OrcidSignupClaimSchema: Schema = new Schema(
 
 		/** SHA-256 of the confirmation token. The raw token only ever leaves in the e-mail. */
 		tokenHash: { type: String },
+		lastSentAt: { type: Date },
 
 		expiresAt: { type: Date, required: true },
 		createdAt: { type: Date, default: () => new Date() },

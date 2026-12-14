@@ -12,7 +12,10 @@ function isAuthorOfPaper(paper: any, userId: string): boolean {
 	if (paper.mainAuthor?.toString?.() === userId) return true;
 	if (paper.correspondingAuthor?.toString?.() === userId) return true;
 	if (paper.submittedBy?.toString?.() === userId) return true;
-	if (Array.isArray(paper.coAuthors) && paper.coAuthors.some((id: any) => id?.toString?.() === userId)) {
+	if (
+		Array.isArray(paper.coAuthors) &&
+		paper.coAuthors.some((id: any) => id?.toString?.() === userId)
+	) {
 		return true;
 	}
 	return false;
@@ -38,7 +41,10 @@ export const POST: RequestHandler = async ({ params, locals, request }) => {
 		}
 
 		if (!isAuthorOfPaper(paperDoc, user.id)) {
-			return json({ error: 'You do not have permission to request publication for this paper' }, { status: 403 });
+			return json(
+				{ error: 'You do not have permission to request publication for this paper' },
+				{ status: 403 }
+			);
 		}
 
 		if (paperDoc.reviewRound !== 2) {

@@ -16,10 +16,24 @@ module.exports = {
 	},
 	env: {
 		browser: true,
-		es2017: true,
+		es2020: true,
 		node: true
 	},
+	rules: {
+		// Allow intentionally unused bindings to be marked with a leading underscore,
+		// e.g. `{#each Array(n) as _, i}` or `(_event) => ...`.
+		'@typescript-eslint/no-unused-vars': [
+			'error',
+			{ argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' }
+		]
+	},
 	overrides: [
+		{
+			// TypeScript already reports undefined identifiers, and no-undef does not know
+			// about type-only globals such as NodeJS or ScrollBehavior.
+			files: ['*.ts', '*.svelte'],
+			rules: { 'no-undef': 'off' }
+		},
 		{
 			files: ['*.svelte'],
 			parser: 'svelte-eslint-parser',

@@ -19,8 +19,8 @@ function isConnectNotEnabledError(error: unknown): boolean {
 
 	const message = error.message.toLowerCase();
 	return (
-		message.includes("signed up for connect") ||
-		message.includes('create new accounts if you\'ve signed up for connect') ||
+		message.includes('signed up for connect') ||
+		message.includes("create new accounts if you've signed up for connect") ||
 		message.includes('you can only create new accounts')
 	);
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import { goto } from '$app/navigation';
 	import PaperReviewPage from '$lib/Pages/Paper/PaperReviewPage.svelte';
 	import PaperPublishPage from '$lib/Pages/Paper/PaperPublishPage.svelte';
@@ -8,7 +9,6 @@
 	import type { User } from '$lib/types/User';
 	import type { PageData } from './$types';
 	import type { PaperPublishStoreData } from '$lib/types/PaperPublishStoreData';
-	import { Avatar } from '@skeletonlabs/skeleton-svelte';
 	import CorrectionProgressBar from '$lib/components/CorrectionProgressBar/CorrectionProgressBar.svelte';
 	import RichTextEditor from '$lib/components/Text/RichTextEditor.svelte';
 	import { onMount } from 'svelte';
@@ -91,18 +91,6 @@
 		return recommendations[recommendation] || recommendation;
 	}
 
-	function getEthicsText(value: string): string {
-		const ethics: Record<string, string> = {
-			yes: 'Yes',
-			no: 'No',
-			adequate: 'Adequate',
-			justified: 'Justified',
-			absent: 'Absent'
-		};
-
-		return ethics[value] || value || 'Not provided';
-	}
-
 	// Function to clean title from <p> tags
 	function cleanTitle(title: string): string {
 		return title.replace(/<\/?p>/gi, '');
@@ -141,20 +129,6 @@
 		return `/api/reviews/attachments/${encodeURIComponent(attachment.fileId || attachment.id)}`;
 	}
 
-	const detailedReviewFields = [
-		{ key: 'originality', label: 'Originality' },
-		{ key: 'clarity', label: 'Clarity' },
-		{ key: 'literatureReview', label: 'Literature Review' },
-		{ key: 'theoreticalFoundation', label: 'Theoretical Foundation' },
-		{ key: 'methodology', label: 'Methodology' },
-		{ key: 'reproducibility', label: 'Reproducibility' },
-		{ key: 'results', label: 'Results' },
-		{ key: 'figures', label: 'Figures' },
-		{ key: 'limitations', label: 'Limitations' },
-		{ key: 'language', label: 'Language' },
-		{ key: 'impact', label: 'Impact' }
-	];
-
 	// Save status tracking
 	let isSaving = $state(false);
 	let lastSaved = $state<Date | null>(null);
@@ -188,14 +162,18 @@
 	});
 
 	$effect(() => {
-		if (responseToReviewers === savedResponseToReviewers || responseConflict || isSubmittingFinal) return;
+		if (responseToReviewers === savedResponseToReviewers || responseConflict || isSubmittingFinal)
+			return;
 		const timer = setTimeout(() => void saveResponseToReviewers(), 1500);
 		return () => clearTimeout(timer);
 	});
 
 	function applyResponseFromOtherTab(content: string, version: number) {
 		if (version <= (latestResponseFromOtherTab?.version ?? responseVersion)) return;
-		if ((responseToReviewers === savedResponseToReviewers && !isSavingResponse) || responseToReviewers === content) {
+		if (
+			(responseToReviewers === savedResponseToReviewers && !isSavingResponse) ||
+			responseToReviewers === content
+		) {
 			responseToReviewers = content;
 			savedResponseToReviewers = content;
 			responseVersion = version;
@@ -247,7 +225,11 @@
 			responseChannel = new BroadcastChannel(`paper-response-to-reviewers:${paper.id}`);
 			responseChannel.onmessage = (event: MessageEvent) => {
 				const update = event.data;
-				if (update?.type === 'saved' && typeof update.content === 'string' && Number.isSafeInteger(update.version)) {
+				if (
+					update?.type === 'saved' &&
+					typeof update.content === 'string' &&
+					Number.isSafeInteger(update.version)
+				) {
 					applyResponseFromOtherTab(update.content, update.version);
 				}
 			};
@@ -297,7 +279,11 @@
 	}
 
 	async function flushResponseToReviewers(): Promise<boolean> {
-		for (let attempt = 0; attempt < 3 && responseToReviewers !== savedResponseToReviewers; attempt++) {
+		for (
+			let attempt = 0;
+			attempt < 3 && responseToReviewers !== savedResponseToReviewers;
+			attempt++
+		) {
 			if (!(await saveResponseToReviewers())) return false;
 		}
 		return !responseConflict && responseToReviewers === savedResponseToReviewers;
@@ -325,7 +311,11 @@
 		const submittedResponse = responseToReviewers;
 		const expectedVersion = responseVersion;
 		try {
-			const requestBody = JSON.stringify({ action: 'saveResponseToReviewers', responseToReviewers: submittedResponse, expectedVersion });
+			const requestBody = JSON.stringify({
+				action: 'saveResponseToReviewers',
+				responseToReviewers: submittedResponse,
+				expectedVersion
+			});
 			const response = await fetch(`/publish/corrections/${paper.id}`, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
@@ -334,7 +324,11 @@
 			});
 			const result = await response.json();
 			if (!response.ok) {
-				if (response.status === 409 && typeof result.responseToReviewers === 'string' && Number.isSafeInteger(result.version)) {
+				if (
+					response.status === 409 &&
+					typeof result.responseToReviewers === 'string' &&
+					Number.isSafeInteger(result.version)
+				) {
 					applyResponseFromOtherTab(result.responseToReviewers, result.version);
 				}
 				responseSaveError = result.error || 'Failed to save Response to Reviewers.';
@@ -342,13 +336,18 @@
 			}
 			savedResponseToReviewers = result.responseToReviewers;
 			responseVersion = result.version;
-			if (responseToReviewers === submittedResponse) responseToReviewers = result.responseToReviewers;
+			if (responseToReviewers === submittedResponse)
+				responseToReviewers = result.responseToReviewers;
 			if (latestResponseFromOtherTab && result.version >= latestResponseFromOtherTab.version) {
 				latestResponseFromOtherTab = null;
 				responseConflict = false;
 			}
 			responseSavedAt = new Date();
-			responseChannel?.postMessage({ type: 'saved', content: result.responseToReviewers, version: result.version });
+			responseChannel?.postMessage({
+				type: 'saved',
+				content: result.responseToReviewers,
+				version: result.version
+			});
 			return true;
 		} catch (error) {
 			console.error('Error saving Response to Reviewers', error);
@@ -451,19 +450,6 @@
 		}
 	}
 
-	// Function to toggle correction completion
-	function toggleCorrection(
-		reviewIndex: number,
-		type: 'weaknesses' | 'criterion',
-		identifier: string
-	) {
-		const key = `${reviewIndex}-${type}-${identifier}`;
-		correctionProgress[key] = !correctionProgress[key];
-
-		// Force immediate save for testing
-		saveCorrectionProgress();
-	}
-
 	// Function to calculate completion percentage
 	function getCompletionPercentage(): number {
 		const totalItems = Object.keys(correctionProgress).length;
@@ -528,23 +514,6 @@
 		return summary;
 	}
 
-	async function handleSavePaper(event: { detail: { store: Paper } }) {
-		const updatedPaper = event.detail.store;
-
-		try {
-			const response = await post(`/publish/edit/${updatedPaper.id}`, updatedPaper);
-
-			if (response.paper) {
-				goto(`/publish/`);
-			} else {
-				alert(`Issue! ${JSON.stringify(response)}`);
-			}
-		} catch (error) {
-			console.error(error);
-			alert('An error occurred. Please try again.');
-		}
-	}
-
 	// Nova função para salvar via PaperPublishPage
 	async function savePaper(store: any) {
 		try {
@@ -579,38 +548,21 @@
 			} as PaperPublishStoreData;
 		}
 	}
-
-	async function hdlSubmitPublish(event: CustomEvent) {
-		let { newMessage } = event.detail;
-		newMessage = { ...newMessage, sender: newMessage.sender.id, _id: newMessage.id };
-
-		try {
-			const response = await fetch(`/publish/corrections/${data.id}`, {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json'
-				},
-				body: JSON.stringify({
-					newMessage,
-					id: (messageFeed as any)?.id
-				})
-			});
-			if (!response.ok) {
-				const errorData = await response.json();
-				console.error('Erro ao enviar mensagem:', errorData);
-				alert(`Erro: ${errorData.error}`);
-			}
-		} catch (error) {
-			console.error('Erro na requisição:', error);
-		}
-	}
 </script>
 
 <!-- Main Container -->
 <div class="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 lg:py-10">
 	<div>
-		<p class="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary-600 dark:text-primary-400">Publication workflow</p>
-		<h1 class="mb-2 text-3xl font-semibold tracking-tight text-surface-950 dark:text-surface-50 sm:text-4xl">Article Corrections Required</h1>
+		<p
+			class="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary-600 dark:text-primary-400"
+		>
+			Publication workflow
+		</p>
+		<h1
+			class="mb-2 text-3xl font-semibold tracking-tight text-surface-950 dark:text-surface-50 sm:text-4xl"
+		>
+			Article Corrections Required
+		</h1>
 		<p class="max-w-2xl text-surface-600 dark:text-surface-300">
 			Review the feedback from peer reviewers and make the necessary corrections to your article.
 		</p>
@@ -620,19 +572,46 @@
 			<CorrectionProgressBar {paper} {currentUser} showDetails={true} size="lg" tone="neutral" />
 		</div>
 
-		<div class="mt-6 rounded-2xl border border-surface-200 bg-surface-50 p-5 dark:border-surface-700 dark:bg-surface-900/60 sm:p-6">
-			<h3 class="mb-4 text-sm font-semibold uppercase tracking-wide text-surface-500 dark:text-surface-400">Article Information</h3>
+		<div
+			class="mt-6 rounded-2xl border border-surface-200 bg-surface-50 p-5 dark:border-surface-700 dark:bg-surface-900/60 sm:p-6"
+		>
+			<h3
+				class="mb-4 text-sm font-semibold uppercase tracking-wide text-surface-500 dark:text-surface-400"
+			>
+				Article Information
+			</h3>
 			<div class="grid gap-4 text-sm sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
-				<div class="min-w-0"><span class="block text-surface-500 dark:text-surface-400">Title</span><span class="mt-1 block font-medium text-surface-900 dark:text-surface-100">{@html cleanTitle((paper as Paper).title)}</span></div>
-				<div><span class="block text-surface-500 dark:text-surface-400">Status</span><span class="mt-1 block font-medium capitalize text-surface-900 dark:text-surface-100">{(paper as Paper).status}</span></div>
-				<div><span class="block text-surface-500 dark:text-surface-400">Submitted</span><span class="mt-1 block font-medium text-surface-900 dark:text-surface-100">{new Date((paper as Paper).createdAt).toLocaleDateString()}</span></div>
+				<div class="min-w-0">
+					<span class="block text-surface-500 dark:text-surface-400">Title</span><span
+						class="mt-1 block font-medium text-surface-900 dark:text-surface-100"
+						><SafeHtml html={cleanTitle((paper as Paper).title)} mode="inline" /></span
+					>
+				</div>
+				<div>
+					<span class="block text-surface-500 dark:text-surface-400">Status</span><span
+						class="mt-1 block font-medium capitalize text-surface-900 dark:text-surface-100"
+						>{(paper as Paper).status}</span
+					>
+				</div>
+				<div>
+					<span class="block text-surface-500 dark:text-surface-400">Submitted</span><span
+						class="mt-1 block font-medium text-surface-900 dark:text-surface-100"
+						>{new Date((paper as Paper).createdAt).toLocaleDateString()}</span
+					>
+				</div>
 			</div>
 		</div>
 
 		<!-- Instructions for making corrections -->
-		<div class="mt-6 rounded-2xl border border-surface-200 bg-surface-50 p-5 dark:border-surface-700 dark:bg-surface-900/60 sm:p-6">
-			<h3 class="mb-3 text-lg font-semibold text-surface-900 dark:text-surface-100">How to Make Corrections</h3>
-			<ol class="list-inside list-decimal space-y-2 text-sm leading-relaxed text-surface-600 dark:text-surface-300">
+		<div
+			class="mt-6 rounded-2xl border border-surface-200 bg-surface-50 p-5 dark:border-surface-700 dark:bg-surface-900/60 sm:p-6"
+		>
+			<h3 class="mb-3 text-lg font-semibold text-surface-900 dark:text-surface-100">
+				How to Make Corrections
+			</h3>
+			<ol
+				class="list-inside list-decimal space-y-2 text-sm leading-relaxed text-surface-600 dark:text-surface-300"
+			>
 				<li>Review the feedback and recommendations from reviewers below</li>
 				<li>Click the "✏️ Edit Article" button in the article section to enter edit mode</li>
 				<li>Make the necessary changes to address reviewer concerns</li>
@@ -690,30 +669,59 @@
 				onclick={() => (showFinalReviewConfirm = false)}
 				aria-label="Close confirmation"
 			></button>
-			<div class="relative z-10 w-full max-w-lg rounded-2xl border border-surface-200 bg-surface-50 p-6 shadow-2xl dark:border-surface-700 dark:bg-surface-900" role="dialog" aria-modal="true" aria-labelledby="final-review-confirm-title">
-				<h3 id="final-review-confirm-title" class="text-xl font-semibold text-surface-900 dark:text-surface-100">Submit corrections for review?</h3>
+			<div
+				class="relative z-10 w-full max-w-lg rounded-2xl border border-surface-200 bg-surface-50 p-6 shadow-2xl dark:border-surface-700 dark:bg-surface-900"
+				role="dialog"
+				aria-modal="true"
+				aria-labelledby="final-review-confirm-title"
+			>
+				<h3
+					id="final-review-confirm-title"
+					class="text-xl font-semibold text-surface-900 dark:text-surface-100"
+				>
+					Submit corrections for review?
+				</h3>
 				<p class="mt-2 text-sm leading-relaxed text-surface-600 dark:text-surface-300">
-					Confirm that you have updated the article and addressed the reviewer feedback. Submitting will start the second review round and close editing in this step.
+					Confirm that you have updated the article and addressed the reviewer feedback. Submitting
+					will start the second review round and close editing in this step.
 				</p>
-				<div class="mt-5 rounded-xl border border-surface-200 bg-surface-100 p-4 text-sm dark:border-surface-700 dark:bg-surface-800">
+				<div
+					class="mt-5 rounded-xl border border-surface-200 bg-surface-100 p-4 text-sm dark:border-surface-700 dark:bg-surface-800"
+				>
 					<span class="text-surface-600 dark:text-surface-300">Correction checklist</span>
-					<strong class="ml-2 font-semibold text-surface-900 dark:text-surface-100">{getCompletionPercentage()}% complete</strong>
+					<strong class="ml-2 font-semibold text-surface-900 dark:text-surface-100"
+						>{getCompletionPercentage()}% complete</strong
+					>
 					{#if getCompletionPercentage() === 0}
-						<p class="mt-2 text-amber-700 dark:text-amber-300">No checklist items are marked complete. Please review your changes before submitting.</p>
+						<p class="mt-2 text-amber-700 dark:text-amber-300">
+							No checklist items are marked complete. Please review your changes before submitting.
+						</p>
 					{/if}
 					{#if responseToReviewers !== savedResponseToReviewers}
-						<p class="mt-2 text-surface-600 dark:text-surface-300">Your Response to Reviewers will be saved before submission.</p>
+						<p class="mt-2 text-surface-600 dark:text-surface-300">
+							Your Response to Reviewers will be saved before submission.
+						</p>
 					{/if}
 					{#if responseConflict}
-						<p class="mt-2 text-amber-700 dark:text-amber-300">Resolve the Response to Reviewers changes from the other tab before submitting.</p>
+						<p class="mt-2 text-amber-700 dark:text-amber-300">
+							Resolve the Response to Reviewers changes from the other tab before submitting.
+						</p>
 					{/if}
 					{#if !responseToReviewers.replace(/<[^>]*>/g, '').trim()}
-						<p class="mt-2 text-amber-700 dark:text-amber-300">No Response to Reviewers has been written yet.</p>
+						<p class="mt-2 text-amber-700 dark:text-amber-300">
+							No Response to Reviewers has been written yet.
+						</p>
 					{/if}
 				</div>
 				<div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-					<button class="btn preset-tonal" onclick={() => (showFinalReviewConfirm = false)}>Keep editing</button>
-					<button class="btn preset-filled-primary-500" disabled={isSubmittingFinal || isSavingResponse || responseConflict} onclick={submitForFinalReview}>Confirm submission</button>
+					<button class="btn preset-tonal" onclick={() => (showFinalReviewConfirm = false)}
+						>Keep editing</button
+					>
+					<button
+						class="btn preset-filled-primary-500"
+						disabled={isSubmittingFinal || isSavingResponse || responseConflict}
+						onclick={submitForFinalReview}>Confirm submission</button
+					>
 				</div>
 			</div>
 		</div>
@@ -733,22 +741,22 @@
 			>
 				<div class="flex items-start justify-between gap-4">
 					<div>
-						<h3 class="text-xl font-semibold text-surface-900 dark:text-surface-100">Confirm submission</h3>
+						<h3 class="text-xl font-semibold text-surface-900 dark:text-surface-100">
+							Confirm submission
+						</h3>
 						<p class="mt-1 text-sm text-surface-600 dark:text-surface-300">
 							You are about to submit this paper for publication. Editing will be locked after
 							submission.
 						</p>
 					</div>
-					<button
-						class="btn-icon btn-icon-sm"
-						onclick={closePublicationConfirm}
-						aria-label="Close"
-					>
+					<button class="btn-icon btn-icon-sm" onclick={closePublicationConfirm} aria-label="Close">
 						✕
 					</button>
 				</div>
 
-				<div class="mt-4 rounded-xl border border-surface-200 bg-surface-100 p-4 text-sm text-surface-700 dark:border-surface-700 dark:bg-surface-800 dark:text-surface-200">
+				<div
+					class="mt-4 rounded-xl border border-surface-200 bg-surface-100 p-4 text-sm text-surface-700 dark:border-surface-700 dark:bg-surface-800 dark:text-surface-200"
+				>
 					<ul class="list-disc list-inside space-y-1">
 						<li>Make sure all reviewer comments are addressed.</li>
 						<li>Confirm the final version is ready to publish.</li>
@@ -757,7 +765,10 @@
 				</div>
 
 				<div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-					<button class="btn preset-tonal dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700" onclick={closePublicationConfirm}>
+					<button
+						class="btn preset-tonal dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+						onclick={closePublicationConfirm}
+					>
 						Cancel
 					</button>
 					<button
@@ -781,12 +792,18 @@
 
 	<!-- Critical Summary Section -->
 	{#if paper && (paper as Paper)?.peer_review?.reviews?.length}
-		<div class="rounded-2xl border border-surface-200 bg-surface-50 p-5 shadow-sm dark:border-surface-700 dark:bg-surface-900/60 sm:p-7">
-			<h2 class="mb-6 text-2xl font-semibold tracking-tight text-surface-900 dark:text-surface-100">Priority Corrections Summary</h2>
+		<div
+			class="rounded-2xl border border-surface-200 bg-surface-50 p-5 shadow-sm dark:border-surface-700 dark:bg-surface-900/60 sm:p-7"
+		>
+			<h2 class="mb-6 text-2xl font-semibold tracking-tight text-surface-900 dark:text-surface-100">
+				Priority Corrections Summary
+			</h2>
 
 			<!-- Recommendation Overview -->
 			<div class="mb-6">
-				<h3 class="mb-3 text-base font-semibold text-surface-800 dark:text-surface-200">Reviewer Recommendations</h3>
+				<h3 class="mb-3 text-base font-semibold text-surface-800 dark:text-surface-200">
+					Reviewer Recommendations
+				</h3>
 				<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
 					{#each Object.entries(getRecommendationSummary()) as [recommendation, count]}
 						<div class="rounded-xl p-4 {getRecommendationClass(recommendation)}">
@@ -809,10 +826,18 @@
 								class="rounded-lg border border-amber-200/80 bg-amber-50/60 px-3 py-2.5 dark:border-amber-900/60 dark:bg-amber-950/20"
 							>
 								<div class="flex items-center justify-between gap-2">
-									<span class="truncate text-sm font-medium text-surface-800 dark:text-surface-100" title={criterion}>{criterion}</span>
-									<strong class="shrink-0 text-sm font-semibold tabular-nums text-amber-800 dark:text-amber-300">{average.toFixed(1)}/5</strong>
+									<span
+										class="truncate text-sm font-medium text-surface-800 dark:text-surface-100"
+										title={criterion}>{criterion}</span
+									>
+									<strong
+										class="shrink-0 text-sm font-semibold tabular-nums text-amber-800 dark:text-amber-300"
+										>{average.toFixed(1)}/5</strong
+									>
 								</div>
-								<p class="mt-0.5 text-xs text-surface-500 dark:text-surface-400">Reviewer scores: {scores.join(' · ')}</p>
+								<p class="mt-0.5 text-xs text-surface-500 dark:text-surface-400">
+									Reviewer scores: {scores.join(' · ')}
+								</p>
 							</div>
 						{/each}
 					</div>
@@ -827,7 +852,9 @@
 					</h3>
 					<div class="space-y-4">
 						{#each getAllCriticalComments() as comment, index}
-							<div class="rounded-xl border border-amber-200/80 bg-amber-50/60 p-4 dark:border-amber-900/60 dark:bg-amber-950/20">
+							<div
+								class="rounded-xl border border-amber-200/80 bg-amber-50/60 p-4 dark:border-amber-900/60 dark:bg-amber-950/20"
+							>
 								<div class="flex items-start gap-3">
 									<span
 										class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-amber-100 text-sm font-semibold text-amber-800 dark:bg-amber-900/50 dark:text-amber-200"
@@ -848,32 +875,45 @@
 
 	<!-- Review Summary Section -->
 	{#if paper && (paper as Paper)?.peer_review?.reviews?.length}
-		<div class="rounded-2xl border border-surface-200 bg-surface-50 p-5 shadow-sm dark:border-surface-700 dark:bg-surface-900/60 sm:p-7">
+		<div
+			class="rounded-2xl border border-surface-200 bg-surface-50 p-5 shadow-sm dark:border-surface-700 dark:bg-surface-900/60 sm:p-7"
+		>
 			<h2 class="mb-6 text-2xl font-semibold tracking-tight text-surface-900 dark:text-surface-100">
-					Review Summary ({(paper as Paper).peer_review?.reviews?.length || 0} review{(
-					paper as Paper
-				).peer_review?.reviews?.length !== 1
+				Review Summary ({(paper as Paper).peer_review?.reviews?.length || 0} review{(paper as Paper)
+					.peer_review?.reviews?.length !== 1
 					? 's'
 					: ''})
 			</h2>
 
 			<!-- Overall Status -->
 			<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-				<div class="rounded-xl border border-surface-200 bg-surface-100 p-4 dark:border-surface-700 dark:bg-surface-800">
+				<div
+					class="rounded-xl border border-surface-200 bg-surface-100 p-4 dark:border-surface-700 dark:bg-surface-800"
+				>
 					<h3 class="text-sm font-medium text-surface-600 dark:text-surface-300">Average Score</h3>
-					<p class="mt-2 text-2xl font-semibold tabular-nums text-surface-900 dark:text-surface-100">
+					<p
+						class="mt-2 text-2xl font-semibold tabular-nums text-surface-900 dark:text-surface-100"
+					>
 						{(paper as Paper).peer_review?.averageScore
 							? (paper as Paper).peer_review?.averageScore?.toFixed(1)
 							: 'N/A'}/5.0
 					</p>
 				</div>
-				<div class="rounded-xl border border-surface-200 bg-surface-100 p-4 dark:border-surface-700 dark:bg-surface-800">
-					<h3 class="text-sm font-medium text-surface-600 dark:text-surface-300">Reviews Completed</h3>
-					<p class="mt-2 text-2xl font-semibold tabular-nums text-surface-900 dark:text-surface-100">
+				<div
+					class="rounded-xl border border-surface-200 bg-surface-100 p-4 dark:border-surface-700 dark:bg-surface-800"
+				>
+					<h3 class="text-sm font-medium text-surface-600 dark:text-surface-300">
+						Reviews Completed
+					</h3>
+					<p
+						class="mt-2 text-2xl font-semibold tabular-nums text-surface-900 dark:text-surface-100"
+					>
 						{(paper as Paper).peer_review?.reviewCount || 0}
 					</p>
 				</div>
-				<div class="rounded-xl border border-surface-200 bg-surface-100 p-4 dark:border-surface-700 dark:bg-surface-800">
+				<div
+					class="rounded-xl border border-surface-200 bg-surface-100 p-4 dark:border-surface-700 dark:bg-surface-800"
+				>
 					<h3 class="text-sm font-medium text-surface-600 dark:text-surface-300">Status</h3>
 					<p class="mt-2 text-lg font-semibold capitalize text-surface-900 dark:text-surface-100">
 						{(paper as Paper).peer_review?.reviewStatus?.replace('_', ' ') || 'Unknown'}
@@ -883,7 +923,9 @@
 
 			<!-- Individual Reviews -->
 			{#each (paper as Paper).peer_review?.reviews || [] as review, index}
-				<div class="mb-6 rounded-xl border border-surface-200 bg-surface-100 p-5 dark:border-surface-700 dark:bg-surface-800 sm:p-6">
+				<div
+					class="mb-6 rounded-xl border border-surface-200 bg-surface-100 p-5 dark:border-surface-700 dark:bg-surface-800 sm:p-6"
+				>
 					<div class="mb-4 flex flex-wrap items-start justify-between gap-3">
 						<h3 class="text-xl font-semibold text-surface-900 dark:text-surface-100">
 							Review #{index + 1}
@@ -897,7 +939,9 @@
 								{getRecommendationText(review.recommendation)}
 							</span>
 							{#if review.averageScore}
-								<span class="text-sm font-semibold tabular-nums text-surface-700 dark:text-surface-200">
+								<span
+									class="text-sm font-semibold tabular-nums text-surface-700 dark:text-surface-200"
+								>
 									Score: {review.averageScore.toFixed(1)}/5.0
 								</span>
 							{/if}
@@ -905,7 +949,9 @@
 					</div>
 
 					<!-- Reviewer Info -->
-					<div class="mb-5 rounded-lg border border-surface-200 bg-surface-50 p-3 dark:border-surface-700 dark:bg-surface-900">
+					<div
+						class="mb-5 rounded-lg border border-surface-200 bg-surface-50 p-3 dark:border-surface-700 dark:bg-surface-900"
+					>
 						<p class="text-sm text-gray-600 dark:text-slate-300">
 							<strong>Reviewer:</strong>
 							{getReviewerName(review.reviewerId)}
@@ -921,14 +967,22 @@
 					<!-- Quantitative Scores -->
 					{#if review.quantitativeEvaluation}
 						<div class="mb-6">
-							<h4 class="text-lg font-semibold text-gray-800 mb-3 dark:text-slate-200">Quantitative Evaluation</h4>
+							<h4 class="text-lg font-semibold text-gray-800 mb-3 dark:text-slate-200">
+								Quantitative Evaluation
+							</h4>
 							<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
 								{#each Object.entries(review.quantitativeEvaluation) as [criterion, score]}
-									<div class="rounded-lg border border-surface-200 bg-surface-50 p-3 dark:border-surface-700 dark:bg-surface-900">
+									<div
+										class="rounded-lg border border-surface-200 bg-surface-50 p-3 dark:border-surface-700 dark:bg-surface-900"
+									>
 										<div class="text-sm font-medium text-gray-700 dark:text-slate-300">
 											{formatCriteriaName(criterion)}
 										</div>
-										<div class="text-lg font-semibold tabular-nums text-primary-600 dark:text-primary-400">{score}/5</div>
+										<div
+											class="text-lg font-semibold tabular-nums text-primary-600 dark:text-primary-400"
+										>
+											{score}/5
+										</div>
 										<div class="w-full bg-gray-200 rounded-full h-2 mt-1 dark:bg-slate-700">
 											<div
 												class="h-2 rounded-full bg-primary-500"
@@ -949,26 +1003,38 @@
 							</h4>
 
 							{#if review.qualitativeEvaluation.strengths}
-								<div class="mb-4 rounded-xl border border-emerald-200/80 bg-emerald-50/60 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/20">
+								<div
+									class="mb-4 rounded-xl border border-emerald-200/80 bg-emerald-50/60 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/20"
+								>
 									<h5 class="mb-2 font-semibold text-emerald-800 dark:text-emerald-300">
 										Strengths Recognized by Reviewer
 									</h5>
-									<div class="whitespace-pre-wrap leading-relaxed text-surface-700 dark:text-surface-200">
+									<div
+										class="whitespace-pre-wrap leading-relaxed text-surface-700 dark:text-surface-200"
+									>
 										{review.qualitativeEvaluation.strengths}
 									</div>
 								</div>
 							{/if}
 
 							{#if review.qualitativeEvaluation.weaknesses}
-								<div class="mb-4 rounded-xl border border-amber-200/80 bg-amber-50/60 p-4 dark:border-amber-900/60 dark:bg-amber-950/20">
+								<div
+									class="mb-4 rounded-xl border border-amber-200/80 bg-amber-50/60 p-4 dark:border-amber-900/60 dark:bg-amber-950/20"
+								>
 									<h5 class="mb-2 font-semibold text-amber-800 dark:text-amber-300">
 										Critical Areas Requiring Attention
 									</h5>
-									<div class="whitespace-pre-wrap leading-relaxed text-surface-700 dark:text-surface-200">
+									<div
+										class="whitespace-pre-wrap leading-relaxed text-surface-700 dark:text-surface-200"
+									>
 										{review.qualitativeEvaluation.weaknesses}
 									</div>
-									<div class="mt-4 rounded-lg border border-surface-200 bg-surface-100 p-3 dark:border-surface-700 dark:bg-surface-800">
-										<h6 class="mb-1 text-sm font-medium text-surface-800 dark:text-surface-100">Action Items:</h6>
+									<div
+										class="mt-4 rounded-lg border border-surface-200 bg-surface-100 p-3 dark:border-surface-700 dark:bg-surface-800"
+									>
+										<h6 class="mb-1 text-sm font-medium text-surface-800 dark:text-surface-100">
+											Action Items:
+										</h6>
 										<ul class="space-y-1 text-sm text-surface-600 dark:text-surface-300">
 											<li>• Address each concern mentioned above in your revision</li>
 											<li>• Provide clear explanations for any changes made</li>
@@ -983,7 +1049,9 @@
 					{#if review.reviewAttachment}
 						<div class="mb-6">
 							<h4 class="text-lg font-semibold text-gray-700 mb-3">Attached Review File</h4>
-							<div class="rounded-lg border border-surface-200 bg-surface-50 p-4 dark:border-surface-700 dark:bg-surface-900">
+							<div
+								class="rounded-lg border border-surface-200 bg-surface-50 p-4 dark:border-surface-700 dark:bg-surface-900"
+							>
 								<a
 									class="font-medium text-primary-600 underline underline-offset-2 hover:text-primary-700 dark:text-primary-400"
 									href={getReviewAttachmentUrl(review.reviewAttachment)}
@@ -1002,8 +1070,12 @@
 					<!-- Ethics Review -->
 					{#if review.ethics}
 						<div class="mb-6">
-							<h4 class="text-lg font-semibold text-gray-800 mb-3 dark:text-slate-200">Ethics Review</h4>
-							<div class="rounded-lg border border-surface-200 bg-surface-50 p-4 text-surface-700 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-200">
+							<h4 class="text-lg font-semibold text-gray-800 mb-3 dark:text-slate-200">
+								Ethics Review
+							</h4>
+							<div
+								class="rounded-lg border border-surface-200 bg-surface-50 p-4 text-surface-700 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-200"
+							>
 								{#if review.ethics.involvesHumanResearch}
 									<p class="mb-2">
 										<strong>Involves Human Research:</strong>
@@ -1035,8 +1107,12 @@
 			{/each}
 		</div>
 	{:else}
-			<div class="rounded-2xl border border-surface-200 bg-surface-50 p-6 dark:border-surface-700 dark:bg-surface-900/60">
-				<h2 class="mb-2 text-xl font-semibold text-surface-900 dark:text-surface-100">No Reviews Available</h2>
+		<div
+			class="rounded-2xl border border-surface-200 bg-surface-50 p-6 dark:border-surface-700 dark:bg-surface-900/60"
+		>
+			<h2 class="mb-2 text-xl font-semibold text-surface-900 dark:text-surface-100">
+				No Reviews Available
+			</h2>
 			<p class="text-surface-600 dark:text-surface-300">
 				No peer review data is currently available for this article. Please contact the editorial
 				team if you believe this is an error.
@@ -1045,9 +1121,13 @@
 	{/if}
 
 	<!-- Action Items Section -->
-	<div class="rounded-2xl border border-surface-200 bg-surface-50 p-4 shadow-sm dark:border-surface-700 dark:bg-surface-900/60 sm:p-5">
+	<div
+		class="rounded-2xl border border-surface-200 bg-surface-50 p-4 shadow-sm dark:border-surface-700 dark:bg-surface-900/60 sm:p-5"
+	>
 		<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-			<h2 class="text-xl font-semibold text-surface-900 dark:text-surface-100">Correction Checklist</h2>
+			<h2 class="text-xl font-semibold text-surface-900 dark:text-surface-100">
+				Correction Checklist
+			</h2>
 			<div class="flex flex-wrap items-center gap-3">
 				<div class="text-sm text-gray-600">
 					Progress: {getCompletionPercentage()}% complete
@@ -1089,45 +1169,68 @@
 		{#if paper && (paper as Paper)?.peer_review?.reviews?.length}
 			<div class="space-y-3">
 				{#each (paper as Paper).peer_review?.reviews || [] as review, reviewIndex}
-					<div class="rounded-xl border border-surface-200 bg-surface-100 p-3 dark:border-surface-700 dark:bg-surface-800">
-						<h3 class="mb-2 text-sm font-semibold text-surface-800 dark:text-surface-100">Review #{reviewIndex + 1} Corrections</h3>
+					<div
+						class="rounded-xl border border-surface-200 bg-surface-100 p-3 dark:border-surface-700 dark:bg-surface-800"
+					>
+						<h3 class="mb-2 text-sm font-semibold text-surface-800 dark:text-surface-100">
+							Review #{reviewIndex + 1} Corrections
+						</h3>
 						<div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+							<!-- Low-scoring criteria to address -->
+							{#if review.quantitativeEvaluation}
+								{#each Object.entries(review.quantitativeEvaluation) as [criterion, score]}
+									{#if (score as number) < 3.5}
+										<div
+											class="flex min-w-0 items-center gap-2 rounded-lg border border-surface-200 bg-surface-50 px-2.5 py-2 dark:border-surface-700 dark:bg-surface-900"
+										>
+											<input
+												type="checkbox"
+												id="criterion-{reviewIndex}-{criterion}"
+												bind:checked={correctionProgress[`${reviewIndex}-criterion-${criterion}`]}
+												class="h-4 w-4 accent-primary-600"
+											/>
+											<label
+												for="criterion-{reviewIndex}-{criterion}"
+												class="flex min-w-0 flex-1 items-center justify-between gap-2 text-sm"
+											>
+												<span class="truncate font-medium" title={formatCriteriaName(criterion)}
+													>Improve {formatCriteriaName(criterion)}</span
+												>
+												<span
+													class="shrink-0 text-xs tabular-nums text-surface-500 dark:text-surface-400"
+													>{score}/5</span
+												>
+											</label>
+										</div>
+									{/if}
+								{/each}
+							{/if}
 
-						<!-- Low-scoring criteria to address -->
-						{#if review.quantitativeEvaluation}
-							{#each Object.entries(review.quantitativeEvaluation) as [criterion, score]}
-								{#if (score as number) < 3.5}
-									<div class="flex min-w-0 items-center gap-2 rounded-lg border border-surface-200 bg-surface-50 px-2.5 py-2 dark:border-surface-700 dark:bg-surface-900">
-										<input
-											type="checkbox"
-											id="criterion-{reviewIndex}-{criterion}"
-											bind:checked={correctionProgress[`${reviewIndex}-criterion-${criterion}`]}
-											class="h-4 w-4 accent-primary-600"
-										/>
-										<label for="criterion-{reviewIndex}-{criterion}" class="flex min-w-0 flex-1 items-center justify-between gap-2 text-sm">
-											<span class="truncate font-medium" title={formatCriteriaName(criterion)}>Improve {formatCriteriaName(criterion)}</span>
-											<span class="shrink-0 text-xs tabular-nums text-surface-500 dark:text-surface-400">{score}/5</span>
-										</label>
-									</div>
-								{/if}
-							{/each}
-						{/if}
-
-						<!-- Critical comments to address -->
-						{#if review.qualitativeEvaluation?.weaknesses}
-							<div class="flex min-w-0 items-center gap-2 rounded-lg border border-amber-200/80 bg-amber-50/60 px-2.5 py-2 dark:border-amber-900/60 dark:bg-amber-950/20">
-								<input
-									type="checkbox"
-									id="weakness-{reviewIndex}"
-									bind:checked={correctionProgress[`${reviewIndex}-weaknesses-main`]}
-									class="h-4 w-4 accent-primary-600"
-								/>
-								<label for="weakness-{reviewIndex}" class="flex min-w-0 flex-1 items-center gap-1 text-sm" title={review.qualitativeEvaluation.weaknesses}>
-									<span class="shrink-0 font-medium text-amber-800 dark:text-amber-300">Critical feedback:</span>
-									<span class="truncate text-xs text-surface-600 dark:text-surface-300">{review.qualitativeEvaluation.weaknesses}</span>
-								</label>
-							</div>
-						{/if}
+							<!-- Critical comments to address -->
+							{#if review.qualitativeEvaluation?.weaknesses}
+								<div
+									class="flex min-w-0 items-center gap-2 rounded-lg border border-amber-200/80 bg-amber-50/60 px-2.5 py-2 dark:border-amber-900/60 dark:bg-amber-950/20"
+								>
+									<input
+										type="checkbox"
+										id="weakness-{reviewIndex}"
+										bind:checked={correctionProgress[`${reviewIndex}-weaknesses-main`]}
+										class="h-4 w-4 accent-primary-600"
+									/>
+									<label
+										for="weakness-{reviewIndex}"
+										class="flex min-w-0 flex-1 items-center gap-1 text-sm"
+										title={review.qualitativeEvaluation.weaknesses}
+									>
+										<span class="shrink-0 font-medium text-amber-800 dark:text-amber-300"
+											>Critical feedback:</span
+										>
+										<span class="truncate text-xs text-surface-600 dark:text-surface-300"
+											>{review.qualitativeEvaluation.weaknesses}</span
+										>
+									</label>
+								</div>
+							{/if}
 						</div>
 					</div>
 				{/each}
@@ -1138,44 +1241,85 @@
 	</div>
 
 	<!-- Author response to reviewer feedback -->
-	<div class="rounded-2xl border border-surface-200 bg-surface-50 p-5 shadow-sm dark:border-surface-700 dark:bg-surface-900/60 sm:p-7">
+	<div
+		class="rounded-2xl border border-surface-200 bg-surface-50 p-5 shadow-sm dark:border-surface-700 dark:bg-surface-900/60 sm:p-7"
+	>
 		<div class="mb-4 flex flex-wrap items-start justify-between gap-3">
 			<div>
-				<h2 class="text-2xl font-semibold tracking-tight text-surface-900 dark:text-surface-100">Response to Reviewers</h2>
-				<p class="mt-1 text-sm text-surface-600 dark:text-surface-300">Explain the changes you made and address the reviewers' comments. Reviewers will see this response in the next round.</p>
+				<h2 class="text-2xl font-semibold tracking-tight text-surface-900 dark:text-surface-100">
+					Response to Reviewers
+				</h2>
+				<p class="mt-1 text-sm text-surface-600 dark:text-surface-300">
+					Explain the changes you made and address the reviewers' comments. Reviewers will see this
+					response in the next round.
+				</p>
 			</div>
 			{#if responseConflict}
-				<span class="text-xs font-medium text-amber-700 dark:text-amber-300">Changes in another tab</span>
+				<span class="text-xs font-medium text-amber-700 dark:text-amber-300"
+					>Changes in another tab</span
+				>
 			{:else if isSavingResponse}
 				<span class="text-xs text-surface-500 dark:text-surface-400" role="status">Saving...</span>
 			{:else if responseSaveError}
 				<span class="text-xs font-medium text-red-600" role="status">Could not save</span>
 			{:else if responseToReviewers !== savedResponseToReviewers}
-				<span class="text-xs text-surface-500 dark:text-surface-400" role="status">Changes pending</span>
+				<span class="text-xs text-surface-500 dark:text-surface-400" role="status"
+					>Changes pending</span
+				>
 			{:else}
-				<span class="text-xs text-surface-500 dark:text-surface-400" role="status">{responseSavedAt ? `Saved ${responseSavedAt.toLocaleTimeString()}` : 'All changes saved'}</span>
+				<span class="text-xs text-surface-500 dark:text-surface-400" role="status"
+					>{responseSavedAt
+						? `Saved ${responseSavedAt.toLocaleTimeString()}`
+						: 'All changes saved'}</span
+				>
 			{/if}
 		</div>
-		<RichTextEditor id="response-to-reviewers" bind:content={responseToReviewers} placeholder="Describe how you addressed each reviewer comment..." minHeight="180px" />
+		<RichTextEditor
+			id="response-to-reviewers"
+			bind:content={responseToReviewers}
+			placeholder="Describe how you addressed each reviewer comment..."
+			minHeight="180px"
+		/>
 		{#if responseConflict && latestResponseFromOtherTab}
-			<div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm dark:border-amber-900 dark:bg-amber-950/30" role="alert">
-				<p class="font-medium text-amber-900 dark:text-amber-200">This response changed in another tab.</p>
-				<p class="mt-1 text-surface-700 dark:text-surface-300">Choose which version to keep. Latest saved text: {latestResponseFromOtherTab.content.replace(/<[^>]*>/g, '').slice(0, 160) || '(empty)'}</p>
+			<div
+				class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm dark:border-amber-900 dark:bg-amber-950/30"
+				role="alert"
+			>
+				<p class="font-medium text-amber-900 dark:text-amber-200">
+					This response changed in another tab.
+				</p>
+				<p class="mt-1 text-surface-700 dark:text-surface-300">
+					Choose which version to keep. Latest saved text: {latestResponseFromOtherTab.content
+						.replace(/<[^>]*>/g, '')
+						.slice(0, 160) || '(empty)'}
+				</p>
 				<div class="mt-3 flex flex-wrap gap-2">
-					<button class="btn preset-tonal" disabled={isSavingResponse} onclick={useLatestResponse}>Use latest saved version</button>
-					<button class="btn preset-filled-primary-500" disabled={isSavingResponse} onclick={keepLocalResponse}>Keep my edits and overwrite</button>
+					<button class="btn preset-tonal" disabled={isSavingResponse} onclick={useLatestResponse}
+						>Use latest saved version</button
+					>
+					<button
+						class="btn preset-filled-primary-500"
+						disabled={isSavingResponse}
+						onclick={keepLocalResponse}>Keep my edits and overwrite</button
+					>
 				</div>
 			</div>
 		{:else if responseSaveError}
 			<div class="flex flex-wrap items-center gap-3" role="alert">
 				<p class="text-sm text-red-600">{responseSaveError}</p>
-				<button class="btn preset-tonal" disabled={isSavingResponse} onclick={() => saveResponseToReviewers()}>Retry save</button>
+				<button
+					class="btn preset-tonal"
+					disabled={isSavingResponse}
+					onclick={() => saveResponseToReviewers()}>Retry save</button
+				>
 			</div>
 		{/if}
 	</div>
 
 	<!-- Helpful Tips Section -->
-	<div class="rounded-2xl border border-surface-200 bg-surface-50 p-5 shadow-sm dark:border-surface-700 dark:bg-surface-900/60 sm:p-7">
+	<div
+		class="rounded-2xl border border-surface-200 bg-surface-50 p-5 shadow-sm dark:border-surface-700 dark:bg-surface-900/60 sm:p-7"
+	>
 		<h2 class="text-2xl font-semibold text-slate-900 mb-4 dark:text-slate-100">
 			Tips for Making Effective Corrections
 		</h2>
@@ -1226,7 +1370,9 @@
 	</div>
 
 	<!-- Paper Content Section -->
-	<div class="overflow-hidden rounded-2xl border border-surface-200 bg-surface-50 shadow-sm dark:border-surface-700 dark:bg-surface-900/60">
+	<div
+		class="overflow-hidden rounded-2xl border border-surface-200 bg-surface-50 shadow-sm dark:border-surface-700 dark:bg-surface-900/60"
+	>
 		<div class="border-b border-surface-200 p-5 dark:border-surface-700 sm:p-7">
 			<div class="flex flex-wrap items-start justify-between gap-5">
 				<div>
@@ -1242,17 +1388,11 @@
 				<div class="flex flex-col items-start gap-2 sm:items-end">
 					<div class="flex flex-wrap gap-2">
 						{#if isEditMode}
-							<button
-								class="btn preset-tonal"
-								onclick={() => (isEditMode = false)}
-							>
+							<button class="btn preset-tonal" onclick={() => (isEditMode = false)}>
 								Cancel Edit
 							</button>
 						{:else}
-							<button
-								class="btn preset-filled-primary-500"
-								onclick={toggleEditMode}
-							>
+							<button class="btn preset-filled-primary-500" onclick={toggleEditMode}>
 								Edit Article
 							</button>
 						{/if}
@@ -1273,8 +1413,12 @@
 		<div class="p-5 sm:p-7">
 			{#if isEditMode}
 				<!-- Modo de edição com PaperPublishPage -->
-				<div class="mb-6 rounded-xl border border-surface-200 bg-surface-100 p-4 dark:border-surface-700 dark:bg-surface-800">
-					<h3 class="mb-2 font-semibold text-surface-900 dark:text-surface-100">Edit Mode Active</h3>
+				<div
+					class="mb-6 rounded-xl border border-surface-200 bg-surface-100 p-4 dark:border-surface-700 dark:bg-surface-800"
+				>
+					<h3 class="mb-2 font-semibold text-surface-900 dark:text-surface-100">
+						Edit Mode Active
+					</h3>
 					<p class="text-sm text-surface-600 dark:text-surface-300">
 						You are now editing your article. Make the necessary changes based on reviewer feedback
 						above, then save your changes. The article will remain in corrections status until
@@ -1295,7 +1439,9 @@
 	</div>
 
 	{#if paper && ((paper as Paper).status === 'needing corrections' || (paper as Paper).status === 'under correction') && (paper as any)?.reviewRound !== 2}
-		<div class="flex flex-col items-start gap-3 rounded-2xl border border-surface-200 bg-surface-50 p-5 shadow-sm dark:border-surface-700 dark:bg-surface-900/60 sm:flex-row sm:items-center sm:justify-end sm:p-7">
+		<div
+			class="flex flex-col items-start gap-3 rounded-2xl border border-surface-200 bg-surface-50 p-5 shadow-sm dark:border-surface-700 dark:bg-surface-900/60 sm:flex-row sm:items-center sm:justify-end sm:p-7"
+		>
 			{#if submitFinalError}
 				<span class="text-sm text-red-600">{submitFinalError}</span>
 			{/if}

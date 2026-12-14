@@ -7,7 +7,7 @@ import Users from '$lib/db/models/User';
 import { respondWithSession } from '$lib/server/auth/authResponse';
 import { normalizeEmail } from '$lib/server/auth/normalizeEmail';
 import { getOrcidRedirectUri } from '$lib/server/orcid/redirectUri';
-import { createOrcidUser } from '$lib/server/orcid/createOrcidUser';
+import { hasVerifiedContact } from '$lib/server/auth/verifiedContact';
 import OrcidSignupClaim from '$lib/db/models/OrcidSignupClaim';
 import {
 	getOrcidSignupExpiresAt,
@@ -20,23 +20,7 @@ import {
 	isOrcidPlaceholderEmail
 } from '$lib/helpers/orcidPlaceholderEmail';
 
-/**
- * Verifica se o perfil do usuário está completo
- * Retorna true se todos os dados essenciais foram preenchidos
- *
- * O endereço de e-mail deliberadamente NÃO bloqueia mais este teste. Contas
- * ORCID sem e-mail público recebem um placeholder (ver
- * `$lib/helpers/orcidPlaceholderEmail`),
- * e /complete-profile não pode trocá-lo: POST /complete-profile rejeita o campo
- * `email` com 400, porque trocar de endereço exige prova de posse e só acontece
- * via POST /api/account/email-change. Exigir um e-mail real aqui prendia esses
- * usuários em /complete-profile a cada login, sem nenhuma saída possível.
- *
- * O sinal de conclusão passa a ser `profileCompletedAt`, gravado por
- * /complete-profile justamente para isso. O e-mail real continua valendo como
- * sinal alternativo para não mandar contas antigas -- criadas por e-mail/senha,
- * portanto sem `profileCompletedAt` -- para uma tela que elas não precisam.
- */
+/** A completed profile has a real name and prior profile completion or contact details. */
 function isProfileComplete(user: any): boolean {
 	const hasRealName = !!(
 		user.firstName &&
@@ -56,8 +40,8 @@ function isProfileComplete(user: any): boolean {
 }
 
 /**
- * Parks an ORCID identity that arrived without a usable e-mail address and
- * sends the browser to the form that asks for one.
+ * Parks a first-time ORCID identity and sends the browser to the contact
+ * email form. A public ORCID address can be suggested there, but is not proof.
  *
  * No account is created here. Until the person confirms an address we cannot
  * tell whether they already have one, and guessing is what used to produce a
@@ -68,7 +52,7 @@ function isProfileComplete(user: any): boolean {
  * is no privilege at all: the link is the proof, and it lands in that mailbox.
  */
 async function parkClaimAndAskForEmail(
-	claim: { orcid: string; firstName: string; lastName: string },
+	claim: { orcid: string; firstName: string; lastName: string; suggestedEmail?: string },
 	request: Request,
 	url: URL
 ): Promise<Response> {
@@ -79,6 +63,7 @@ async function parkClaimAndAskForEmail(
 			$set: {
 				firstName: claim.firstName,
 				lastName: claim.lastName,
+				suggestedEmail: claim.suggestedEmail,
 				expiresAt: getOrcidSignupExpiresAt(now),
 				updatedAt: now
 			},
@@ -104,7 +89,11 @@ async function parkClaimAndAskForEmail(
 async function loginAndRedirect(user: any, request: Request, url: URL): Promise<Response> {
 	const response = await respondWithSession({ user }, { request, url });
 	const returnTo = getAuthReturnTo(request);
-	const redirectPath = isProfileComplete(user) ? returnTo : profileReturnTo(returnTo);
+	const redirectPath = !hasVerifiedContact(user)
+		? '/account/verify-email'
+		: isProfileComplete(user)
+			? returnTo
+			: profileReturnTo(returnTo);
 	clearAuthReturnTo(response, isSecureRequest(url, request));
 	response.headers.set('Location', redirectPath);
 
@@ -116,10 +105,10 @@ async function loginAndRedirect(user: any, request: Request, url: URL): Promise<
 
 /**
  * Rota de callback OAuth 2.0 do ORCID
- * 
+ *
  * Esta rota é chamada pelo ORCID após o usuário autorizar o acesso.
  * Recebe um authorization_code e realiza as seguintes operações:
- * 
+ *
  * 1. Troca authorization_code por access_token
  * 2. Busca dados do usuário no ORCID
  * 3. Verifica se usuário já existe (por ORCID ou email)
@@ -157,11 +146,11 @@ export const GET: RequestHandler = async ({ url, request }) => {
 		// ====================================================================
 		// ETAPA 1: Trocar authorization_code por access_token
 		// ====================================================================
-		
+
 		const ORCID_TOKEN_URL = useSandbox
 			? 'https://sandbox.orcid.org/oauth/token'
 			: 'https://orcid.org/oauth/token';
-		
+
 		const tokenParams = new URLSearchParams({
 			client_id: ORCID_CLIENT_ID,
 			client_secret: ORCID_CLIENT_SECRET,
@@ -173,7 +162,7 @@ export const GET: RequestHandler = async ({ url, request }) => {
 		const tokenResponse = await fetch(ORCID_TOKEN_URL, {
 			method: 'POST',
 			headers: {
-				'Accept': 'application/json',
+				Accept: 'application/json',
 				'Content-Type': 'application/x-www-form-urlencoded'
 			},
 			body: tokenParams.toString()
@@ -186,7 +175,7 @@ export const GET: RequestHandler = async ({ url, request }) => {
 		}
 
 		const tokenData = await tokenResponse.json();
-		
+
 		// Dados retornados pelo ORCID
 		const {
 			access_token,
@@ -199,14 +188,16 @@ export const GET: RequestHandler = async ({ url, request }) => {
 		// ====================================================================
 		// ETAPA 2: Buscar informações detalhadas do usuário no ORCID
 		// ====================================================================
-		
-		const ORCID_API_BASE = useSandbox ? 'https://pub.sandbox.orcid.org/v3.0' : 'https://pub.orcid.org/v3.0';
+
+		const ORCID_API_BASE = useSandbox
+			? 'https://pub.sandbox.orcid.org/v3.0'
+			: 'https://pub.orcid.org/v3.0';
 		const ORCID_API_URL = `${ORCID_API_BASE}/${orcid}/person`;
-		
+
 		const personResponse = await fetch(ORCID_API_URL, {
 			headers: {
-				'Accept': 'application/json',
-				'Authorization': `Bearer ${access_token}`
+				Accept: 'application/json',
+				Authorization: `Bearer ${access_token}`
 			}
 		});
 
@@ -216,7 +207,7 @@ export const GET: RequestHandler = async ({ url, request }) => {
 
 		if (personResponse.ok) {
 			const personData = await personResponse.json();
-			
+
 			// Extrai nome
 			if (personData.name) {
 				firstName = personData.name['given-names']?.value || '';
@@ -252,14 +243,16 @@ export const GET: RequestHandler = async ({ url, request }) => {
 		// ====================================================================
 
 		// 3.1: Buscar por ORCID iD
-		let user = await Users.findOne({ orcid: orcid });
+		const user = await Users.findOne({ orcid: orcid });
 
 		if (user) {
 			// Usuário já existe com este ORCID - Fazer login
 
 			// Atualiza tokens ORCID
 			user.orcidAccessToken = access_token;
-			user.orcidRefreshToken = refresh_token || user.orcidRefreshToken;
+			// The stored refresh token is select: false (not loaded here); only
+			// overwrite it when ORCID sent a new one, so the old one is kept.
+			if (refresh_token) user.orcidRefreshToken = refresh_token;
 			user.orcidTokenExpiry = new Date(Date.now() + expires_in * 1000);
 			await user.save();
 
@@ -267,54 +260,8 @@ export const GET: RequestHandler = async ({ url, request }) => {
 			return loginAndRedirect(user, request, url);
 		}
 
-		// 3.2: Se tem email, buscar por email
-		if (email) {
-			user = await Users.findOne({ email: email });
-
-			if (user) {
-				// Usuário já existe com este email - Associar ORCID
-
-				// Associa ORCID ao usuário existente
-				user.orcid = orcid;
-				user.orcidAccessToken = access_token;
-				user.orcidRefreshToken = refresh_token;
-				user.orcidTokenExpiry = new Date(Date.now() + expires_in * 1000);
-				user.emailVerified = true; // Public ORCID email is treated as verified by ORCID.
-				user.emailVerifiedAt = user.emailVerifiedAt || new Date();
-				user.verificationSource = 'orcid';
-				await user.save();
-
-				// Faz login e redireciona para home ou complete-profile
-				return loginAndRedirect(user, request, url);
-			}
-		}
-
-		// ====================================================================
-		// ETAPA 4: Criar novo usuário
-		// ====================================================================
-
-		// O ORCID publicou o e-mail: ele serve como prova de posse, entao a conta
-		// e criada aqui mesmo, ja verificada.
-		if (email) {
-			const newUser = await createOrcidUser({
-				orcid,
-				firstName,
-				lastName,
-				email,
-				verificationSource: 'orcid',
-				accessToken: access_token,
-				refreshToken: refresh_token,
-				tokenExpiry: new Date(Date.now() + expires_in * 1000)
-			});
-
-			return loginAndRedirect(newUser, request, url);
-		}
-
-		// Sem e-mail publico. Contas criadas pelo fluxo antigo carregam o
-		// placeholder deterministico deste ORCID iD; a ETAPA 3.1 normalmente as
-		// encontra pelo proprio iD, e esta busca cobre as que por algum motivo
-		// ficaram sem ele. Elas continuam entrando como sempre -- o aviso em
-		// /settings/account e que as conduz a cadastrar um endereco real.
+		// Public ORCID email is a suggestion; SciLedger confirms ownership first.
+		// Recover an old account whose deterministic placeholder was stored without an ORCID id.
 		const legacyPlaceholderUser = await Users.findOne({
 			email: buildOrcidPlaceholderEmail(orcid)
 		});
@@ -329,20 +276,20 @@ export const GET: RequestHandler = async ({ url, request }) => {
 			return loginAndRedirect(legacyPlaceholderUser, request, url);
 		}
 
-		// Conta nova sem e-mail conhecido: nada e criado ainda. A identidade do
-		// ORCID fica parada num registro temporario e o navegador vai para o
-		// formulario que pede o endereco. Inventar um placeholder aqui era o que
-		// gerava a segunda conta orfa, impossivel de unificar depois.
-		return parkClaimAndAskForEmail({ orcid, firstName, lastName }, request, url);
-
+		// Keep new identities in a temporary claim until their chosen email is confirmed.
+		return parkClaimAndAskForEmail(
+			{ orcid, firstName, lastName, suggestedEmail: email },
+			request,
+			url
+		);
 	} catch (error) {
 		console.error('❌ ORCID callback error:', error);
-		
+
 		// Se for um redirect, propaga
 		if (isRedirect(error)) {
 			throw error;
 		}
-		
+
 		// Senão, redireciona para login com erro
 		console.error('❌ Redirecting to login with error');
 		throw redirect(302, '/login?error=orcid_callback_failed');

@@ -10,7 +10,7 @@ describe('buildStandardPdfFilename', () => {
 				sequenceNumber: 1,
 				year: 2026
 			})
-			).toBe('GOTO_fungalinsights_2026.pdf');
+		).toBe('GOTO_fungalinsights_2026.pdf');
 	});
 });
 

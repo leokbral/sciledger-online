@@ -1,13 +1,8 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
-	import PaperPublishPage from '$lib/Pages/Paper/PaperPublishPage.svelte';
-	import { post } from '$lib/utils/index.js';
 	import type { Paper } from '$lib/types/Paper';
-	import type { PaperPublishStoreData } from '$lib/types/PaperPublishStoreData';
 	import type { PageData } from './$types';
 	import PaperPreview from '$lib/PaperList/PaperPreview.svelte';
 	import { page } from '$app/stores';
-	import { Progress } from '@skeletonlabs/skeleton-svelte';
 	import CorrectionProgressBar from '$lib/components/CorrectionProgressBar/CorrectionProgressBar.svelte';
 	import { onMount } from 'svelte';
 	import Icon from '@iconify/svelte';
@@ -17,14 +12,11 @@
 	}
 
 	let { data }: Props = $props();
-	// State for peer review option
-	let peer_review: string = '';
 
 	// let user = data.user;
 
 	const initialPaper = (data.paper as Paper) ?? null;
 	let paper: Paper | null = $state(initialPaper);
-	let userProfiles = data.users; // Ajuste conforme necessário
 	let currentRound = $state(initialPaper?.reviewRound || 1);
 	let submittedReviewsThisRound = $state<any[]>(
 		initialPaper?.peer_review?.reviews?.filter(
@@ -32,15 +24,6 @@
 				r?.status === 'submitted' && (r?.reviewRound || 1) === (initialPaper?.reviewRound || 1)
 		) || []
 	);
-
-	function syncRoundReviews(sourcePaper: Paper | null) {
-		const round = sourcePaper?.reviewRound || 1;
-		currentRound = round;
-		submittedReviewsThisRound =
-			sourcePaper?.peer_review?.reviews?.filter(
-				(r: any) => r?.status === 'submitted' && (r?.reviewRound || 1) === round
-			) || [];
-	}
 
 	// Last refresh timestamp for manual refresh button
 	let lastRefreshTime = $state<Date | null>(null);
@@ -122,64 +105,12 @@
 		return `/api/reviews/attachments/${encodeURIComponent(attachment.fileId || attachment.id)}`;
 	}
 
-	let inicialValue: PaperPublishStoreData = {
-		...((data.paper as Paper) ?? {}),
-		mainAuthor: (data.paper as Paper)?.mainAuthor
-	} as PaperPublishStoreData;
-
-	async function handleSavePaper(event: { detail: { store: Paper } }) {
-		const updatedPaper = event.detail.store;
-
-		try {
-			const response = await post(`/publish/reviewer-assignment/${updatedPaper.id}`, updatedPaper); // Use id se for o campo correto
-
-			if (response.paper) {
-				// Redireciona para a página de detalhes do artigo editado
-				goto(`/publish/`);
-			} else {
-				alert(`Issue! ${JSON.stringify(response)}`);
-			}
-		} catch (error) {
-			alert('An error occurred. Please try again.');
-		}
-	}
-	let selectedReviewers: string[] = [];
-
-	// Define the toggle function
-	function toggleReviewerSelection(reviewerId: string) {
-		if (selectedReviewers.includes(reviewerId)) {
-			selectedReviewers = selectedReviewers.filter((id) => id !== reviewerId);
-		} else {
-			selectedReviewers = [...selectedReviewers, reviewerId];
-		}
-	}
-
-	function hdlSaveDraft(event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
+	function hdlSaveDraft() {
 		throw new Error('Function not implemented.');
 	}
 
-	function hdlSubmit(event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
+	function hdlSubmit() {
 		throw new Error('Function not implemented.');
-	}
-
-	// Função para recarregar as reviews do servidor
-	async function refreshReviews() {
-		try {
-			const response = await fetch(`/api/papers/${paper?.id}`, {
-				method: 'GET',
-				headers: { 'Content-Type': 'application/json' }
-			});
-
-			if (!response.ok) throw new Error('Failed to fetch paper');
-
-			const updatedPaper = (await response.json()) as Paper;
-			paper = updatedPaper;
-			syncRoundReviews(updatedPaper);
-
-			lastRefreshTime = new Date();
-		} catch (error) {
-			console.error('Error refreshing reviews:', error);
-		}
 	}
 
 	// Load data on page mount and expand all reviews by default

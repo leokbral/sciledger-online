@@ -40,11 +40,15 @@ describe('persona de super admin no workspace do hub', () => {
 	});
 
 	it('e aditiva: quem tambem e membro do hub mantem as personas do hub', () => {
-		const resolution = resolveHubWorkspaceForHub(null, { primaryRoleKey: 'HubOwner' }, {
-			userId: 'u1',
-			papers: [],
-			isSuperAdmin: true
-		});
+		const resolution = resolveHubWorkspaceForHub(
+			null,
+			{ primaryRoleKey: 'HubOwner' },
+			{
+				userId: 'u1',
+				papers: [],
+				isSuperAdmin: true
+			}
+		);
 
 		const keys = resolution.availablePersonas.map((p) => p.key);
 		expect(keys).toContain('HubOwner');
@@ -107,9 +111,7 @@ describe('o que o servidor libera, e o que continua fechado', () => {
 		// Esta e a asercao que importa. `canManageEditorialFlow` alimenta designacao
 		// de revisores, decisao editorial e gestao de membros/papeis. Se um dia alguem
 		// somar `isPlatformAdmin` nessa linha, este teste cai.
-		const linha = serverLoad
-			.split('\n')
-			.find((l) => l.includes('const canManageEditorialFlow ='));
+		const linha = serverLoad.split('\n').find((l) => l.includes('const canManageEditorialFlow ='));
 
 		expect(linha).toBeDefined();
 		expect(linha).toContain('assignmentAuthorization.allowed');
@@ -132,12 +134,16 @@ describe('o que o servidor libera, e o que continua fechado', () => {
 			serverLoad.indexOf('} else {')
 		);
 
-		const queryFor = new Function('isPlatformAdmin', 'params', `
+		const queryFor = new Function(
+			'isPlatformAdmin',
+			'params',
+			`
 			let paperQuery;
 			const canViewAllHubPapers = true;
 			${ramo}}
 			return paperQuery;
-		`);
+		`
+		);
 		expect(queryFor(true, { id: 'hub-1' })).toEqual({ hubId: 'hub-1' });
 		expect(queryFor(false, { id: 'hub-1' })).toEqual({ hubId: 'hub-1', status: { $ne: 'draft' } });
 	});
@@ -167,9 +173,7 @@ describe('abrir o paper a partir da lista', () => {
 
 	it('nao devolve 403 para o super admin', () => {
 		// Ver o paper na lista e tomar 403 ao clicar seria pior que nao ver.
-		const guarda = paperView
-			.split('\n')
-			.find((l) => l.includes('if (!isHubOwner && !isHubVice'));
+		const guarda = paperView.split('\n').find((l) => l.includes('if (!isHubOwner && !isHubVice'));
 
 		expect(guarda).toBeDefined();
 		expect(guarda).toContain('!isPlatformAdmin');

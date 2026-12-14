@@ -76,7 +76,8 @@
 		} catch (error: unknown) {
 			toaster.error({
 				title: 'Could not change email',
-				description: error instanceof Error ? error.message : 'Something went wrong. Please try again.'
+				description:
+					error instanceof Error ? error.message : 'Something went wrong. Please try again.'
 			});
 		} finally {
 			isSubmitting = false;
@@ -98,7 +99,8 @@
 		} catch (error: unknown) {
 			toaster.error({
 				title: 'Could not resend email',
-				description: error instanceof Error ? error.message : 'Something went wrong. Please try again.'
+				description:
+					error instanceof Error ? error.message : 'Something went wrong. Please try again.'
 			});
 		} finally {
 			isResending = false;

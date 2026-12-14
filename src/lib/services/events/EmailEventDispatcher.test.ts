@@ -38,7 +38,9 @@ function mockUsersByEmail(emailsByUserId: Record<string, string | undefined>) {
 		const email = emailsByUserId[id];
 		return {
 			select: vi.fn().mockReturnValue({
-				lean: vi.fn().mockResolvedValue(email === undefined ? null : { id, email })
+				lean: vi
+					.fn()
+					.mockResolvedValue(email === undefined ? null : { id, email, emailVerified: true })
 			})
 		};
 	});
@@ -89,9 +91,7 @@ describe('EmailEventDispatcher per-recipient isolation', () => {
 			{ channel: 'email', status: 'sent', recipientId: 'user-real' }
 		]);
 		expect(mocks.sendMail).toHaveBeenCalledTimes(1);
-		expect(mocks.sendMail).toHaveBeenCalledWith(
-			expect.objectContaining({ to: 'ada@example.com' })
-		);
+		expect(mocks.sendMail).toHaveBeenCalledWith(expect.objectContaining({ to: 'ada@example.com' }));
 	});
 
 	it('records the skip reason and never attempts SMTP for an undeliverable address', async () => {
@@ -170,5 +170,21 @@ describe('EmailEventDispatcher per-recipient isolation', () => {
 			reason: 'recipient_email_not_found'
 		});
 		expect(results[1].status).toBe('sent');
+	});
+
+	it('skips a real address until the user confirms it', async () => {
+		mocks.findOne.mockReturnValue({
+			select: () => ({
+				lean: async () => ({
+					id: 'user-unverified',
+					email: 'ada@example.com',
+					emailVerified: false
+				})
+			})
+		});
+		const results = await dispatch(eventWith(['user-unverified']));
+		expect(results[0].status).toBe('skipped');
+		expect(results[0].reason).toBe('recipient_email_unverified');
+		expect(mocks.sendMail).not.toHaveBeenCalled();
 	});
 });

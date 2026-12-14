@@ -41,7 +41,9 @@ async function readImage(id: string): Promise<{ data: Buffer; contentType: strin
  * Troca todo `src` que aponte para `/api/images/<id>` por um `data:` URI.
  * Ids repetidos são lidos uma única vez.
  */
-export async function inlineArticleImages(html: string): Promise<{ html: string; inlined: number; missing: string[] }> {
+export async function inlineArticleImages(
+	html: string
+): Promise<{ html: string; inlined: number; missing: string[] }> {
 	if (!html || !html.includes('/api/images/')) return { html: html ?? '', inlined: 0, missing: [] };
 
 	const ids = new Set<string>();

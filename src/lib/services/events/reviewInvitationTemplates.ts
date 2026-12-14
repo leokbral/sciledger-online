@@ -1,4 +1,8 @@
 import type { EventNotificationPayload, EventTemplateContext } from '$lib/types/EventService';
+import {
+	describeReviewerPayoutOffer,
+	type ReviewerPayoutOffer
+} from '$lib/helpers/reviewerPayoutOffer';
 import { buildInstitutionalEventEmail } from './institutionalEmailTemplate';
 import { registerEventEmailTemplate, registerEventNotificationTemplate } from './templates';
 
@@ -15,6 +19,8 @@ type InvitationMetadata = {
 	expiresAt?: string;
 	resendCount?: number;
 	recipientRoles?: Record<string, string>;
+	/** What the paper pays its reviewers; set only when a captured payment funds it. */
+	reviewerPayout?: ReviewerPayoutOffer | null;
 };
 
 function metadata(context: EventTemplateContext): InvitationMetadata {
@@ -27,6 +33,12 @@ function roleFor(context: EventTemplateContext) {
 
 function paperTitle(context: EventTemplateContext) {
 	return metadata(context).paperTitle || 'the paper';
+}
+
+/** " You will receive R$80.00 after ..." for paid reviews, empty otherwise. */
+function payoutSentence(context: EventTemplateContext) {
+	const offer = metadata(context).reviewerPayout;
+	return offer ? ` ${describeReviewerPayoutOffer(offer)}` : '';
 }
 
 function paperUrl(context: EventTemplateContext) {
@@ -74,7 +86,7 @@ registerEventNotificationTemplate('review.invitation.created', (context) => {
 		return notificationPayload(
 			context,
 			'New Paper Review Request',
-			`You have been invited to review "${paperTitle(context)}".`,
+			`You have been invited to review "${paperTitle(context)}".${payoutSentence(context)}`,
 			'high',
 			'review_request'
 		);
@@ -93,7 +105,7 @@ registerEventEmailTemplate('review.invitation.created', (context) => {
 	const role = roleFor(context);
 	const content =
 		role === 'reviewer'
-			? `You have been invited to review "${paperTitle(context)}".`
+			? `You have been invited to review "${paperTitle(context)}".${payoutSentence(context)}`
 			: `Invitation sent to ${data.reviewerName || 'the reviewer'} for "${paperTitle(context)}".`;
 	return emailPayload(
 		context,

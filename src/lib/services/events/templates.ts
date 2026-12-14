@@ -27,7 +27,10 @@ export function getEventEmailTemplate(type: PlatformEventType) {
 }
 
 export function getAllEventNotificationTemplates() {
-	return Array.from(notificationTemplates.entries()).map(([type, template]) => ({ type, template }));
+	return Array.from(notificationTemplates.entries()).map(([type, template]) => ({
+		type,
+		template
+	}));
 }
 
 export function getAllEventEmailTemplates() {

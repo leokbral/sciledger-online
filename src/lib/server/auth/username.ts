@@ -72,11 +72,18 @@ export function validateUsername(input: unknown): UsernameValidationResult {
  * a guarantee, the index is.
  */
 export function isDuplicateUsernameError(error: unknown): boolean {
-	const candidate = error as { code?: number; keyPattern?: Record<string, unknown>; message?: string };
+	const candidate = error as {
+		code?: number;
+		keyPattern?: Record<string, unknown>;
+		message?: string;
+	};
 	if (!candidate) return false;
 	if (candidate.code !== 11000) return false;
 
-	if (candidate.keyPattern && Object.prototype.hasOwnProperty.call(candidate.keyPattern, 'username')) {
+	if (
+		candidate.keyPattern &&
+		Object.prototype.hasOwnProperty.call(candidate.keyPattern, 'username')
+	) {
 		return true;
 	}
 

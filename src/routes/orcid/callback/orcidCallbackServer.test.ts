@@ -61,7 +61,8 @@ function createEvent() {
 function mockFetchPerson(person: Record<string, unknown>) {
 	vi.stubGlobal(
 		'fetch',
-		vi.fn()
+		vi
+			.fn()
 			.mockResolvedValueOnce({
 				ok: true,
 				json: async () => ({
@@ -85,11 +86,13 @@ describe('ORCID callback email verification policy', () => {
 		vi.unstubAllGlobals();
 		mocks.instances.length = 0;
 		mocks.startMongo.mockResolvedValue(undefined);
-		mocks.respondWithSession.mockResolvedValue(new Response(null, { headers: { 'set-cookie': 'session=token' } }));
+		mocks.respondWithSession.mockResolvedValue(
+			new Response(null, { headers: { 'set-cookie': 'session=token' } })
+		);
 		mocks.claimFindOneAndUpdate.mockResolvedValue({ id: 'claim-1' });
 	});
 
-	it('creates a verified user when ORCID returns a public email', async () => {
+	it('parks a claim when ORCID returns a public email, without creating a user', async () => {
 		mocks.findOne.mockResolvedValue(null);
 		mockFetchPerson({
 			name: {
@@ -103,15 +106,12 @@ describe('ORCID callback email verification policy', () => {
 		const { GET } = await import('./+server');
 
 		const response = await GET(createEvent() as any);
-		const user = mocks.instances[0];
-
 		expect(response.status).toBe(302);
-		expect(response.headers.get('location')).toBe('/');
-		expect(user.email).toBe('ada@example.com');
-		expect(user.emailVerified).toBe(true);
-		expect(user.emailVerifiedAt).toBeInstanceOf(Date);
-		expect(user.verificationSource).toBe('orcid');
-		expect(user.save).toHaveBeenCalled();
+		expect(response.headers.get('location')).toBe('/orcid/email');
+		expect(mocks.instances).toHaveLength(0);
+		expect(mocks.claimFindOneAndUpdate.mock.calls[0][1].$set.suggestedEmail).toBe(
+			'ada@example.com'
+		);
 	});
 
 	/**
@@ -177,7 +177,7 @@ describe('ORCID callback email verification policy', () => {
 
 		const response = await GET(createEvent() as any);
 
-		expect(response.headers.get('location')).toBe('/');
+		expect(response.headers.get('location')).toBe('/account/verify-email');
 		expect(legacy.save).toHaveBeenCalled();
 		expect(mocks.claimFindOneAndUpdate).not.toHaveBeenCalled();
 	});
@@ -234,11 +234,11 @@ describe('ORCID callback post-login redirect', () => {
 		const response = await GET(createEvent() as any);
 
 		// Antes da correcao isto era '/complete-profile' em todo login, para sempre.
-		expect(response.headers.get('location')).toBe('/');
+		expect(response.headers.get('location')).toBe('/account/verify-email');
 	});
 
 	it('returns an authenticated visitor to the selected Hub submission', async () => {
-		mockExistingOrcidUser({ email: 'ada@example.com' });
+		mockExistingOrcidUser({ email: 'ada@example.com', emailVerified: true });
 		mockAdaPerson();
 		const { GET } = await import('./+server');
 		const event = createEvent();
@@ -250,7 +250,12 @@ describe('ORCID callback post-login redirect', () => {
 	});
 
 	it('retains the Hub destination when ORCID requires profile completion', async () => {
-		mockExistingOrcidUser();
+		mockExistingOrcidUser({
+			email: 'ada@example.com',
+			emailVerified: true,
+			firstName: 'User',
+			lastName: 'ORCID'
+		});
 		mockAdaPerson();
 		const { GET } = await import('./+server');
 		const event = createEvent();
@@ -261,20 +266,20 @@ describe('ORCID callback post-login redirect', () => {
 		expect(location.searchParams.get('returnTo')).toBe('/publish/new?hubId=hub-1');
 	});
 
-	it('still sends a placeholder-email user who never completed the profile to /complete-profile', async () => {
+	it('sends a placeholder-email user who never completed the profile to contact verification', async () => {
 		mockExistingOrcidUser();
 		mockAdaPerson();
 		const { GET } = await import('./+server');
 
 		const response = await GET(createEvent() as any);
 
-		expect(response.headers.get('location')).toBe('/complete-profile');
+		expect(response.headers.get('location')).toBe('/account/verify-email');
 	});
 
 	it('sends a legacy account with a real email but no profileCompletedAt to the home page', async () => {
 		// Conta criada por e-mail/senha que agora vincula o ORCID: nunca passou por
 		// /complete-profile, mas o perfil esta completo de fato.
-		mockExistingOrcidUser({ email: 'ada@example.com' });
+		mockExistingOrcidUser({ email: 'ada@example.com', emailVerified: true });
 		mockAdaPerson();
 		const { GET } = await import('./+server');
 
@@ -289,6 +294,7 @@ describe('ORCID callback post-login redirect', () => {
 			firstName: 'User',
 			lastName: 'ORCID',
 			email: 'ada@example.com',
+			emailVerified: true,
 			profileCompletedAt: new Date('2026-01-01T00:00:00.000Z')
 		});
 		mockAdaPerson();

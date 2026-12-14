@@ -1,10 +1,17 @@
 import Papers from '$lib/db/models/Paper';
 import Users from '$lib/db/models/User';
+import { PUBLIC_USER_FIELDS } from '$lib/server/users/userProjection';
 import PaperReviewInvitation from '$lib/db/models/PaperReviewInvitation';
 import '$lib/db/models/Review';
 import { error, redirect } from '@sveltejs/kit';
 import { start_mongo } from '$lib/db/mongooseConnection';
-import { authorize } from '$lib/server/authorization/authorizationService';
+import {
+	authorize,
+	authorizeReviewerAssignment
+} from '$lib/server/authorization/authorizationService';
+import { loadReviewerCandidatesForPaper } from '$lib/server/reviewers/reviewerCandidates';
+import { getMinAcceptedReviewers } from '$lib/server/reviewers/reviewerRequirementsConfig';
+import { hasHubPublication } from '$lib/helpers/paperPublicationModel';
 import {
 	getEffectiveHubMemberForUser,
 	resolveEffectiveHubRoles
@@ -32,9 +39,7 @@ function getIdAliases(value: unknown): string[] {
 		toString?: () => string;
 	};
 
-	const aliases = [candidate.id, candidate._id]
-		.filter(Boolean)
-		.map((alias) => String(alias));
+	const aliases = [candidate.id, candidate._id].filter(Boolean).map((alias) => String(alias));
 
 	const stringified = candidate.toString?.();
 	if (stringified && stringified !== '[object Object]') {
@@ -86,9 +91,9 @@ export async function load({ locals, params }) {
 	const userId = locals.user.id;
 
 	const paperDoc = await Papers.findOne({ id: params.slug }, {})
-		.populate("authors")
-		.populate("mainAuthor")
-		.populate("coAuthors")
+		.populate('authors')
+		.populate('mainAuthor')
+		.populate('coAuthors')
 		.populate({
 			path: 'hubId',
 			populate: {
@@ -155,7 +160,7 @@ export async function load({ locals, params }) {
 		throw redirect(302, `/review/inreview/${params.slug}`);
 	}
 
-	const usersDoc = await Users.find({}, {}).lean().exec();
+	const usersDoc = await Users.find({}, PUBLIC_USER_FIELDS).lean().exec();
 
 	let reviewAssignments: unknown[] = [];
 	if (canManageHub) {
@@ -179,12 +184,20 @@ export async function load({ locals, params }) {
 		.filter(Boolean);
 	const paymentGate = await getReviewerInvitationPaymentGate(paperDoc);
 
+	// Standalone papers: their authors pick from every platform reviewer without a
+	// conflict of interest. Hub papers invite from the Hub's reviewers instead.
+	const canAssignReviewers = (await authorizeReviewerAssignment(locals.user, paperDoc)).allowed;
+	const standaloneReviewerCandidates =
+		canAssignReviewers && !hasHubPublication(paperDoc)
+			? await loadReviewerCandidatesForPaper(paperDoc)
+			: [];
+
 	// Block authors from performing reviewer assignment when paper is linked to a hub
 	const paperStatus = String(paperDoc.status || '').toLowerCase();
 	const assignmentLockedForAuthor =
 		isAuthor &&
 		(Boolean(paperDoc.hubId) || Boolean((paperDoc as any).isLinkedToHub)) &&
-		(['in review', 'needing corrections'].includes(paperStatus)) &&
+		['in review', 'needing corrections'].includes(paperStatus) &&
 		!canManageHub;
 
 	return {
@@ -194,6 +207,8 @@ export async function load({ locals, params }) {
 		canManageHub,
 		currentUserHubMember: sanitize(currentUserHubMember),
 		effectiveReviewers: sanitize(effectiveHubRoles?.reviewers ?? []),
+		standaloneReviewerCandidates: sanitize(standaloneReviewerCandidates),
+		minAcceptedReviewers: getMinAcceptedReviewers(),
 		assignmentLockedForAuthor,
 		paymentGate: sanitize(paymentGate),
 		reviewAssignments: sanitize(reviewAssignments),

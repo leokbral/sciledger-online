@@ -1,10 +1,12 @@
 import crypto from 'crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { selectable } from '$lib/testing/selectableQuery';
 import { hashPasswordResetToken } from '$lib/server/auth/passwordReset';
 
 const mocks = vi.hoisted(() => ({
 	startMongo: vi.fn(),
 	model: vi.fn(),
+	select: vi.fn(),
 	findOne: vi.fn(),
 	save: vi.fn(),
 	revokeAllUserSessions: vi.fn()
@@ -55,9 +57,7 @@ describe('password reset session revocation', () => {
 		vi.resetModules();
 		vi.clearAllMocks();
 		mocks.startMongo.mockResolvedValue(undefined);
-		mocks.model.mockReturnValue({
-			findOne: mocks.findOne
-		});
+		mocks.model.mockReturnValue({ findOne: selectable(mocks.findOne, mocks.select) });
 		mocks.findOne.mockResolvedValue({
 			id: 'user-1',
 			_id: 'user-1',
@@ -78,6 +78,7 @@ describe('password reset session revocation', () => {
 		} as Parameters<typeof POST>[0]);
 
 		expect(response.status).toBe(200);
+		expect(mocks.select).toHaveBeenCalledWith('+password');
 		expect(mocks.save).toHaveBeenCalled();
 		expect(mocks.revokeAllUserSessions).toHaveBeenCalledWith('user-1', 'password_reset');
 	});

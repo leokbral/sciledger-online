@@ -25,8 +25,7 @@
      - ⚡ **INDIVIDUAL**: Cada revisor tem 15 dias a partir da SUA data de aceitação
      - ⚡ **INDEPENDENTE**: Revisores podem ter prazos diferentes baseados em quando aceitaram
      - Barra mostra progresso individual do revisor atual
-   
-   - **Fase 2 - Correção pelo Autor**: Status "needing corrections"  
+   - **Fase 2 - Correção pelo Autor**: Status "needing corrections"
      - ⚡ **MUDANÇA DE ROTA**: Inicia quando o artigo muda para "needing corrections"
      - ⚡ **TODOS FINALIZARAM**: Significa que todos os revisores terminaram
      - 15 dias para o autor fazer as correções (baseado em updatedAt)
@@ -34,7 +33,7 @@
 5. **Status Visuais**
    - 🟢 **Verde**: Mais de 5 dias restantes
    - 🟡 **Amarelo**: 3-5 dias restantes (aviso)
-   - 🟠 **Laranja**: 1-2 dias restantes (urgente)  
+   - 🟠 **Laranja**: 1-2 dias restantes (urgente)
    - 🔴 **Vermelho**: Prazo vencido (atrasado)
 
 6. **Componente Responsivo**
@@ -69,20 +68,10 @@
 
 ```svelte
 <!-- Versão completa com detalhes -->
-<CorrectionProgressBar 
-  {paper} 
-  currentUser={user} 
-  showDetails={true} 
-  size="lg" 
-/>
+<CorrectionProgressBar {paper} currentUser={user} showDetails={true} size="lg" />
 
 <!-- Versão compacta -->
-<CorrectionProgressBar 
-  {paper} 
-  currentUser={user} 
-  showDetails={false} 
-  size="sm" 
-/>
+<CorrectionProgressBar {paper} currentUser={user} showDetails={false} size="sm" />
 ```
 
 ### 🎯 Fluxo de Funcionamento
@@ -90,21 +79,23 @@
 1. **Artigo enviado para revisão** → Status: "in review"
 2. **Revisores aceitam a tarefa** → Inicia contagem de 15 dias (Fase 1)
 3. **Todos os revisores finalizam** → Status muda para "needing corrections"
-4. **Autor aceita correções** → Inicia contagem de 15 dias (Fase 2)  
+4. **Autor aceita correções** → Inicia contagem de 15 dias (Fase 2)
 5. **Autor finaliza correções** → Processo completo
 
 ### ⚡ Nova Lógica Implementada
 
 **Para Revisores (Tempo Individual):**
+
 ```
 Revisor A aceita em 01/01/2025 → Prazo até 16/01/2025
-Revisor B aceita em 05/01/2025 → Prazo até 20/01/2025  
+Revisor B aceita em 05/01/2025 → Prazo até 20/01/2025
 Revisor C aceita em 10/01/2025 → Prazo até 25/01/2025
 ```
 
 **Para Autores (Baseado na Mudança de Rota):**
+
 ```
-Todos revisores terminam → Status muda para "needing corrections" 
+Todos revisores terminam → Status muda para "needing corrections"
 updatedAt = 30/01/2025 → Prazo do autor até 14/02/2025
 ```
 

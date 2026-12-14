@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import { goto } from '$app/navigation';
 	import PaperPublishPage from '$lib/Pages/Paper/PaperPublishPage.svelte';
 	import { post } from '$lib/utils/index.js';
@@ -27,7 +28,7 @@
 			// Determinar se é criação ou edição
 			const isEdit = store.id && store.id !== '';
 			const endpoint = isEdit ? `/publish/edit/${store.id}` : '/publish/new';
-			
+
 			const response = await post(endpoint, store);
 
 			if (response.paper) {
@@ -64,18 +65,23 @@
 			{paper?.id ? 'Edit Draft Article' : 'Create New Article'}
 		</h1>
 		<p class="text-gray-600">
-			{paper?.id ? 
-				'Continue editing your draft article.' : 
-				'Create a new article by filling in the details below. You can save as draft and continue editing later.'
-			}
+			{paper?.id
+				? 'Continue editing your draft article.'
+				: 'Create a new article by filling in the details below. You can save as draft and continue editing later.'}
 		</p>
-		
+
 		{#if paper?.id}
 			<div class="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
 				<h3 class="font-semibold text-blue-800 mb-2">📄 Draft Information</h3>
-				<p><strong>Title:</strong> <span class="inline">{@html paper.title || 'Untitled'}</span></p>
+				<p>
+					<strong>Title:</strong>
+					<span class="inline"><SafeHtml html={paper.title || 'Untitled'} mode="inline" /></span>
+				</p>
 				<p><strong>Status:</strong> <span class="capitalize">{paper.status}</span></p>
-				<p><strong>Last Modified:</strong> {new Date(paper.updatedAt || paper.createdAt).toLocaleDateString()}</p>
+				<p>
+					<strong>Last Modified:</strong>
+					{new Date(paper.updatedAt || paper.createdAt).toLocaleDateString()}
+				</p>
 			</div>
 
 			<!-- Next Steps Guide -->
@@ -85,15 +91,25 @@
 				<div class="space-y-2">
 					<div class="flex items-start gap-2">
 						<span class="text-green-600 font-bold">1.</span>
-						<span>Continue editing and click <strong>"Save Draft"</strong> to save your changes</span>
+						<span
+							>Continue editing and click <strong>"Save Draft"</strong> to save your changes</span
+						>
 					</div>
 					<div class="flex items-start gap-2">
 						<span class="text-green-600 font-bold">2.</span>
-						<span>Once your article is complete, click <strong>"Submit Article"</strong> at the bottom to submit for review</span>
+						<span
+							>Once your article is complete, click <strong>"Submit Article"</strong> at the bottom to
+							submit for review</span
+						>
 					</div>
 					<div class="flex items-start gap-2">
 						<span class="text-green-600 font-bold">3.</span>
-						<span>You can return to <a href="/publish" class="text-blue-600 hover:underline font-semibold">My Papers</a> to view all your drafts and submissions</span>
+						<span
+							>You can return to <a
+								href="/publish"
+								class="text-blue-600 hover:underline font-semibold">My Papers</a
+							> to view all your drafts and submissions</span
+						>
 					</div>
 				</div>
 			</div>

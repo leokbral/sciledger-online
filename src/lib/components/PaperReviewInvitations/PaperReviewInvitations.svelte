@@ -152,7 +152,11 @@
 							<td class="px-4 py-3 font-medium text-gray-950">{paperTitle(invitation)}</td>
 							<td class="px-4 py-3 text-gray-700">{invitedByName(invitation)}</td>
 							<td class="px-4 py-3">
-								<span class="inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold {roleClass(invitationRawRole(invitation))}">
+								<span
+									class="inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold {roleClass(
+										invitationRawRole(invitation)
+									)}"
+								>
 									{invitationRole(invitation)}
 								</span>
 							</td>
@@ -160,7 +164,11 @@
 								{formatDate(invitation.createdAt || invitation.invitedAt)}
 							</td>
 							<td class="px-4 py-3">
-								<span class="inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold {statusClass(invitation.status)}">
+								<span
+									class="inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold {statusClass(
+										invitation.status
+									)}"
+								>
 									{invitation.statusLabel || invitation.status}
 								</span>
 							</td>
@@ -178,7 +186,8 @@
 										<button
 											class="btn btn-sm preset-filled-error-500"
 											disabled={respondingId === (invitation.id || invitation._id)}
-											onclick={() => respondToInvitation(invitation.id || invitation._id, 'decline')}
+											onclick={() =>
+												respondToInvitation(invitation.id || invitation._id, 'decline')}
 										>
 											<Icon icon="mdi:close" class="size-4" />
 											Decline

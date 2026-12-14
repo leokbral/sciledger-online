@@ -17,7 +17,8 @@
 		{#if form?.success}
 			<h1 class="text-2xl font-bold text-surface-900">Invitation Declined</h1>
 			<p class="mt-3 text-surface-600">
-				Thank you for your response. The hub manager has been informed that you declined this review invitation.
+				Thank you for your response. The hub manager has been informed that you declined this review
+				invitation.
 			</p>
 			<div class="mt-6">
 				<a href="/" class="btn preset-filled-primary-500">Go to Home</a>

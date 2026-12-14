@@ -50,7 +50,10 @@
 			cropImageElement = image;
 			cropSource = objectUrl;
 
-			cropScale = Math.max(cropViewportSize / cropNaturalWidth, cropViewportSize / cropNaturalHeight);
+			cropScale = Math.max(
+				cropViewportSize / cropNaturalWidth,
+				cropViewportSize / cropNaturalHeight
+			);
 			const initialWidth = cropNaturalWidth * cropScale;
 			const initialHeight = cropNaturalHeight * cropScale;
 			cropX = (cropViewportSize - initialWidth) / 2;
@@ -165,7 +168,12 @@
 </script>
 
 <!-- Image Cropper Modal -->
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onpointermove={onCropDrag} onpointerup={stopCropDrag} onpointercancel={stopCropDrag}>
+<div
+	class="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
+	onpointermove={onCropDrag}
+	onpointerup={stopCropDrag}
+	onpointercancel={stopCropDrag}
+>
 	<div class="bg-white rounded-xl shadow-2xl p-6 w-[min(92vw,36rem)]">
 		<h3 class="text-xl font-semibold">Crop profile picture</h3>
 		<p class="text-sm text-gray-600 mt-1">Drag the image to position the circular crop.</p>
@@ -185,7 +193,7 @@
 				{#if cropSource}
 					<img
 						src={cropSource}
-					alt="Crop preview"
+						alt="Crop preview"
 						class="absolute max-w-none pointer-events-none"
 						draggable="false"
 						style={`left:${cropX}px;top:${cropY}px;width:${cropNaturalWidth * cropScale}px;height:${cropNaturalHeight * cropScale}px;`}
@@ -195,16 +203,16 @@
 		</div>
 
 		<div class="mt-6 flex justify-end gap-2">
-			<button 
-				class="bg-gray-500 text-white px-4 py-2 rounded-md" 
-				onclick={handleCancel} 
+			<button
+				class="bg-gray-500 text-white px-4 py-2 rounded-md"
+				onclick={handleCancel}
 				disabled={isUploading}
 			>
 				Cancel
 			</button>
-			<button 
-				class="bg-green-600 text-white px-4 py-2 rounded-md" 
-				onclick={applyCropAndUpload} 
+			<button
+				class="bg-green-600 text-white px-4 py-2 rounded-md"
+				onclick={applyCropAndUpload}
 				disabled={isUploading}
 			>
 				{isUploading ? 'Uploading...' : 'Apply crop'}

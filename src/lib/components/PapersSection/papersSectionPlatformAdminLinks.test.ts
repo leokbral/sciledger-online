@@ -42,7 +42,7 @@ async function loadLinkResolver(): Promise<LinkFor> {
 	const source = readFileSync(componentPath, 'utf8');
 
 	const start = source.indexOf('\tfunction getPaperSlug(');
-	const end = source.indexOf('\tfunction intersectsAliases(');
+	const end = source.indexOf('\tfunction getAvailableReviewers(');
 	expect(start, 'getPaperSlug nao encontrada').toBeGreaterThan(-1);
 	expect(end, 'fim do bloco de roteamento nao encontrado').toBeGreaterThan(start);
 
@@ -76,7 +76,9 @@ ${block}
 		loader: 'ts',
 		format: 'esm'
 	});
-	const loaded = await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
+	const loaded = await import(
+		`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`
+	);
 	return loaded.linkFor;
 }
 
@@ -95,7 +97,9 @@ function paper(status: string, extra: Record<string, unknown> = {}) {
 describe('link do paper para o super admin da plataforma', () => {
 	it('opens drafts even when the super admin also manages the hub', () => {
 		expect(linkFor(SUPER_ADMIN)(paper('draft'))).toBe('/publish/view/p1');
-		expect(linkFor({ ...SUPER_ADMIN, isHubManager: true })(paper('draft'))).toBe('/publish/view/p1');
+		expect(linkFor({ ...SUPER_ADMIN, isHubManager: true })(paper('draft'))).toBe(
+			'/publish/view/p1'
+		);
 	});
 
 	it.each([
@@ -144,9 +148,7 @@ describe('o que mudou e o que NAO mudou', () => {
 	});
 
 	it('nao muda nada para quem nao tem papel nenhum', () => {
-		expect(linkFor(OUTSIDER)(paper('reviewer assignment'))).toBe(
-			'/publish/reviewer-assignment/p1'
-		);
+		expect(linkFor(OUTSIDER)(paper('reviewer assignment'))).toBe('/publish/reviewer-assignment/p1');
 		expect(linkFor(OUTSIDER)(paper('needing corrections'))).toBe('/publish/corrections/p1');
 		expect(linkFor(OUTSIDER)(paper('published'))).toBe('/publish/published/p1');
 	});

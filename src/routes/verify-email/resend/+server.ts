@@ -1,16 +1,21 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
+import { env } from '$env/dynamic/private';
 import { start_mongo } from '$lib/db/mongooseConnection';
 import Users from '$lib/db/models/User';
 import {
+	EMAIL_VERIFICATION_RESEND_COOLDOWN_MS,
 	generateEmailVerificationToken,
-	getEmailVerificationCooldownSeconds,
 	getEmailVerificationExpiresAt,
 	getEmailVerificationUrl,
 	hashEmailVerificationToken,
-	isEmailVerificationCooldownActive,
 	sendEmailVerification
 } from '$lib/server/auth/emailVerification';
 import { normalizeAndValidateEmail } from '$lib/server/auth/normalizeEmail';
+
+const genericSuccess = {
+	success: true,
+	message: 'If an account exists for this email, a verification email has been sent.'
+};
 
 export const POST: RequestHandler = async ({ request, url }) => {
 	let body: { email?: unknown };
@@ -19,61 +24,53 @@ export const POST: RequestHandler = async ({ request, url }) => {
 	} catch {
 		return json({ error: 'Invalid request.' }, { status: 400 });
 	}
-	const normalizedEmail = normalizeAndValidateEmail(body?.email);
-	if (!normalizedEmail) return json({ error: 'A valid email is required.' }, { status: 400 });
+	const email = normalizeAndValidateEmail(body?.email);
+	if (!email) return json({ error: 'A valid email is required.' }, { status: 400 });
 
 	try {
 		await start_mongo();
-
-		const genericSuccess = {
-			success: true,
-			message: 'If an account exists for this email, a verification email has been sent.'
-		};
-
-		const user = await Users.findOne({ email: normalizedEmail });
-		if (!user) {
-			return json(genericSuccess);
-		}
-
-		if (user.emailVerified !== false || user.verificationSource !== 'register') {
-			return json(genericSuccess);
-		}
-
-		if (isEmailVerificationCooldownActive(user.emailVerificationLastSentAt)) {
-			const retryAfterSeconds = getEmailVerificationCooldownSeconds(
-				user.emailVerificationLastSentAt
-			);
-			return json(
-				{
-					error: `Please wait ${retryAfterSeconds} seconds before requesting another verification email.`,
-					retryAfterSeconds
-				},
-				{ status: 429 }
-			);
-		}
-
-		const previous = {
-			emailVerificationTokenHash: user.emailVerificationTokenHash,
-			emailVerificationExpiresAt: user.emailVerificationExpiresAt,
-			emailVerificationLastSentAt: user.emailVerificationLastSentAt
-		};
+		const now = new Date();
 		const token = generateEmailVerificationToken();
-		user.emailVerificationTokenHash = hashEmailVerificationToken(token);
-		user.emailVerificationExpiresAt = getEmailVerificationExpiresAt();
-		user.emailVerificationLastSentAt = new Date();
-		user.verificationSource = 'register';
-		user.updatedAt = new Date().toISOString();
-		await user.save();
+		const hash = hashEmailVerificationToken(token);
+		const user = await Users.findOneAndUpdate(
+			{
+				email,
+				emailVerified: false,
+				verificationSource: 'register',
+				$or: [
+					{ emailVerificationLastSentAt: null },
+					{
+						emailVerificationLastSentAt: {
+							$lte: new Date(now.getTime() - EMAIL_VERIFICATION_RESEND_COOLDOWN_MS)
+						}
+					}
+				]
+			},
+			{
+				$set: {
+					emailVerificationTokenHash: hash,
+					emailVerificationExpiresAt: getEmailVerificationExpiresAt(now),
+					emailVerificationLastSentAt: now,
+					updatedAt: now.toISOString()
+				}
+			},
+			// The previous token hash is needed to roll back if delivery fails.
+			{ new: false, projection: '+emailVerificationTokenHash' }
+		);
+		if (!user) return json(genericSuccess);
 
 		try {
 			await sendEmailVerification({
 				to: user.email,
 				firstName: user.firstName,
-				verificationUrl: getEmailVerificationUrl(url.origin, token)
+				verificationUrl: getEmailVerificationUrl(env.SITE_URL || url.origin, token)
 			});
 		} catch (deliveryError) {
-			// Keep the prior link usable and do not impose a cooldown for failed delivery.
-			// The token condition prevents overwriting a newer resend or a completed verification.
+			const previous = {
+				emailVerificationTokenHash: user.emailVerificationTokenHash,
+				emailVerificationExpiresAt: user.emailVerificationExpiresAt,
+				emailVerificationLastSentAt: user.emailVerificationLastSentAt
+			};
 			const set: Record<string, unknown> = {};
 			const unset: Record<string, string> = {};
 			for (const [key, value] of Object.entries(previous)) {
@@ -82,11 +79,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
 			}
 			try {
 				await Users.updateOne(
-					{
-						email: normalizedEmail,
-						emailVerified: false,
-						emailVerificationTokenHash: hashEmailVerificationToken(token)
-					},
+					{ email, emailVerified: false, emailVerificationTokenHash: hash },
 					{
 						...(Object.keys(set).length ? { $set: set } : {}),
 						...(Object.keys(unset).length ? { $unset: unset } : {})

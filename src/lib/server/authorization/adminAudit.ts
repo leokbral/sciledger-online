@@ -4,7 +4,13 @@ import { normalizeEntityId } from './roleResolver';
 
 /** Resource kinds the platform administration area can act on. */
 export type AdminAuditResourceType =
-	'platform' | 'user' | 'hub' | 'paper' | 'review' | 'invitation' | 'activity';
+	| 'platform'
+	| 'user'
+	| 'hub'
+	| 'paper'
+	| 'review'
+	| 'invitation'
+	| 'activity';
 
 export type AdminAuditAction =
 	| 'admin.dashboard.view'
@@ -14,7 +20,7 @@ export type AdminAuditAction =
 	| 'admin.review.view'
 	| 'admin.invitation.view'
 	| 'admin.activity.view'
-	| (string & {});
+	| (string & NonNullable<unknown>);
 
 type AdminAuditInput = {
 	/** The acting super administrator. */

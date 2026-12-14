@@ -70,10 +70,7 @@ async function loadRolesWithInheritance(directRoles: any[], options: ReviewerCap
 	return rolesByScopeKey;
 }
 
-export async function hasReviewerCapability(
-	user: any,
-	options: ReviewerCapabilityOptions = {}
-) {
+export async function hasReviewerCapability(user: any, options: ReviewerCapabilityOptions = {}) {
 	await start_mongo();
 	await ensureDefaultRoles();
 

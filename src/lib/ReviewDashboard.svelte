@@ -8,46 +8,11 @@
 
 	let { reviews = [], user = {} }: Props = $props();
 
-	let articlesPendingReview = 0;
-	let articlesInReview = 0;
-	let articlesReviewed = 0;
-	let articlesNeedingCorrections = 0;
-	let articlesAwaitingFinalApproval = 0;
-	let notifications = 0;
-	let underNegotiation = 0;
-	let messages = 0;
-	let recentReviewedArticles = 0;
-	let commentsSent = 0;
-	let reviewsRequested = 0;
 	let avgReviewTime = $state(0);
 	let totalReviewedArticles = 0;
-	let acceptanceRate = 0;
-	let articleImpact = 0;
-	let drafts = 0;
-	let upcomingDeadlines = 0;
 	let averageFeedback = $state('N/A');
-	let value = 0;
-
-	// Verifique se os dados do revisor estão definidos antes de usá-los
-	if (reviews?.length) {
-		articlesPendingReview = reviews.filter((review: any) => review.status === 'pending').length;
-		articlesInReview = reviews.filter((review: any) => review.status === 'in review').length;
-		articlesReviewed = reviews.filter((review: any) => review.status === 'reviewed').length;
-		articlesNeedingCorrections = reviews.filter(
-			(review: any) => review.status === 'needs corrections'
-		).length;
-		articlesAwaitingFinalApproval = reviews.filter(
-			(review: any) => review.status === 'awaiting approval'
-		).length;
-	}
 
 	if (user) {
-		notifications = user.notifications?.length || 0;
-		underNegotiation = user.underNegotiation?.length || 0;
-		messages = user.messages?.length || 0;
-		commentsSent = user.commentsSent?.length || 0;
-		reviewsRequested = user.reviewsRequested?.length || 0;
-
 		// Calcular o tempo médio de revisão, caso exista o campo 'reviewDate'
 		if (reviews?.length) {
 			avgReviewTime =
@@ -62,23 +27,10 @@
 				(1000 * 3600 * 24); // converter para dias
 		}
 
-		// Calcular a taxa de aceitação (exemplo simples)
-		articlesReviewed = articlesReviewed || 0;
-		articlesNeedingCorrections = articlesNeedingCorrections || 0;
-		if (articlesReviewed > 0) {
-			acceptanceRate = ((articlesReviewed - articlesNeedingCorrections) / articlesReviewed) * 100;
-		}
-
-		// Definir impacto dos artigos (simulação, pode vir do banco de dados ou de um campo específico)
-		articleImpact = user.articleImpact || 3.8;
-
 		// Calcular o feedback médio (exemplo simples)
 		if (user.feedback?.avgScore) {
 			averageFeedback = user.feedback.avgScore || 'N/A';
 		}
-
-		// Calcular a porcentagem de progresso ou conclusão
-		value = (recentReviewedArticles / totalReviewedArticles) * 100;
 	}
 </script>
 
@@ -440,7 +392,12 @@
 				<span class="text-sm font-medium text-surface-600">Total Articles Reviewed</span>
 				<div class="flex items-end justify-between">
 					<span class="text-3xl font-light text-surface-900">{totalReviewedArticles}</span>
-					<Icon icon="material-symbols-light:article-outline" class="text-blue-500" width="24" height="24" />
+					<Icon
+						icon="material-symbols-light:article-outline"
+						class="text-blue-500"
+						width="24"
+						height="24"
+					/>
 				</div>
 			</div>
 		</div>

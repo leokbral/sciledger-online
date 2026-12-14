@@ -1,11 +1,12 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import PaperSubmissionGuide from '$lib/components/Paper/PaperSubmissionGuide.svelte';
 	import SubmissionDestination from '$lib/components/Paper/SubmissionDestination.svelte';
 	import type { SubmissionHub } from '$lib/types/SubmissionHub';
 	import { TagsInput, FileUpload } from '@skeletonlabs/skeleton-svelte';
 	import type { User } from '$lib/types/User';
 	import { writable } from 'svelte/store';
-	import type { PaperPublishStoreData } from '$lib/types/PaperPublishStoreData';
+	import type { PaperPublishStoreData, SupplementaryFile } from '$lib/types/PaperPublishStoreData';
 	import { page } from '$app/state';
 	import Autocomplete from '$lib/components/Autocomplete.svelte';
 
@@ -29,14 +30,12 @@
 	} from '$lib/utils/paperFileValidation';
 	import {
 		authorSnapshotMatchesReference,
-		extractOrcidAffiliations,
 		formatAffiliationDisplayName,
 		normalizeAffiliationSnapshot,
 		normalizeAuthorSnapshot,
 		validateCorrespondingAuthorSelection,
 		collectReusableAffiliations,
 		affiliationDedupeKey,
-		hasAffiliation,
 		MAX_AFFILIATIONS_PER_AUTHOR,
 		MAX_CORRESPONDING_AUTHORS,
 		type PaperAuthorAffiliationSnapshot,
@@ -111,8 +110,8 @@
 			content: '',
 			pdfUrl: '',
 			paperPictures: [], // Alterado de articlePictures para paperPictures
-						supplementaryMaterials: [],
-						supplementaryFiles: [],
+			supplementaryMaterials: [],
+			supplementaryFiles: [],
 			citations: [], // Lista de citações como UUIDs
 			likes: [], // Lista de usuários que curtiram como UUIDs
 			comments: [], // Lista de comentários como UUIDs
@@ -156,21 +155,19 @@
 		area: string;
 		subArea: string;
 	}
-	
+
 	let scopusClassifications = $state<ScopusClassification[]>(
 		inicialValue.scopusArea && inicialValue.scopusSubArea
 			? [{ area: inicialValue.scopusArea, subArea: inicialValue.scopusSubArea }]
 			: []
 	);
-	
+
 	// Temporary variables for adding new classification
 	let newScopusArea = $state('');
 	let newScopusSubArea = $state('');
-	
+
 	// Derive sub-areas based on selected area
-	let availableScopusSubAreas = $derived(
-		newScopusArea ? getSubAreasForArea(newScopusArea) : []
-	);
+	let availableScopusSubAreas = $derived(newScopusArea ? getSubAreasForArea(newScopusArea) : []);
 
 	// Handler to update available sub-areas when area changes
 	function handleScopusAreaChange() {
@@ -192,23 +189,22 @@
 			const exists = scopusClassifications.some(
 				(c) => c.area === newScopusArea && c.subArea === newScopusSubArea
 			);
-			
+
 			if (!exists) {
 				scopusClassifications = [
 					...scopusClassifications,
 					{ area: newScopusArea, subArea: newScopusSubArea }
 				];
-				
+
 				// Update store (keep backward compatibility by storing first classification)
 				if (scopusClassifications.length > 0) {
 					$store.scopusArea = scopusClassifications[0].area;
 					$store.scopusSubArea = scopusClassifications[0].subArea;
 				}
-				
+
 				// Store all classifications (if your data model supports it)
-				// @ts-ignore
 				$store.scopusClassifications = scopusClassifications;
-				
+
 				// Reset form
 				newScopusArea = '';
 				newScopusSubArea = '';
@@ -217,11 +213,11 @@
 			}
 		}
 	}
-	
+
 	// Remove classification
 	function removeScopusClassification(index: number) {
 		scopusClassifications = scopusClassifications.filter((_, i) => i !== index);
-		
+
 		// Update store
 		if (scopusClassifications.length > 0) {
 			$store.scopusArea = scopusClassifications[0].area;
@@ -230,187 +226,201 @@
 			$store.scopusArea = '';
 			$store.scopusSubArea = '';
 		}
-		
-		// @ts-ignore
+
 		$store.scopusClassifications = scopusClassifications;
 	}
 
-		// ========== Material Suplementar - Arquivos ========== //
-		interface SupplementaryFileUpload {
-			id?: string;
-			file?: File;
-			title: string;
-			description?: string;
-			previewUrl?: string;
-			fileId?: string;
-			filename?: string;
-			fileSize?: number;
-			mimeType?: string;
-			isUploading?: boolean;
-			uploadError?: string;
+	// ========== Material Suplementar - Arquivos ========== //
+	interface SupplementaryFileUpload {
+		id?: string;
+		file?: File;
+		title: string;
+		description?: string;
+		previewUrl?: string;
+		fileId?: string;
+		filename?: string;
+		fileSize?: number;
+		mimeType?: string;
+		isUploading?: boolean;
+		uploadError?: string;
+	}
+
+	const MAX_TOTAL_SIZE = SUPPLEMENTARY_FILES_MAX_TOTAL_BYTES;
+
+	let supplementaryFiles = $state<SupplementaryFileUpload[]>(
+		inicialValue.supplementaryFiles ? [...inicialValue.supplementaryFiles] : []
+	);
+
+	let pendingSupplementaryFiles = $state<SupplementaryFileUpload[]>([]);
+
+	/** Keeps only uploaded files, in the shape the paper stores (no client-only fields). */
+	function toStoredSupplementaryFiles(files: SupplementaryFileUpload[]): SupplementaryFile[] {
+		return files
+			.filter((file) => Boolean(file.id && file.fileId && file.filename))
+			.map((file) => ({
+				id: file.id as string,
+				fileId: file.fileId as string,
+				filename: file.filename as string,
+				title: file.title,
+				description: file.description,
+				fileSize: file.fileSize ?? 0,
+				mimeType: file.mimeType ?? ''
+			}));
+	}
+	let supplementaryUploadError = $state('');
+	let isUploadingSupplementaryFiles = $state(false);
+
+	// Calculate current total size of uploaded files
+	const getCurrentUsedSize = () => {
+		return getSupplementaryFilesTotal([...supplementaryFiles, ...pendingSupplementaryFiles]);
+	};
+
+	const getAvailableSpace = () => {
+		return Math.max(0, MAX_TOTAL_SIZE - getCurrentUsedSize());
+	};
+
+	const getFormattedSize = (bytes: number) => {
+		return formatUploadBytes(bytes);
+	};
+
+	function getTitleFromFilename(filename: string): string {
+		const lastDotIndex = filename.lastIndexOf('.');
+		if (lastDotIndex <= 0) return filename;
+		return filename.substring(0, lastDotIndex);
+	}
+
+	function handleSupplementaryFileInputChange(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const files = Array.from(input.files || []);
+		if (files.length === 0) return;
+
+		const validFiles: SupplementaryFileUpload[] = [];
+		let oversizedCount = 0;
+		let projectedTotalSize = getCurrentUsedSize();
+
+		for (const file of files) {
+			if (projectedTotalSize + file.size > MAX_TOTAL_SIZE) {
+				oversizedCount += 1;
+				continue;
+			}
+
+			projectedTotalSize += file.size;
+			validFiles.push({
+				id: crypto.randomUUID(),
+				file,
+				title: getTitleFromFilename(file.name),
+				description: '',
+				filename: file.name,
+				fileSize: file.size,
+				mimeType: file.type || 'application/octet-stream'
+			});
 		}
 
-		const MAX_TOTAL_SIZE = SUPPLEMENTARY_FILES_MAX_TOTAL_BYTES;
-
-		let supplementaryFiles = $state<SupplementaryFileUpload[]>(
-			inicialValue.supplementaryFiles ? [...inicialValue.supplementaryFiles] : []
-		);
-
-		let pendingSupplementaryFiles = $state<SupplementaryFileUpload[]>([]);
-		let supplementaryUploadError = $state('');
-		let isUploadingSupplementaryFiles = $state(false);
-
-		// Calculate current total size of uploaded files
-		const getCurrentUsedSize = () => {
-			return getSupplementaryFilesTotal([...supplementaryFiles, ...pendingSupplementaryFiles]);
-		};
-
-		const getAvailableSpace = () => {
-			return Math.max(0, MAX_TOTAL_SIZE - getCurrentUsedSize());
-		};
-
-		const getFormattedSize = (bytes: number) => {
-			return formatUploadBytes(bytes);
-		};
-
-		function getTitleFromFilename(filename: string): string {
-			const lastDotIndex = filename.lastIndexOf('.');
-			if (lastDotIndex <= 0) return filename;
-			return filename.substring(0, lastDotIndex);
+		if (validFiles.length > 0) {
+			pendingSupplementaryFiles = [...pendingSupplementaryFiles, ...validFiles];
+			supplementaryUploadError = '';
 		}
 
-		function handleSupplementaryFileInputChange(event: Event) {
-			const input = event.currentTarget as HTMLInputElement;
-			const files = Array.from(input.files || []);
-			if (files.length === 0) return;
+		if (oversizedCount > 0) {
+			supplementaryUploadError = `Os arquivos suplementares excedem o limite total de ${SUPPLEMENTARY_FILES_TOTAL_LIMIT_LABEL}.`;
+		}
 
-			const validFiles: SupplementaryFileUpload[] = [];
-			let oversizedCount = 0;
-			let projectedTotalSize = getCurrentUsedSize();
+		// Allow selecting the same file again if needed
+		input.value = '';
+	}
 
-			for (const file of files) {
-				if (projectedTotalSize + file.size > MAX_TOTAL_SIZE) {
-					oversizedCount += 1;
-					continue;
+	function removePendingSupplementaryFile(index: number) {
+		pendingSupplementaryFiles = pendingSupplementaryFiles.filter((_, i) => i !== index);
+	}
+
+	async function uploadPendingSupplementaryFiles() {
+		if (pendingSupplementaryFiles.length === 0) {
+			supplementaryUploadError = 'Please select at least one file.';
+			return;
+		}
+
+		isUploadingSupplementaryFiles = true;
+		supplementaryUploadError = '';
+		const uploadedItems: SupplementaryFileUpload[] = [];
+
+		try {
+			const totalValidation = validateSupplementaryFilesTotal([
+				...supplementaryFiles,
+				...pendingSupplementaryFiles
+			]);
+			if (!totalValidation.ok) {
+				throw new Error(totalValidation.message);
+			}
+
+			for (const pendingFile of pendingSupplementaryFiles) {
+				if (!pendingFile.file) continue;
+
+				const formData = new FormData();
+				formData.append('file', pendingFile.file);
+				formData.append('paperId', inicialValue.id || '');
+				formData.append('uploadedBy', author?.id || '');
+
+				const response = await fetch('/api/supplementary-materials/upload', {
+					method: 'POST',
+					body: formData
+				});
+
+				if (!response.ok) {
+					let errorMessage = 'Upload failed';
+
+					// Handle different error status codes
+					if (response.status === 413) {
+						errorMessage = `File or total size exceeds the ${SUPPLEMENTARY_FILES_TOTAL_LIMIT_LABEL} limit`;
+					}
+
+					// Try to parse error response as JSON
+					try {
+						const errorData = await response.json();
+						errorMessage = errorData.message || errorMessage;
+					} catch {
+						// If not JSON, use the status text or default message
+						errorMessage = `${response.status}: ${response.statusText || errorMessage}`;
+					}
+
+					throw new Error(`${pendingFile.filename}: ${errorMessage}`);
 				}
 
-				projectedTotalSize += file.size;
-				validFiles.push({
-					id: crypto.randomUUID(),
-					file,
-					title: getTitleFromFilename(file.name),
-					description: '',
-					filename: file.name,
-					fileSize: file.size,
-					mimeType: file.type || 'application/octet-stream'
+				const uploadedData = await response.json();
+
+				uploadedItems.push({
+					id: uploadedData.id || crypto.randomUUID(),
+					fileId: uploadedData.fileId,
+					filename: uploadedData.filename,
+					fileSize: uploadedData.fileSize,
+					mimeType: uploadedData.mimeType,
+					title: pendingFile.title || getTitleFromFilename(uploadedData.filename),
+					description: pendingFile.description
 				});
 			}
 
-			if (validFiles.length > 0) {
-				pendingSupplementaryFiles = [...pendingSupplementaryFiles, ...validFiles];
-				supplementaryUploadError = '';
-			}
-
-			if (oversizedCount > 0) {
-				supplementaryUploadError = `Os arquivos suplementares excedem o limite total de ${SUPPLEMENTARY_FILES_TOTAL_LIMIT_LABEL}.`;
-			}
-
-			// Allow selecting the same file again if needed
-			input.value = '';
+			supplementaryFiles = [...supplementaryFiles, ...uploadedItems];
+			$store.supplementaryFiles = toStoredSupplementaryFiles(supplementaryFiles);
+			pendingSupplementaryFiles = [];
+		} catch (error) {
+			supplementaryUploadError = (error as Error).message;
+		} finally {
+			isUploadingSupplementaryFiles = false;
 		}
+	}
 
-		function removePendingSupplementaryFile(index: number) {
-			pendingSupplementaryFiles = pendingSupplementaryFiles.filter((_, i) => i !== index);
-		}
-
-		async function uploadPendingSupplementaryFiles() {
-			if (pendingSupplementaryFiles.length === 0) {
-				supplementaryUploadError = 'Please select at least one file.';
-				return;
-			}
-
-			isUploadingSupplementaryFiles = true;
-			supplementaryUploadError = '';
-			const uploadedItems: SupplementaryFileUpload[] = [];
-
-			try {
-				const totalValidation = validateSupplementaryFilesTotal([
-					...supplementaryFiles,
-					...pendingSupplementaryFiles
-				]);
-				if (!totalValidation.ok) {
-					throw new Error(totalValidation.message);
-				}
-
-				for (const pendingFile of pendingSupplementaryFiles) {
-					if (!pendingFile.file) continue;
-
-					const formData = new FormData();
-					formData.append('file', pendingFile.file);
-					formData.append('paperId', inicialValue.id || '');
-					formData.append('uploadedBy', author?.id || '');
-
-					const response = await fetch('/api/supplementary-materials/upload', {
-						method: 'POST',
-						body: formData
-					});
-
-					if (!response.ok) {
-						let errorMessage = 'Upload failed';
-						
-						// Handle different error status codes
-						if (response.status === 413) {
-							errorMessage = `File or total size exceeds the ${SUPPLEMENTARY_FILES_TOTAL_LIMIT_LABEL} limit`;
-						}
-						
-						// Try to parse error response as JSON
-						try {
-							const errorData = await response.json();
-							errorMessage = errorData.message || errorMessage;
-						} catch {
-							// If not JSON, use the status text or default message
-							errorMessage = `${response.status}: ${response.statusText || errorMessage}`;
-						}
-						
-						throw new Error(`${pendingFile.filename}: ${errorMessage}`);
-					}
-
-					const uploadedData = await response.json();
-
-					uploadedItems.push({
-						id: uploadedData.id || crypto.randomUUID(),
-						fileId: uploadedData.fileId,
-						filename: uploadedData.filename,
-						fileSize: uploadedData.fileSize,
-						mimeType: uploadedData.mimeType,
-						title: pendingFile.title || getTitleFromFilename(uploadedData.filename),
-						description: pendingFile.description
-					});
-				}
-
-				supplementaryFiles = [...supplementaryFiles, ...uploadedItems];
-				// @ts-ignore
-				$store.supplementaryFiles = supplementaryFiles;
-				pendingSupplementaryFiles = [];
-			} catch (error) {
-				supplementaryUploadError = (error as Error).message;
-			} finally {
-				isUploadingSupplementaryFiles = false;
-			}
-		}
-
-		function removeSupplementaryFile(index: number) {
-			supplementaryFiles = supplementaryFiles.filter((_, i) => i !== index);
-			// @ts-ignore
-			$store.supplementaryFiles = supplementaryFiles;
-		}
+	function removeSupplementaryFile(index: number) {
+		supplementaryFiles = supplementaryFiles.filter((_, i) => i !== index);
+		$store.supplementaryFiles = toStoredSupplementaryFiles(supplementaryFiles);
+	}
 
 	function getUsernameForAuthorValue(value: any): string {
 		if (!value) return '';
 		if (typeof value === 'object' && value.username) return String(value.username);
 
 		const id = typeof value === 'string' ? value : value.id || value._id;
-		const matchedAuthor = authorCatalogue.find((option: User) => option.id === id || option._id === id);
+		const matchedAuthor = authorCatalogue.find(
+			(option: User) => option.id === id || option._id === id
+		);
 		return matchedAuthor?.username || '';
 	}
 
@@ -429,7 +439,6 @@
 
 	let inputAuthor = $state('');
 	let inputAuthorList = $state(getInitialAuthorUsernames());
-	let selected = $state({ value: '' });
 	let content = $state(inicialValue.content || '');
 
 	// Title, abstract and keywords are derived from the uploaded document (DTH extraction)
@@ -495,7 +504,6 @@
 	function addPendingAuthor(entry: Omit<PendingAuthorForm, 'id'>) {
 		pendingAuthors = [...pendingAuthors, { ...entry, id: createAffiliationId() }];
 	}
-
 
 	/**
 	 * Author order, and how it is reordered.
@@ -578,10 +586,12 @@
 		affiliation: unknown,
 		fallbackId?: string
 	): PaperAuthorAffiliationSnapshot {
-		return normalizeAffiliationSnapshot(affiliation, fallbackId) ?? {
-			...createEmptyAffiliation(),
-			id: fallbackId || createAffiliationId()
-		};
+		return (
+			normalizeAffiliationSnapshot(affiliation, fallbackId) ?? {
+				...createEmptyAffiliation(),
+				id: fallbackId || createAffiliationId()
+			}
+		);
 	}
 
 	function buildLegacyAffiliation(selectedAuthor?: User): PaperAuthorAffiliationSnapshot[] {
@@ -606,7 +616,9 @@
 		if (!Array.isArray(authorRecord?.affiliations)) return [];
 
 		return authorRecord.affiliations
-			.map((affiliation, index) => normalizeAffiliationSnapshot(affiliation, `orcid-affiliation-${index + 1}`))
+			.map((affiliation, index) =>
+				normalizeAffiliationSnapshot(affiliation, `orcid-affiliation-${index + 1}`)
+			)
 			.filter((affiliation): affiliation is PaperAuthorAffiliationSnapshot => Boolean(affiliation));
 	}
 
@@ -618,7 +630,9 @@
 	function normalizeAffiliationEntry(entry: AuthorAffiliationForm): AuthorAffiliationForm {
 		const normalized = normalizeAuthorSnapshot(entry);
 		const affiliations = (normalized?.affiliations ?? entry.affiliations ?? [])
-			.map((affiliation, index) => normalizeAffiliationForm(affiliation, affiliation.id || `affiliation-${index + 1}`))
+			.map((affiliation, index) =>
+				normalizeAffiliationForm(affiliation, affiliation.id || `affiliation-${index + 1}`)
+			)
 			.filter((affiliation) => {
 				return Boolean(
 					affiliation.organization ||
@@ -639,7 +653,11 @@
 			email: normalized?.email || entry.email || '',
 			orcid: normalized?.orcid || entry.orcid || '',
 			department: firstAffiliation?.department || normalized?.department || '',
-			affiliation: firstAffiliation?.organization || firstAffiliation?.displayName || normalized?.affiliation || '',
+			affiliation:
+				firstAffiliation?.organization ||
+				firstAffiliation?.displayName ||
+				normalized?.affiliation ||
+				'',
 			affiliations,
 			isCorresponding: Boolean(entry.isCorresponding)
 		};
@@ -651,10 +669,9 @@
 		for (const username of usernames) {
 			const baseValues = getInitialAffiliationForUsername(username);
 			const previousValues = authorAffiliations[username];
-			const affiliations =
-				previousValues?.affiliations?.length
-					? previousValues.affiliations
-					: baseValues.affiliations;
+			const affiliations = previousValues?.affiliations?.length
+				? previousValues.affiliations
+				: baseValues.affiliations;
 			nextAffiliations[username] = {
 				...baseValues,
 				...previousValues,
@@ -722,12 +739,11 @@
 			.filter(Boolean)
 			.join(' ')
 			.trim();
-		const authorAffiliationList =
-			normalizedExisting?.affiliations?.length
-				? normalizedExisting.affiliations
-				: getAuthorOrcidAffiliations(selectedAuthor).length
-					? getAuthorOrcidAffiliations(selectedAuthor)
-					: buildLegacyAffiliation(selectedAuthor);
+		const authorAffiliationList = normalizedExisting?.affiliations?.length
+			? normalizedExisting.affiliations
+			: getAuthorOrcidAffiliations(selectedAuthor).length
+				? getAuthorOrcidAffiliations(selectedAuthor)
+				: buildLegacyAffiliation(selectedAuthor);
 		const firstAffiliation = authorAffiliationList[0];
 
 		return {
@@ -746,7 +762,11 @@
 					},
 					$store.correspondingAuthor
 				),
-			department: normalizedExisting?.department || firstAffiliation?.department || selectedAuthor?.position || '',
+			department:
+				normalizedExisting?.department ||
+				firstAffiliation?.department ||
+				selectedAuthor?.position ||
+				'',
 			affiliation:
 				normalizedExisting?.affiliation ||
 				firstAffiliation?.organization ||
@@ -961,7 +981,6 @@
 		return true;
 	}
 
-
 	// function onInputChipSelect(event: CustomEvent<AutocompleteOption<string>>): void {
 	// 	inputAuthor = event.detail.label;
 	// 	inputComponent.addChip(inputAuthor);
@@ -974,7 +993,7 @@
 		// inputSkillList = e.value
 	};
 
-	function onInvalidHandler(event: any): void {
+	function onInvalidHandler(): void {
 		// toastStore.trigger({
 		// 	message: `"${event.detail.input}" é um valor inválido. Por favor tente novamente!`,
 		// 	background: 'preset-filled-error-500'
@@ -985,12 +1004,9 @@
 		inputValue: string;
 	};
 
-
-
 	function isValidAuthor(value: ValidateArgs): boolean {
 		return authorCatalogue.some((option: User) => option.username === value.inputValue);
 	}
-
 
 	// async function uploadFile() {
 	// 	if (!pdfFile) {
@@ -1028,25 +1044,14 @@
 			.trim();
 	}
 
-	function isEffectivelyEmptyText(value: unknown): boolean {
-		if (value === null || value === undefined) return true;
-		const text = String(value)
-			.replace(/<[^>]*>/g, '')
-			.replace(/&nbsp;/g, ' ')
-			.trim();
-		return text.length === 0;
-	}
-
 	function parseKeywordsText(text: string): string[] {
-		const cleaned = text
-			.replace(/^\s*(keywords?|palavras[-\s]?chave)\s*[:\-]?\s*/i, '')
-			.trim();
+		const cleaned = text.replace(/^\s*(keywords?|palavras[-\s]?chave)\s*[:-]?\s*/i, '').trim();
 
 		if (!cleaned) return [];
 
 		const parts = cleaned
 			.split(/[,;|\u2022\u00b7]/)
-			.map((k) => k.trim().replace(/[\.;:]$/, ''))
+			.map((k) => k.trim().replace(/[.;:]$/, ''))
 			.filter((k) => k.length > 1 && k.length < 80);
 
 		if (parts.length < 2) return [];
@@ -1164,10 +1169,7 @@
 		}
 
 		const escapeHtml = (text: string): string =>
-			text
-				.replace(/&/g, '&amp;')
-				.replace(/</g, '&lt;')
-				.replace(/>/g, '&gt;');
+			text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 		const rendered = merged
 			.map((seg) => {
@@ -1197,7 +1199,8 @@
 
 		const parser = new DOMParser();
 		const doc = parser.parseFromString(html, 'text/html');
-		const blockedLabels = /^(abstract|resumo|keywords?|palavras[-\s]?chave|introduction|introdu[cç][aã]o|main)\s*:?$/i;
+		const blockedLabels =
+			/^(abstract|resumo|keywords?|palavras[-\s]?chave|introduction|introdu[cç][aã]o|main)\s*:?$/i;
 
 		const candidates = Array.from(doc.body.querySelectorAll('h1,h2,h3,h4,h5,h6,p,div,span'))
 			.map((el) => {
@@ -1210,8 +1213,8 @@
 			})
 			.map((item) => ({
 				...item,
-				text: item.text.replace(/^\s*(title|t[ií]tulo)\s*[:\-]\s*/i, '').trim(),
-				html: item.html.replace(/^\s*(?:<[^>]+>\s*)*(title|t[ií]tulo)\s*[:\-]\s*/i, '').trim()
+				text: item.text.replace(/^\s*(title|t[ií]tulo)\s*[:-]\s*/i, '').trim(),
+				html: item.html.replace(/^\s*(?:<[^>]+>\s*)*(title|t[ií]tulo)\s*[:-]\s*/i, '').trim()
 			}))
 			.filter((item) => item.text.length > 0)
 			.filter((item) => !blockedLabels.test(item.text));
@@ -1254,7 +1257,7 @@
 		if (sentenceBoundary >= 0) {
 			const titleEnd = sentenceBoundary + 1;
 			const afterBoundary = fullText.slice(titleEnd);
-			const leadingSpaces = (afterBoundary.match(/^\s+/)?.[0].length || 0);
+			const leadingSpaces = afterBoundary.match(/^\s+/)?.[0].length || 0;
 			const abstractStart = titleEnd + leadingSpaces;
 
 			const titleStartLoc = locate(0);
@@ -1310,7 +1313,8 @@
 	function extractTitleFromHtml(html: string): string {
 		if (!html) return '';
 
-		const titleHeadingRegex = /<h[1-6][^>]*>\s*(?:Title|TITLE|title|T[ií]tulo|T[IÍ]TULO)\s*<\/h[1-6]>/i;
+		const titleHeadingRegex =
+			/<h[1-6][^>]*>\s*(?:Title|TITLE|title|T[ií]tulo|T[IÍ]TULO)\s*<\/h[1-6]>/i;
 		const abstractHeadingRegex =
 			/<h[1-6][^>]*>\s*(?:Abstract|ABSTRACT|abstract|Resumo|RESUMO|resumo)\s*<\/h[1-6]>/i;
 		const paragraphRegex = /<p[^>]*>([\s\S]*?)<\/p>/gi;
@@ -1319,7 +1323,7 @@
 		const abstractHeadingMatch = abstractHeadingRegex.exec(html);
 
 		const labeledTitleMatch = html.match(
-			/<(?:h[1-6]|p|div|span)[^>]*>\s*(?:Title|T[ií]tulo)\s*[:\-]\s*([\s\S]*?)<\/(?:h[1-6]|p|div|span)>/i
+			/<(?:h[1-6]|p|div|span)[^>]*>\s*(?:Title|T[ií]tulo)\s*[:-]\s*([\s\S]*?)<\/(?:h[1-6]|p|div|span)>/i
 		);
 		if (labeledTitleMatch) {
 			const labeledTitle = cleanHtmlText(labeledTitleMatch[1]);
@@ -1367,9 +1371,7 @@
 
 		if (abstractHeadingMatch) {
 			const beforeAbstract = html.substring(0, abstractHeadingMatch.index);
-			const blocks = [
-				...beforeAbstract.matchAll(/<(?:h[1-6]|p)[^>]*>([\s\S]*?)<\/(?:h[1-6]|p)>/gi)
-			]
+			const blocks = [...beforeAbstract.matchAll(/<(?:h[1-6]|p)[^>]*>([\s\S]*?)<\/(?:h[1-6]|p)>/gi)]
 				.map((m) => cleanHtmlText(m[1]))
 				.filter((t) => t.length >= 3 && t.length <= 240)
 				.filter((t) => !/@/.test(t));
@@ -1394,7 +1396,9 @@
 			return firstParagraphs[0];
 		}
 
-		const genericBlocks = [...html.matchAll(/<(?:h[1-6]|p|div|span)[^>]*>([\s\S]*?)<\/(?:h[1-6]|p|div|span)>/gi)]
+		const genericBlocks = [
+			...html.matchAll(/<(?:h[1-6]|p|div|span)[^>]*>([\s\S]*?)<\/(?:h[1-6]|p|div|span)>/gi)
+		]
 			.map((m) => cleanHtmlText(m[1]))
 			.filter((t) => t.length >= 3 && t.length <= 240)
 			.filter((t) => !/@/.test(t))
@@ -1411,7 +1415,7 @@
 
 		const plainText = cleanHtmlText(html);
 		const candidateFromPlain = plainText
-			.split(/(?<=[\.\?!])\s+|\n+/)
+			.split(/(?<=[.?!])\s+|\n+/)
 			.map((t) => t.trim())
 			.find(
 				(t) =>
@@ -1432,7 +1436,8 @@
 		if (!html) return '';
 
 		// First try: use only the first paragraph after "Abstract/Resumo" heading.
-		const abstractHeadingRegex = /<h[1-6][^>]*>\s*(?:Abstract|ABSTRACT|abstract|Resumo|RESUMO|resumo)\s*<\/h[1-6]>/i;
+		const abstractHeadingRegex =
+			/<h[1-6][^>]*>\s*(?:Abstract|ABSTRACT|abstract|Resumo|RESUMO|resumo)\s*<\/h[1-6]>/i;
 		const abstractHeadingMatch = abstractHeadingRegex.exec(html);
 
 		if (abstractHeadingMatch) {
@@ -1482,7 +1487,9 @@
 	function extractKeywordsFromHtml(html: string): string[] {
 		if (!html) return [];
 
-		const genericTextBlocks = [...html.matchAll(/<(?:p|div|li|span)[^>]*>([\s\S]*?)<\/(?:p|div|li|span)>/gi)]
+		const genericTextBlocks = [
+			...html.matchAll(/<(?:p|div|li|span)[^>]*>([\s\S]*?)<\/(?:p|div|li|span)>/gi)
+		]
 			.map((m) => cleanHtmlText(m[1]))
 			.filter((t) => t.length > 0);
 
@@ -1518,8 +1525,7 @@
 			if (text.length > 0) paragraphs.push(text);
 		}
 
-		if (paragraphs.length < 1) {
-		} else {
+		if (paragraphs.length >= 1) {
 			for (let i = 0; i < Math.min(paragraphs.length, 5); i++) {
 				const parsed = parseKeywordsText(paragraphs[i]);
 				if (parsed.length > 0) {
@@ -1536,7 +1542,7 @@
 		}
 
 		keywordsParagraph = keywordsParagraph
-			.replace(/^\s*(keywords?|palavras-chave)\s*[:\-]?\s*/i, '')
+			.replace(/^\s*(keywords?|palavras-chave)\s*[:-]?\s*/i, '')
 			.trim();
 
 		const keywords = parseKeywordsText(keywordsParagraph);
@@ -1648,9 +1654,7 @@
 		}
 	}
 
-	async function hdlSaveDraft(
-		event?: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }
-	) {
+	async function hdlSaveDraft() {
 		if (isSavingPaper) return;
 
 		isSavingPaper = true;
@@ -1680,7 +1684,9 @@
 			// 	$store.pdfUrl = uploadResult.result;
 			// }
 			$store.pdfUrl = 'nope';
-			let coverImageIds = normalizePaperCoverIds(imageItems.filter((item) => item.id).map((item) => item.id));
+			let coverImageIds = normalizePaperCoverIds(
+				imageItems.filter((item) => item.id).map((item) => item.id)
+			);
 			const newCoverImage = imageItems.find((item) => item.file);
 			if (newCoverImage?.file) {
 				const formData = new FormData();
@@ -1736,7 +1742,7 @@
 		}
 	}
 
-	function hdlSubmit(event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
+	function hdlSubmit() {
 		if (isSavingPaper) return;
 
 		// Show confirmation modal instead of directly submitting
@@ -1777,7 +1783,6 @@
 	// function save() {
 	// 	// dispatch('savePaper', { store: $store });
 	// }
-
 
 	function generateDocxPreview(event: any) {
 		if (isMainDocumentBusy()) {
@@ -2064,25 +2069,39 @@
 			{/if}
 			<!-- Step 0: prepare the manuscript. Reuses the existing submission guide -->
 			<div class="mb-6 w-full">
-				<p class="text-xs font-semibold uppercase tracking-wide text-primary-700 dark:text-primary-300 mb-2">
+				<p
+					class="text-xs font-semibold uppercase tracking-wide text-primary-700 dark:text-primary-300 mb-2"
+				>
 					Step 0 &middot; Prepare your manuscript
 				</p>
-				<div class="mb-3 rounded-lg border border-surface-300 dark:border-surface-700 bg-surface-50 dark:bg-surface-800 p-4">
+				<div
+					class="mb-3 rounded-lg border border-surface-300 dark:border-surface-700 bg-surface-50 dark:bg-surface-800 p-4"
+				>
 					<p class="text-sm text-surface-700 dark:text-surface-300">
-						Prepare your manuscript using the official SciLedger template before you upload it.
-						The <strong>title, abstract and keywords are read from the document itself</strong> &mdash;
-						you do not type them here. Review the document first, and if any of those three come out
-						wrong, correct the original file and upload it again rather than editing them on this page.
-						Check the rendered preview before you continue.
+						Prepare your manuscript using the official SciLedger template before you upload it. The <strong
+							>title, abstract and keywords are read from the document itself</strong
+						> &mdash; you do not type them here. Review the document first, and if any of those three
+						come out wrong, correct the original file and upload it again rather than editing them on
+						this page. Check the rendered preview before you continue.
 					</p>
 					<div class="mt-3 flex flex-wrap gap-3 text-sm">
-						<a href="/paper-template.docx" download class="font-medium text-primary-700 underline hover:text-primary-800">
+						<a
+							href="/paper-template.docx"
+							download
+							class="font-medium text-primary-700 underline hover:text-primary-800"
+						>
 							Download the template (.docx)
 						</a>
-						<a href="/help/how-to-submit" class="font-medium text-primary-700 underline hover:text-primary-800">
+						<a
+							href="/help/how-to-submit"
+							class="font-medium text-primary-700 underline hover:text-primary-800"
+						>
 							How to submit
 						</a>
-						<a href="/help/support" class="font-medium text-primary-700 underline hover:text-primary-800">
+						<a
+							href="/help/support"
+							class="font-medium text-primary-700 underline hover:text-primary-800"
+						>
 							Contact support
 						</a>
 					</div>
@@ -2090,23 +2109,36 @@
 				<PaperSubmissionGuide />
 			</div>
 
-			<div class="mb-6 w-full bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg p-4">
-				<h2 class="text-xl font-bold text-primary-900 dark:text-primary-100 mb-2">Submit Your Paper</h2>
+			<div
+				class="mb-6 w-full bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg p-4"
+			>
+				<h2 class="text-xl font-bold text-primary-900 dark:text-primary-100 mb-2">
+					Submit Your Paper
+				</h2>
 				<p class="text-sm text-primary-800 dark:text-primary-200">
-					Fill out the form below to submit your paper for peer review. All fields marked with * are required.
-					You can save your progress as a draft at any time using the "Save Draft" button at the bottom of the page.
+					Fill out the form below to submit your paper for peer review. All fields marked with * are
+					required. You can save your progress as a draft at any time using the "Save Draft" button
+					at the bottom of the page.
 				</p>
 			</div>
 
-			<div class="mb-6 w-full bg-surface-50 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 rounded-lg p-4">
-				<p class="text-xs font-semibold uppercase tracking-wide text-primary-700 dark:text-primary-300 mb-2">
+			<div
+				class="mb-6 w-full bg-surface-50 dark:bg-surface-800 border border-surface-300 dark:border-surface-700 rounded-lg p-4"
+			>
+				<p
+					class="text-xs font-semibold uppercase tracking-wide text-primary-700 dark:text-primary-300 mb-2"
+				>
 					Step 1 &middot; Upload the manuscript
 				</p>
 				<h5 class="text-lg font-semibold mb-1">Upload Paper Document *</h5>
 				<p class="text-xs text-surface-600 dark:text-surface-400 mb-3">
-					Upload your paper in DOCX format first. Title, abstract, and keywords will be auto-filled when available. Maximum size: {MAIN_PAPER_FILE_LIMIT_LABEL}.
+					Upload your paper in DOCX format first. Title, abstract, and keywords will be auto-filled
+					when available. Maximum size: {MAIN_PAPER_FILE_LIMIT_LABEL}.
 				</p>
-				<div class:pointer-events-none={isMainDocumentBusy()} class:opacity-60={isMainDocumentBusy()}>
+				<div
+					class:pointer-events-none={isMainDocumentBusy()}
+					class:opacity-60={isMainDocumentBusy()}
+				>
 					<FileUpload
 						name="docx-files"
 						accept=".docx,.doc"
@@ -2128,27 +2160,37 @@
 					</FileUpload>
 				</div>
 				{#if mainDocumentStatusMessage}
-					<div class="mt-3 rounded-lg border border-primary-200 bg-primary-50 px-3 py-2 text-sm text-primary-800">
+					<div
+						class="mt-3 rounded-lg border border-primary-200 bg-primary-50 px-3 py-2 text-sm text-primary-800"
+					>
 						{mainDocumentStatusMessage}
 					</div>
 				{/if}
 				{#if mainDocumentUploadState === 'success' && docxFile}
-					<div class="mt-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
+					<div
+						class="mt-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800"
+					>
 						{docxFile.name} processed. Metadata and preview were updated from this document.
 					</div>
 				{/if}
 				{#if mainDocumentWarning}
-					<div class="mt-3 rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-800">
+					<div
+						class="mt-3 rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-800"
+					>
 						{mainDocumentWarning}
 					</div>
 				{/if}
 				{#if mainDocumentError}
-					<div class="mt-3 rounded-lg border border-error-200 bg-error-50 px-3 py-2 text-sm text-error-700">
+					<div
+						class="mt-3 rounded-lg border border-error-200 bg-error-50 px-3 py-2 text-sm text-error-700"
+					>
 						{mainDocumentError}
 					</div>
 				{/if}
 			</div>
-			<p class="text-xs font-semibold uppercase tracking-wide text-primary-700 dark:text-primary-300 mb-2">
+			<p
+				class="text-xs font-semibold uppercase tracking-wide text-primary-700 dark:text-primary-300 mb-2"
+			>
 				Step 2 &middot; Check what was extracted
 			</p>
 			<section class="mb-4 w-full" aria-labelledby="title-label">
@@ -2161,7 +2203,7 @@
 					class="w-full min-h-[80px] p-4 rounded-lg bg-surface-100 dark:bg-surface-900 text-lg font-semibold break-words"
 				>
 					{#if titleDisplayHtml}
-						{@html titleDisplayHtml}
+						<SafeHtml html={titleDisplayHtml} mode="inline" />
 					{:else}
 						<p class="text-sm font-normal italic text-surface-500">
 							Will be filled from the uploaded document.
@@ -2180,7 +2222,7 @@
 					class="w-full max-h-96 overflow-y-auto p-4 rounded-lg bg-surface-100 dark:bg-surface-900 break-words"
 				>
 					{#if abstractDisplayHtml}
-						{@html abstractDisplayHtml}
+						<SafeHtml html={abstractDisplayHtml} />
 					{:else}
 						<p class="text-sm italic text-surface-500">
 							Will be filled from the uploaded document.
@@ -2217,8 +2259,8 @@
 				<p id="preview-label" class="block mb-1 font-semibold">Paper preview</p>
 				{#if mainDocumentError}
 					<p class="text-xs text-error-700 mb-2">
-						The document could not be rendered. Correct the original file, upload it again and
-						check the preview below. If it still does not render, contact support.
+						The document could not be rendered. Correct the original file, upload it again and check
+						the preview below. If it still does not render, contact support.
 					</p>
 				{:else if isMainDocumentBusy()}
 					<p class="text-xs text-surface-600 dark:text-surface-400 mb-2">
@@ -2234,27 +2276,31 @@
 						document and upload it again.
 					</p>
 				{/if}
-			<div class="mb-8" id="docx">
-				<div class="border border-gray-300 p-4 h-[80vh] w-full overflow-auto">
-					{#if content}
-						<div
-							class="mt-4 text-surface-950 prose prose-m max-w-none [&>p]:text-lg [&>ol>li]:text-base [&>ol>li]:marker:text-primary-500 [&>*:first-child]:mb-7 [&>*:first-child]:border-b [&>*:first-child]:border-surface-200 [&>*:first-child]:pb-4 [&>*:first-child]:text-3xl [&>*:first-child]:font-bold [&>*:first-child]:leading-tight [&>*:first-child]:tracking-normal [&>*:first-child]:text-surface-950 [&>*:first-child]:break-words md:[&>*:first-child]:text-4xl paper-content paper-preview-content"
-						>
-							{@html content}
-						</div>
-					{:else if docxPreview}
-						<div class="mt-4 overflow-auto">
-							<p class="text-center text-green-500">DOCX file selected</p>
-							<!-- Note: Browsers cannot directly preview DOCX files -->
-							<p class="text-center text-gray-500 text-sm">Preview not available for DOCX files</p>
-						</div>
-					{:else}
-						<p class="text-center text-gray-500">No DOCX file selected</p>
-					{/if}
+				<div class="mb-8" id="docx">
+					<div class="border border-gray-300 p-4 h-[80vh] w-full overflow-auto">
+						{#if content}
+							<div
+								class="mt-4 text-surface-950 prose prose-m max-w-none [&>p]:text-lg [&>ol>li]:text-base [&>ol>li]:marker:text-primary-500 [&>*:first-child]:mb-7 [&>*:first-child]:border-b [&>*:first-child]:border-surface-200 [&>*:first-child]:pb-4 [&>*:first-child]:text-3xl [&>*:first-child]:font-bold [&>*:first-child]:leading-tight [&>*:first-child]:tracking-normal [&>*:first-child]:text-surface-950 [&>*:first-child]:break-words md:[&>*:first-child]:text-4xl paper-content paper-preview-content"
+							>
+								<SafeHtml html={content} />
+							</div>
+						{:else if docxPreview}
+							<div class="mt-4 overflow-auto">
+								<p class="text-center text-green-500">DOCX file selected</p>
+								<!-- Note: Browsers cannot directly preview DOCX files -->
+								<p class="text-center text-gray-500 text-sm">
+									Preview not available for DOCX files
+								</p>
+							</div>
+						{:else}
+							<p class="text-center text-gray-500">No DOCX file selected</p>
+						{/if}
+					</div>
 				</div>
-			</div>
 			</section>
-			<p class="text-xs font-semibold uppercase tracking-wide text-primary-700 dark:text-primary-300 mb-2">
+			<p
+				class="text-xs font-semibold uppercase tracking-wide text-primary-700 dark:text-primary-300 mb-2"
+			>
 				Step 3 &middot; Authors Information
 			</p>
 			<section id="authors" class="w-full flex flex-col gap-2">
@@ -2274,19 +2320,34 @@
 							<li
 								class="flex items-center gap-2 rounded-base border border-surface-300 dark:border-surface-600 bg-surface-100 dark:bg-surface-800 px-3 py-1"
 								class:opacity-40={draggingAuthorIndex === authorIndex}
-								class:ring-2={dropTargetIndex === authorIndex && draggingAuthorIndex !== authorIndex}
-								class:ring-primary-500={dropTargetIndex === authorIndex && draggingAuthorIndex !== authorIndex}
+								class:ring-2={dropTargetIndex === authorIndex &&
+									draggingAuthorIndex !== authorIndex}
+								class:ring-primary-500={dropTargetIndex === authorIndex &&
+									draggingAuthorIndex !== authorIndex}
 								draggable="true"
 								role="listitem"
 								aria-roledescription="Draggable author"
 								aria-label={`${username}, position ${authorIndex + 1} of ${inputAuthorList.length}`}
 								ondragstart={() => onAuthorDragStart(authorIndex)}
-								ondragover={(event) => { event.preventDefault(); dropTargetIndex = authorIndex; }}
-								ondragleave={() => { if (dropTargetIndex === authorIndex) dropTargetIndex = null; }}
-								ondrop={(event) => { event.preventDefault(); onAuthorDrop(authorIndex); }}
-								ondragend={() => { draggingAuthorIndex = null; dropTargetIndex = null; }}
+								ondragover={(event) => {
+									event.preventDefault();
+									dropTargetIndex = authorIndex;
+								}}
+								ondragleave={() => {
+									if (dropTargetIndex === authorIndex) dropTargetIndex = null;
+								}}
+								ondrop={(event) => {
+									event.preventDefault();
+									onAuthorDrop(authorIndex);
+								}}
+								ondragend={() => {
+									draggingAuthorIndex = null;
+									dropTargetIndex = null;
+								}}
 							>
-								<span class="cursor-grab select-none text-surface-400" aria-hidden="true">&#8942;&#8942;</span>
+								<span class="cursor-grab select-none text-surface-400" aria-hidden="true"
+									>&#8942;&#8942;</span
+								>
 								<span class="text-xs font-semibold text-surface-500">{authorIndex + 1}</span>
 								<span class="text-sm">{username}</span>
 								{#if authorIndex === 0}
@@ -2298,28 +2359,29 @@
 									class="text-surface-500 hover:text-surface-900 disabled:opacity-30"
 									disabled={authorIndex === 0}
 									aria-label={`Move ${username} earlier`}
-									onclick={() => moveAuthor(authorIndex, authorIndex - 1)}
-								>&larr;</button>
+									onclick={() => moveAuthor(authorIndex, authorIndex - 1)}>&larr;</button
+								>
 								<button
 									type="button"
 									class="text-surface-500 hover:text-surface-900 disabled:opacity-30"
 									disabled={authorIndex === inputAuthorList.length - 1}
 									aria-label={`Move ${username} later`}
-									onclick={() => moveAuthor(authorIndex, authorIndex + 1)}
-								>&rarr;</button>
+									onclick={() => moveAuthor(authorIndex, authorIndex + 1)}>&rarr;</button
+								>
 								<button
 									type="button"
 									class="text-surface-500 hover:text-error-500"
 									aria-label={`Remove ${username}`}
-									onclick={() => removeAuthor(authorIndex)}
-								>&times;</button>
+									onclick={() => removeAuthor(authorIndex)}>&times;</button
+								>
 							</li>
 						{/each}
 					</ul>
 				{/if}
 
 				<p class="text-xs text-surface-600 dark:text-surface-400 mb-2">
-					Add all authors of this paper. Type the username and select it from the list below, or use the ORCID search to find and add co-authors.
+					Add all authors of this paper. Type the username and select it from the list below, or use
+					the ORCID search to find and add co-authors.
 				</p>
 				<TagsInput
 					base="grid !h-auto "
@@ -2349,8 +2411,6 @@
 						emptyState="Author not found."
 						regionEmpty="Não sei o que faz!!!!"
 						onSelect={(option) => {
-							selected = option.username;
-
 							inputAuthorList = [...inputAuthorList, option.username];
 							syncAuthorAffiliationsForUsernames(inputAuthorList);
 						}}
@@ -2360,7 +2420,9 @@
 
 			<section id="affiliations" class="mb-4 w-full">
 				<div class="bg-surface-50 dark:bg-surface-800 rounded-lg p-4 border">
-					<h3 class="text-lg font-semibold mb-2 text-surface-900 dark:text-surface-100">Affiliations</h3>
+					<h3 class="text-lg font-semibold mb-2 text-surface-900 dark:text-surface-100">
+						Affiliations
+					</h3>
 					<p class="text-xs text-surface-600 dark:text-surface-400 mb-3">
 						The institutions available to this submission, gathered from the authors you selected.
 						Add any that are missing here, then assign them to each author below.
@@ -2368,86 +2430,110 @@
 
 					{#if inputAuthorList.length === 0}
 						<p class="text-sm text-surface-500">
-							Select the authors first — their existing affiliations are gathered here automatically.
+							Select the authors first — their existing affiliations are gathered here
+							automatically.
 						</p>
 					{:else}
 						{#if affiliationCatalogue.length === 0}
-							<p class="rounded-lg border border-dashed border-surface-300 p-3 text-sm text-surface-500 dark:border-surface-600">
+							<p
+								class="rounded-lg border border-dashed border-surface-300 p-3 text-sm text-surface-500 dark:border-surface-600"
+							>
 								No affiliation on file for these authors yet. Add the first one below.
 							</p>
 						{:else}
 							<ul class="mb-3 flex flex-wrap gap-1.5">
 								{#each affiliationCatalogue as entry (entry.key)}
-									<li class="inline-flex items-center gap-2 rounded-full border border-surface-300 bg-white px-3 py-1 text-xs text-surface-700 dark:border-surface-600 dark:bg-surface-900 dark:text-surface-200">
+									<li
+										class="inline-flex items-center gap-2 rounded-full border border-surface-300 bg-white px-3 py-1 text-xs text-surface-700 dark:border-surface-600 dark:bg-surface-900 dark:text-surface-200"
+									>
 										{entry.displayName}
 									</li>
 								{/each}
 							</ul>
 						{/if}
 
-						<div class="rounded-lg border border-surface-200 bg-white p-3 dark:border-surface-700 dark:bg-surface-900">
-							<p class="mb-2 text-xs font-semibold uppercase tracking-wide text-surface-500">Add affiliation</p>
+						<div
+							class="rounded-lg border border-surface-200 bg-white p-3 dark:border-surface-700 dark:bg-surface-900"
+						>
+							<p class="mb-2 text-xs font-semibold uppercase tracking-wide text-surface-500">
+								Add affiliation
+							</p>
 							<div class="grid grid-cols-1 gap-3 md:grid-cols-2">
-							<div>
-								<label for="new-affiliation-organization" class="mb-1 block text-xs font-medium text-surface-600 dark:text-surface-400">
-									Organization / Institution
-								</label>
-								<input
-									id="new-affiliation-organization"
-									type="text"
-									bind:value={newAffiliation.organization}
-									placeholder="Universidade Federal do Rio Grande do Norte"
-									class="w-full rounded-lg border border-surface-300 bg-white p-2 text-sm dark:border-surface-600 dark:bg-surface-900"
-								/>
-							</div>
-							<div>
-								<label for="new-affiliation-department" class="mb-1 block text-xs font-medium text-surface-600 dark:text-surface-400">
-									Department
-								</label>
-								<input
-									id="new-affiliation-department"
-									type="text"
-									bind:value={newAffiliation.department}
-									placeholder="Instituto Metrópole Digital"
-									class="w-full rounded-lg border border-surface-300 bg-white p-2 text-sm dark:border-surface-600 dark:bg-surface-900"
-								/>
-							</div>
-							<div>
-								<label for="new-affiliation-city" class="mb-1 block text-xs font-medium text-surface-600 dark:text-surface-400">
-									City
-								</label>
-								<input
-									id="new-affiliation-city"
-									type="text"
-									bind:value={newAffiliation.city}
-									placeholder="Natal"
-									class="w-full rounded-lg border border-surface-300 bg-white p-2 text-sm dark:border-surface-600 dark:bg-surface-900"
-								/>
-							</div>
-							<div>
-								<label for="new-affiliation-country" class="mb-1 block text-xs font-medium text-surface-600 dark:text-surface-400">
-									Country
-								</label>
-								<input
-									id="new-affiliation-country"
-									type="text"
-									bind:value={newAffiliation.country}
-									placeholder="Brasil"
-									class="w-full rounded-lg border border-surface-300 bg-white p-2 text-sm dark:border-surface-600 dark:bg-surface-900"
-								/>
-							</div>
-							<div>
-								<label for="new-affiliation-rorId" class="mb-1 block text-xs font-medium text-surface-600 dark:text-surface-400">
-									ROR ID
-								</label>
-								<input
-									id="new-affiliation-rorId"
-									type="text"
-									bind:value={newAffiliation.rorId}
-									placeholder="https://ror.org/..."
-									class="w-full rounded-lg border border-surface-300 bg-white p-2 text-sm dark:border-surface-600 dark:bg-surface-900"
-								/>
-							</div>
+								<div>
+									<label
+										for="new-affiliation-organization"
+										class="mb-1 block text-xs font-medium text-surface-600 dark:text-surface-400"
+									>
+										Organization / Institution
+									</label>
+									<input
+										id="new-affiliation-organization"
+										type="text"
+										bind:value={newAffiliation.organization}
+										placeholder="Universidade Federal do Rio Grande do Norte"
+										class="w-full rounded-lg border border-surface-300 bg-white p-2 text-sm dark:border-surface-600 dark:bg-surface-900"
+									/>
+								</div>
+								<div>
+									<label
+										for="new-affiliation-department"
+										class="mb-1 block text-xs font-medium text-surface-600 dark:text-surface-400"
+									>
+										Department
+									</label>
+									<input
+										id="new-affiliation-department"
+										type="text"
+										bind:value={newAffiliation.department}
+										placeholder="Instituto Metrópole Digital"
+										class="w-full rounded-lg border border-surface-300 bg-white p-2 text-sm dark:border-surface-600 dark:bg-surface-900"
+									/>
+								</div>
+								<div>
+									<label
+										for="new-affiliation-city"
+										class="mb-1 block text-xs font-medium text-surface-600 dark:text-surface-400"
+									>
+										City
+									</label>
+									<input
+										id="new-affiliation-city"
+										type="text"
+										bind:value={newAffiliation.city}
+										placeholder="Natal"
+										class="w-full rounded-lg border border-surface-300 bg-white p-2 text-sm dark:border-surface-600 dark:bg-surface-900"
+									/>
+								</div>
+								<div>
+									<label
+										for="new-affiliation-country"
+										class="mb-1 block text-xs font-medium text-surface-600 dark:text-surface-400"
+									>
+										Country
+									</label>
+									<input
+										id="new-affiliation-country"
+										type="text"
+										bind:value={newAffiliation.country}
+										placeholder="Brasil"
+										class="w-full rounded-lg border border-surface-300 bg-white p-2 text-sm dark:border-surface-600 dark:bg-surface-900"
+									/>
+								</div>
+								<div>
+									<label
+										for="new-affiliation-rorId"
+										class="mb-1 block text-xs font-medium text-surface-600 dark:text-surface-400"
+									>
+										ROR ID
+									</label>
+									<input
+										id="new-affiliation-rorId"
+										type="text"
+										bind:value={newAffiliation.rorId}
+										placeholder="https://ror.org/..."
+										class="w-full rounded-lg border border-surface-300 bg-white p-2 text-sm dark:border-surface-600 dark:bg-surface-900"
+									/>
+								</div>
 							</div>
 							<button
 								type="button"
@@ -2468,19 +2554,24 @@
 						Author Details
 					</h3>
 					<p class="text-xs text-surface-600 dark:text-surface-400 mb-3">
-						Define how each author should appear in the paper, including the corresponding author and paper-specific affiliations.
+						Define how each author should appear in the paper, including the corresponding author
+						and paper-specific affiliations.
 					</p>
 
 					{#if inputAuthorList.length === 0}
-						<p class="text-sm text-surface-500">Add at least one author to fill affiliation details.</p>
+						<p class="text-sm text-surface-500">
+							Add at least one author to fill affiliation details.
+						</p>
 					{:else}
 						<div class="space-y-4">
-							{#each inputAuthorList as username, authorIndex (username)}
+							{#each inputAuthorList as username (username)}
 								{#if authorAffiliations[username]}
 									<div
 										class="rounded-lg border border-surface-300 dark:border-surface-600 bg-white dark:bg-surface-900 p-3"
 									>
-										<div class="mb-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+										<div
+											class="mb-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
+										>
 											<div>
 												<p class="text-sm font-semibold text-surface-800 dark:text-surface-100">
 													{authorAffiliations[username].name || username}
@@ -2498,7 +2589,9 @@
 												{/if}
 											</div>
 											<div class="flex flex-wrap items-center gap-2">
-												<label class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-surface-300 px-3 py-2 text-xs font-medium text-surface-700 hover:bg-surface-50 dark:border-surface-600 dark:text-surface-200 dark:hover:bg-surface-800">
+												<label
+													class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-surface-300 px-3 py-2 text-xs font-medium text-surface-700 hover:bg-surface-50 dark:border-surface-600 dark:text-surface-200 dark:hover:bg-surface-800"
+												>
 													<input
 														type="checkbox"
 														checked={authorAffiliations[username].isCorresponding}
@@ -2510,7 +2603,8 @@
 												</label>
 												{#if correspondingLimitReached(username)}
 													<span class="text-xs text-amber-700 dark:text-amber-300">
-														This paper already names {MAX_CORRESPONDING_AUTHORS} corresponding authors. Untick one to choose another.
+														This paper already names {MAX_CORRESPONDING_AUTHORS} corresponding authors.
+														Untick one to choose another.
 													</span>
 												{:else}
 													<span class="text-xs text-surface-500 dark:text-surface-400">
@@ -2521,27 +2615,40 @@
 										</div>
 
 										<div class="mt-4">
-											<p class="mb-2 text-xs font-semibold uppercase tracking-wide text-surface-500">Affiliation</p>
+											<p
+												class="mb-2 text-xs font-semibold uppercase tracking-wide text-surface-500"
+											>
+												Affiliation
+											</p>
 											{#if affiliationCatalogue.length === 0}
-												<p class="rounded-lg border border-dashed border-surface-300 p-3 text-sm text-surface-500 dark:border-surface-600">
-													The submission has no affiliations yet. Add one in <strong>Affiliations</strong> above,
-													then assign it here.
+												<p
+													class="rounded-lg border border-dashed border-surface-300 p-3 text-sm text-surface-500 dark:border-surface-600"
+												>
+													The submission has no affiliations yet. Add one in <strong
+														>Affiliations</strong
+													> above, then assign it here.
 												</p>
 											{:else}
 												<div class="space-y-2">
 													{#each Array(MAX_AFFILIATIONS_PER_AUTHOR) as _slot, slot (slot)}
 														{#if slotEnabled(username, slot)}
 															<div class="flex items-center gap-2">
-																<span class="w-7 shrink-0 text-xs font-semibold text-surface-500">{slot + 1}<sup>a</sup></span>
+																<span class="w-7 shrink-0 text-xs font-semibold text-surface-500"
+																	>{slot + 1}<sup>a</sup></span
+																>
 																<select
 																	aria-label={`Affiliation ${slot + 1} for ${username}`}
 																	value={slotKey(username, slot)}
-																	onchange={(event) => setAffiliationSlot(username, slot, event.currentTarget.value)}
+																	onchange={(event) =>
+																		setAffiliationSlot(username, slot, event.currentTarget.value)}
 																	class="w-full rounded-lg border border-surface-300 bg-white p-2 text-sm dark:border-surface-600 dark:bg-surface-900"
 																>
 																	<option value="">— not set —</option>
 																	{#each affiliationCatalogue as entry (entry.key)}
-																		<option value={entry.key} disabled={slotTaken(username, slot, entry.key)}>
+																		<option
+																			value={entry.key}
+																			disabled={slotTaken(username, slot, entry.key)}
+																		>
 																			{entry.displayName}
 																		</option>
 																	{/each}
@@ -2551,7 +2658,9 @@
 													{/each}
 												</div>
 												{#if affiliationLimitReached(username)}
-													<p class="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-100">
+													<p
+														class="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-100"
+													>
 														Limit reached: an author can use at most {MAX_AFFILIATIONS_PER_AUTHOR} affiliations.
 														Clear one to choose another.
 													</p>
@@ -2560,10 +2669,17 @@
 										</div>
 
 										<div class="mt-4">
-											<p class="mb-2 text-xs font-semibold uppercase tracking-wide text-surface-500">Author details</p>
+											<p
+												class="mb-2 text-xs font-semibold uppercase tracking-wide text-surface-500"
+											>
+												Author details
+											</p>
 											<div class="grid grid-cols-1 gap-3">
 												<div>
-													<label for={`author-display-name-${username}`} class="block text-xs font-medium text-surface-600 dark:text-surface-400 mb-1">
+													<label
+														for={`author-display-name-${username}`}
+														class="block text-xs font-medium text-surface-600 dark:text-surface-400 mb-1"
+													>
 														Display name
 													</label>
 													<input
@@ -2578,15 +2694,20 @@
 											{#if affiliationTags(username).length}
 												<div class="mt-3 flex flex-wrap gap-1.5">
 													{#each affiliationTags(username) as tag (tag.n)}
-														<span class="inline-flex items-center gap-1.5 rounded-full border border-surface-300 bg-surface-50 px-2.5 py-1 text-xs text-surface-700 dark:border-surface-600 dark:bg-surface-800 dark:text-surface-200">
-															<sup class="font-semibold text-primary-700 dark:text-primary-300">{tag.n}</sup>
+														<span
+															class="inline-flex items-center gap-1.5 rounded-full border border-surface-300 bg-surface-50 px-2.5 py-1 text-xs text-surface-700 dark:border-surface-600 dark:bg-surface-800 dark:text-surface-200"
+														>
+															<sup class="font-semibold text-primary-700 dark:text-primary-300"
+																>{tag.n}</sup
+															>
 															{tag.label}
 														</span>
 													{/each}
 												</div>
 											{:else}
 												<p class="mt-3 text-xs text-surface-500 dark:text-surface-400">
-													Affiliation tags appear here automatically once this author has an affiliation.
+													Affiliation tags appear here automatically once this author has an
+													affiliation.
 												</p>
 											{/if}
 										</div>
@@ -2600,193 +2721,192 @@
 
 			<!-- The two ways to name an author who has no account yet, side by side -->
 			<div class="mb-6 grid w-full gap-4 lg:grid-cols-2 lg:items-start">
-			<!-- Add an author by email, and the list of authors awaiting an invitation -->
-			<section class="mb-6 w-full">
-				<div class="bg-surface-50 dark:bg-surface-800 rounded-lg p-4 border">
-					<h3 class="text-lg font-semibold mb-3 text-surface-900 dark:text-surface-100">
-						Invite an author by email
-					</h3>
-					<p class="text-xs text-surface-600 dark:text-surface-400 mb-3">
-						For an author with no SciLedger account and no ORCID record. They are invited
-						<strong>only after you save the draft</strong>.
-					</p>
+				<!-- Add an author by email, and the list of authors awaiting an invitation -->
+				<section class="mb-6 w-full">
+					<div class="bg-surface-50 dark:bg-surface-800 rounded-lg p-4 border">
+						<h3 class="text-lg font-semibold mb-3 text-surface-900 dark:text-surface-100">
+							Invite an author by email
+						</h3>
+						<p class="text-xs text-surface-600 dark:text-surface-400 mb-3">
+							For an author with no SciLedger account and no ORCID record. They are invited
+							<strong>only after you save the draft</strong>.
+						</p>
 
-					<div class="grid gap-2 sm:grid-cols-[1fr_1fr_1.5fr_auto] sm:items-end">
-						<div>
-							<label for="pending-author-first" class="block mb-1 text-sm font-medium">
-								First name
-							</label>
-							<input
-								id="pending-author-first"
-								type="text"
-								bind:value={pendingAuthorFirstName}
-								class="input w-full"
-								placeholder="Ada"
-							/>
-						</div>
-						<div>
-							<label for="pending-author-last" class="block mb-1 text-sm font-medium">
-								Last name
-							</label>
-							<input
-								id="pending-author-last"
-								type="text"
-								bind:value={pendingAuthorLastName}
-								class="input w-full"
-								placeholder="Lovelace"
-							/>
-						</div>
-						<div>
-							<label for="pending-author-email" class="block mb-1 text-sm font-medium">
-								Email
-							</label>
-							<input
-								id="pending-author-email"
-								type="email"
-								bind:value={pendingAuthorEmail}
-								class="input w-full"
-								placeholder="ada@university.edu"
-							/>
-						</div>
-						<button
-							type="button"
-							class="btn preset-filled-primary-500 whitespace-nowrap"
-							onclick={addPendingAuthorByEmail}
-						>
-							Add author
-						</button>
-					</div>
-
-					{#if pendingAuthorError}
-						<p class="mt-2 text-sm text-red-600 dark:text-red-400">{pendingAuthorError}</p>
-					{/if}
-
-					{#if pendingAuthors.length > 0}
-						<div class="mt-4 space-y-2">
-							<p class="text-sm font-medium text-surface-900 dark:text-surface-100">
-								Authors awaiting an invitation
-							</p>
-							<ul class="space-y-2">
-								{#each pendingAuthors as entry (entry.id)}
-									<li
-										class="flex items-center justify-between gap-3 rounded-md border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-900/20"
-									>
-										<div class="min-w-0">
-											<p class="truncate text-sm font-medium text-amber-900 dark:text-amber-200">
-												{pendingAuthorDisplayName(entry)}
-											</p>
-											<p class="truncate text-xs text-amber-800 dark:text-amber-300">
-												{entry.email}{entry.orcid ? ` · ORCID ${entry.orcid}` : ''}
-											</p>
-											<p class="text-xs text-amber-800 dark:text-amber-300">
-												{#if entry.inviteSentAt}
-													Invitation sent
-												{:else}
-													Will be invited when you save this draft
-												{/if}
-											</p>
-										</div>
-										<button
-											type="button"
-											class="btn btn-sm preset-tonal whitespace-nowrap"
-											onclick={() => removePendingAuthor(entry.id)}
-										>
-											Remove
-										</button>
-									</li>
-								{/each}
-							</ul>
-						</div>
-					{/if}
-				</div>
-			</section>
-
-			<!-- ORCID Search Section -->
-			<section class="mb-6 w-full">
-				<div class="bg-surface-50 dark:bg-surface-800 rounded-lg p-4 border">
-					<h3 class="text-lg font-semibold mb-3 text-surface-900 dark:text-surface-100">
-						ORCID Profile Search & Add Co-authors
-					</h3>
-					<p class="text-xs text-surface-600 dark:text-surface-400 mb-3">
-						Search for co-authors by their ORCID iD (e.g., 0000-0000-0000-0000). If they do not
-						have a SciLedger account yet, they are added to the list below and invited by email
-						<strong>after you save the draft</strong> &mdash; nothing is sent while you are still editing.
-					</p>
-
-					<div class="flex gap-2 mb-4">
-						<div class="flex-1">
-							<label for="orcid-input" class="block mb-1 text-sm font-medium"> ORCID ID </label>
-							<input
-								id="orcid-input"
-								type="text"
-								bind:value={orcidId}
-								placeholder="0000-0000-0000-0000"
-								class="w-full p-2 border border-surface-300 rounded-lg text-sm"
-								disabled={isSearchingOrcid}
-							/>
-						</div>
-						<div class="flex items-end gap-2">
+						<div class="grid gap-2 sm:grid-cols-[1fr_1fr_1.5fr_auto] sm:items-end">
+							<div>
+								<label for="pending-author-first" class="block mb-1 text-sm font-medium">
+									First name
+								</label>
+								<input
+									id="pending-author-first"
+									type="text"
+									bind:value={pendingAuthorFirstName}
+									class="input w-full"
+									placeholder="Ada"
+								/>
+							</div>
+							<div>
+								<label for="pending-author-last" class="block mb-1 text-sm font-medium">
+									Last name
+								</label>
+								<input
+									id="pending-author-last"
+									type="text"
+									bind:value={pendingAuthorLastName}
+									class="input w-full"
+									placeholder="Lovelace"
+								/>
+							</div>
+							<div>
+								<label for="pending-author-email" class="block mb-1 text-sm font-medium">
+									Email
+								</label>
+								<input
+									id="pending-author-email"
+									type="email"
+									bind:value={pendingAuthorEmail}
+									class="input w-full"
+									placeholder="ada@university.edu"
+								/>
+							</div>
 							<button
 								type="button"
-								onclick={searchOrcidProfile}
-								disabled={isSearchingOrcid || !orcidId.trim()}
-								class="bg-primary-500 hover:bg-primary-600 disabled:bg-surface-300 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+								class="btn preset-filled-primary-500 whitespace-nowrap"
+								onclick={addPendingAuthorByEmail}
 							>
-								{#if isSearchingOrcid}
-									Searching...
-								{:else}
-									Search
-								{/if}
+								Add author
 							</button>
+						</div>
 
-							{#if orcidProfile || orcidId}
+						{#if pendingAuthorError}
+							<p class="mt-2 text-sm text-red-600 dark:text-red-400">{pendingAuthorError}</p>
+						{/if}
+
+						{#if pendingAuthors.length > 0}
+							<div class="mt-4 space-y-2">
+								<p class="text-sm font-medium text-surface-900 dark:text-surface-100">
+									Authors awaiting an invitation
+								</p>
+								<ul class="space-y-2">
+									{#each pendingAuthors as entry (entry.id)}
+										<li
+											class="flex items-center justify-between gap-3 rounded-md border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-900/20"
+										>
+											<div class="min-w-0">
+												<p class="truncate text-sm font-medium text-amber-900 dark:text-amber-200">
+													{pendingAuthorDisplayName(entry)}
+												</p>
+												<p class="truncate text-xs text-amber-800 dark:text-amber-300">
+													{entry.email}{entry.orcid ? ` · ORCID ${entry.orcid}` : ''}
+												</p>
+												<p class="text-xs text-amber-800 dark:text-amber-300">
+													{#if entry.inviteSentAt}
+														Invitation sent
+													{:else}
+														Will be invited when you save this draft
+													{/if}
+												</p>
+											</div>
+											<button
+												type="button"
+												class="btn btn-sm preset-tonal whitespace-nowrap"
+												onclick={() => removePendingAuthor(entry.id)}
+											>
+												Remove
+											</button>
+										</li>
+									{/each}
+								</ul>
+							</div>
+						{/if}
+					</div>
+				</section>
+
+				<!-- ORCID Search Section -->
+				<section class="mb-6 w-full">
+					<div class="bg-surface-50 dark:bg-surface-800 rounded-lg p-4 border">
+						<h3 class="text-lg font-semibold mb-3 text-surface-900 dark:text-surface-100">
+							ORCID Profile Search & Add Co-authors
+						</h3>
+						<p class="text-xs text-surface-600 dark:text-surface-400 mb-3">
+							Search for co-authors by their ORCID iD (e.g., 0000-0000-0000-0000). If they do not
+							have a SciLedger account yet, they are added to the list below and invited by email
+							<strong>after you save the draft</strong> &mdash; nothing is sent while you are still editing.
+						</p>
+
+						<div class="flex gap-2 mb-4">
+							<div class="flex-1">
+								<label for="orcid-input" class="block mb-1 text-sm font-medium"> ORCID ID </label>
+								<input
+									id="orcid-input"
+									type="text"
+									bind:value={orcidId}
+									placeholder="0000-0000-0000-0000"
+									class="w-full p-2 border border-surface-300 rounded-lg text-sm"
+									disabled={isSearchingOrcid}
+								/>
+							</div>
+							<div class="flex items-end gap-2">
 								<button
 									type="button"
-									onclick={clearOrcidSearch}
-									disabled={isSearchingOrcid}
-									class="bg-surface-500 hover:bg-surface-600 disabled:bg-surface-300 text-white px-3 py-2 rounded-lg text-sm transition-colors"
+									onclick={searchOrcidProfile}
+									disabled={isSearchingOrcid || !orcidId.trim()}
+									class="bg-primary-500 hover:bg-primary-600 disabled:bg-surface-300 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
 								>
-									Clear
+									{#if isSearchingOrcid}
+										Searching...
+									{:else}
+										Search
+									{/if}
 								</button>
-							{/if}
+
+								{#if orcidProfile || orcidId}
+									<button
+										type="button"
+										onclick={clearOrcidSearch}
+										disabled={isSearchingOrcid}
+										class="bg-surface-500 hover:bg-surface-600 disabled:bg-surface-300 text-white px-3 py-2 rounded-lg text-sm transition-colors"
+									>
+										Clear
+									</button>
+								{/if}
+							</div>
 						</div>
+
+						{#if orcidError}
+							<div
+								class="mb-3 p-3 bg-error-100 border border-error-300 text-error-700 rounded-lg text-sm"
+							>
+								{orcidError}
+							</div>
+						{/if}
+
+						{#if isSearchingOrcid}
+							<div class="flex items-center justify-center py-8">
+								<div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-500"></div>
+								<span class="ml-2 text-sm text-surface-600">Searching ORCID profile...</span>
+							</div>
+						{/if}
+
+						{#if orcidProfile}
+							<div class="mt-4">
+								<h4 class="text-md font-medium mb-2 text-surface-800 dark:text-surface-200">
+									Found Profile:
+								</h4>
+								<OrcidProfile
+									profile={orcidProfile}
+									showAddButton={true}
+									canSelect={true}
+									isSelected={selectedOrcidProfile}
+									isAdding={isAddingOrcidUser}
+									on:select={handleOrcidSelection}
+									on:addAsCoauthor={addOrcidAsCoauthor}
+								/>
+							</div>
+						{/if}
 					</div>
-
-					{#if orcidError}
-						<div
-							class="mb-3 p-3 bg-error-100 border border-error-300 text-error-700 rounded-lg text-sm"
-						>
-							{orcidError}
-						</div>
-					{/if}
-
-					{#if isSearchingOrcid}
-						<div class="flex items-center justify-center py-8">
-							<div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-500"></div>
-							<span class="ml-2 text-sm text-surface-600">Searching ORCID profile...</span>
-						</div>
-					{/if}
-
-					{#if orcidProfile}
-						<div class="mt-4">
-							<h4 class="text-md font-medium mb-2 text-surface-800 dark:text-surface-200">
-								Found Profile:
-							</h4>
-							<OrcidProfile
-								profile={orcidProfile}
-								showAddButton={true}
-								canSelect={true}
-								isSelected={selectedOrcidProfile}
-								isAdding={isAddingOrcidUser}
-								on:select={handleOrcidSelection}
-								on:addAsCoauthor={addOrcidAsCoauthor}
-							/>
-						</div>
-					{/if}
-				</div>
-			</section>
+				</section>
 			</div>
-
 
 			<!-- Current Author Profile (if no ORCID search) -->
 			<!-- {#if !orcidProfile}
@@ -2812,9 +2932,10 @@
 						Scopus Subject Classification *
 					</h3>
 					<p class="text-xs text-surface-600 dark:text-surface-400 mb-3">
-						Add one or more subject classifications that best match your paper's content. You can add multiple areas if your paper is interdisciplinary.
+						Add one or more subject classifications that best match your paper's content. You can
+						add multiple areas if your paper is interdisciplinary.
 					</p>
-					
+
 					<!-- Display added classifications -->
 					{#if scopusClassifications.length > 0}
 						<div class="mb-4 space-y-2">
@@ -2823,7 +2944,9 @@
 							</div>
 							<div class="flex flex-wrap gap-2">
 								{#each scopusClassifications as classification, index}
-									<div class="flex items-center gap-2 bg-primary-100 dark:bg-primary-900/30 border border-primary-300 dark:border-primary-700 rounded-lg px-3 py-2 group hover:bg-primary-200 dark:hover:bg-primary-900/50 transition-colors">
+									<div
+										class="flex items-center gap-2 bg-primary-100 dark:bg-primary-900/30 border border-primary-300 dark:border-primary-700 rounded-lg px-3 py-2 group hover:bg-primary-200 dark:hover:bg-primary-900/50 transition-colors"
+									>
 										<div class="flex flex-col">
 											<span class="text-sm font-semibold text-primary-900 dark:text-primary-100">
 												{classification.area}
@@ -2839,8 +2962,17 @@
 											title="Remove classification"
 											aria-label="Remove classification"
 										>
-											<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-												<path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+											<svg
+												xmlns="http://www.w3.org/2000/svg"
+												class="h-5 w-5"
+												viewBox="0 0 20 20"
+												fill="currentColor"
+											>
+												<path
+													fill-rule="evenodd"
+													d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+													clip-rule="evenodd"
+												/>
 											</svg>
 										</button>
 									</div>
@@ -2848,16 +2980,21 @@
 							</div>
 						</div>
 					{/if}
-					
+
 					<!-- Form to add new classification -->
-					<div class="bg-white dark:bg-surface-900 rounded-lg p-3 border border-surface-300 dark:border-surface-700">
+					<div
+						class="bg-white dark:bg-surface-900 rounded-lg p-3 border border-surface-300 dark:border-surface-700"
+					>
 						<div class="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-2">
 							Add New Classification:
 						</div>
 						<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
 							<!-- Scopus Area -->
 							<div>
-								<label for="new-scopus-area" class="block mb-1 text-xs font-medium text-surface-600 dark:text-surface-400">
+								<label
+									for="new-scopus-area"
+									class="block mb-1 text-xs font-medium text-surface-600 dark:text-surface-400"
+								>
 									Subject Area
 								</label>
 								<select
@@ -2875,7 +3012,10 @@
 
 							<!-- Scopus Sub-Area -->
 							<div>
-								<label for="new-scopus-subarea" class="block mb-1 text-xs font-medium text-surface-600 dark:text-surface-400">
+								<label
+									for="new-scopus-subarea"
+									class="block mb-1 text-xs font-medium text-surface-600 dark:text-surface-400"
+								>
 									Subject Sub-Area
 								</label>
 								<select
@@ -2893,22 +3033,32 @@
 								</select>
 							</div>
 						</div>
-						
+
 						<button
 							type="button"
 							onclick={addScopusClassification}
 							disabled={!newScopusArea || !newScopusSubArea}
 							class="w-full bg-primary-500 hover:bg-primary-600 disabled:bg-surface-300 dark:disabled:bg-surface-700 disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2"
 						>
-							<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-								<path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								class="h-5 w-5"
+								viewBox="0 0 20 20"
+								fill="currentColor"
+							>
+								<path
+									fill-rule="evenodd"
+									d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+									clip-rule="evenodd"
+								/>
 							</svg>
 							Add Classification
 						</button>
 					</div>
 
 					<p class="mt-3 text-xs text-surface-600 dark:text-surface-400">
-						💡 Tip: You can add multiple classifications if your paper spans different subject areas.
+						💡 Tip: You can add multiple classifications if your paper spans different subject
+						areas.
 					</p>
 				</div>
 			</section>
@@ -2920,7 +3070,9 @@
 			</section>
 
 			<!-- Supplementary Files Section -->
-			<section class="w-full bg-white/95 dark:bg-surface-900/95 backdrop-blur-sm border border-surface-200/80 dark:border-surface-700 rounded-2xl p-5 mb-6 shadow-[0_10px_35px_-20px_rgba(0,0,0,0.45)]">
+			<section
+				class="w-full bg-white/95 dark:bg-surface-900/95 backdrop-blur-sm border border-surface-200/80 dark:border-surface-700 rounded-2xl p-5 mb-6 shadow-[0_10px_35px_-20px_rgba(0,0,0,0.45)]"
+			>
 				<div class="mb-4 pb-4 border-b border-surface-200 dark:border-surface-700">
 					<h3 class="text-xl font-semibold text-surface-900 dark:text-surface-100 tracking-tight">
 						Supplementary Files (max {SUPPLEMENTARY_FILES_TOTAL_LIMIT_LABEL} total)
@@ -2937,16 +3089,29 @@
 						</div>
 						<div class="space-y-3">
 							{#each supplementaryFiles as file, index}
-								<div class="bg-gradient-to-r from-surface-50 to-white dark:from-surface-800 dark:to-surface-800/80 border border-surface-200 dark:border-surface-700 rounded-xl p-4 group hover:border-primary-300 dark:hover:border-primary-600 hover:shadow-md transition-all duration-200">
+								<div
+									class="bg-gradient-to-r from-surface-50 to-white dark:from-surface-800 dark:to-surface-800/80 border border-surface-200 dark:border-surface-700 rounded-xl p-4 group hover:border-primary-300 dark:hover:border-primary-600 hover:shadow-md transition-all duration-200"
+								>
 									<div class="flex justify-between items-start mb-2">
 										<div class="flex-1">
 											<div class="flex items-center gap-2 mb-1">
-												<div class="w-6 h-6 rounded-md border border-surface-300 dark:border-surface-600 bg-white dark:bg-surface-900 text-surface-700 dark:text-surface-300 flex items-center justify-center">
-													<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-														<path d="M8 16.5a1 1 0 11-2 0 1 1 0 012 0zM15 7a2 2 0 11-4 0 2 2 0 014 0zM16.824 15.80a2 2 0 00-1.02-1.496c.726-.447 1.596-.481 2.831-.919C19.884 12.846 20 12.469 20 12a2 2 0 00-2-2h-2.172a2 2 0 00-1.414.586l-.828-.828A2.5 2.5 0 0013.586 9H15a1 1 0 100-2h-1.172a2.5 2.5 0 00-1.768.732l-.828-.828A2 2 0 009.172 8H7a2 2 0 00-2 2v4a2 2 0 002 2h5a2 2 0 001.824-1.2z" />
+												<div
+													class="w-6 h-6 rounded-md border border-surface-300 dark:border-surface-600 bg-white dark:bg-surface-900 text-surface-700 dark:text-surface-300 flex items-center justify-center"
+												>
+													<svg
+														xmlns="http://www.w3.org/2000/svg"
+														class="h-4 w-4"
+														viewBox="0 0 20 20"
+														fill="currentColor"
+													>
+														<path
+															d="M8 16.5a1 1 0 11-2 0 1 1 0 012 0zM15 7a2 2 0 11-4 0 2 2 0 014 0zM16.824 15.80a2 2 0 00-1.02-1.496c.726-.447 1.596-.481 2.831-.919C19.884 12.846 20 12.469 20 12a2 2 0 00-2-2h-2.172a2 2 0 00-1.414.586l-.828-.828A2.5 2.5 0 0013.586 9H15a1 1 0 100-2h-1.172a2.5 2.5 0 00-1.768.732l-.828-.828A2 2 0 009.172 8H7a2 2 0 00-2 2v4a2 2 0 002 2h5a2 2 0 001.824-1.2z"
+														/>
 													</svg>
 												</div>
-												<h4 class="font-semibold text-surface-900 dark:text-surface-100 tracking-tight flex-1 truncate">
+												<h4
+													class="font-semibold text-surface-900 dark:text-surface-100 tracking-tight flex-1 truncate"
+												>
 													{file.title}
 												</h4>
 											</div>
@@ -2954,7 +3119,9 @@
 												{file.filename} • {(file.fileSize! / 1024 / 1024).toFixed(2)}MB
 											</div>
 											{#if file.description}
-												<p class="text-sm text-surface-600 dark:text-surface-400 mt-2 leading-relaxed">
+												<p
+													class="text-sm text-surface-600 dark:text-surface-400 mt-2 leading-relaxed"
+												>
 													{file.description}
 												</p>
 											{/if}
@@ -2966,8 +3133,17 @@
 											title="Remove file"
 											aria-label="Remove file"
 										>
-											<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-												<path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+											<svg
+												xmlns="http://www.w3.org/2000/svg"
+												class="h-5 w-5"
+												viewBox="0 0 20 20"
+												fill="currentColor"
+											>
+												<path
+													fill-rule="evenodd"
+													d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+													clip-rule="evenodd"
+												/>
 											</svg>
 										</button>
 									</div>
@@ -2977,13 +3153,17 @@
 					</div>
 				{/if}
 
-				<div class="bg-gradient-to-b from-surface-50 to-white dark:from-surface-800 dark:to-surface-900 rounded-xl p-4 border border-surface-200 dark:border-surface-700">
+				<div
+					class="bg-gradient-to-b from-surface-50 to-white dark:from-surface-800 dark:to-surface-900 rounded-xl p-4 border border-surface-200 dark:border-surface-700"
+				>
 					<div class="block text-sm font-semibold text-surface-700 dark:text-surface-300 mb-3">
 						Add Supplementary Files
 					</div>
 
 					{#if supplementaryUploadError}
-						<div class="mb-3 p-3 bg-error-50 dark:bg-error-900/20 border border-error-200 dark:border-error-700 rounded-lg text-sm text-error-700 dark:text-error-300">
+						<div
+							class="mb-3 p-3 bg-error-50 dark:bg-error-900/20 border border-error-200 dark:border-error-700 rounded-lg text-sm text-error-700 dark:text-error-300"
+						>
 							{supplementaryUploadError}
 						</div>
 					{/if}
@@ -2991,13 +3171,15 @@
 					<!-- Storage Usage Indicator -->
 					<div class="mb-4 p-3 bg-surface-100 dark:bg-surface-800 rounded-lg">
 						<div class="flex items-center justify-between mb-2">
-							<span class="text-xs font-medium text-surface-600 dark:text-surface-400">Total Storage Used</span>
+							<span class="text-xs font-medium text-surface-600 dark:text-surface-400"
+								>Total Storage Used</span
+							>
 							<span class="text-xs font-semibold text-surface-700 dark:text-surface-300">
 								{getFormattedSize(getCurrentUsedSize())} / {SUPPLEMENTARY_FILES_TOTAL_LIMIT_LABEL}
 							</span>
 						</div>
 						<div class="w-full bg-surface-200 dark:bg-surface-700 rounded-full h-2">
-							<div 
+							<div
 								class="bg-gradient-to-r from-primary-500 to-primary-600 h-2 rounded-full transition-all duration-300"
 								style="width: {(getCurrentUsedSize() / MAX_TOTAL_SIZE) * 100}%"
 							></div>
@@ -3008,8 +3190,13 @@
 					</div>
 
 					<div class="grid grid-cols-1 gap-3">
-						<div class="border-2 border-dashed border-surface-300 dark:border-surface-600 rounded-lg p-6 hover:border-primary-400 dark:hover:border-primary-500 transition-colors">
-							<label for="supplementary-file-input" class="block mb-2 text-sm font-medium text-surface-700 dark:text-surface-300">
+						<div
+							class="border-2 border-dashed border-surface-300 dark:border-surface-600 rounded-lg p-6 hover:border-primary-400 dark:hover:border-primary-500 transition-colors"
+						>
+							<label
+								for="supplementary-file-input"
+								class="block mb-2 text-sm font-medium text-surface-700 dark:text-surface-300"
+							>
 								Select one or more files (any format, max {getFormattedSize(getAvailableSpace())})
 							</label>
 							<input
@@ -3023,16 +3210,24 @@
 						</div>
 
 						{#if pendingSupplementaryFiles.length > 0}
-							<div class="p-3 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-700 rounded-lg">
+							<div
+								class="p-3 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-700 rounded-lg"
+							>
 								<p class="text-sm font-medium text-primary-700 dark:text-primary-300 mb-2">
 									{pendingSupplementaryFiles.length} file(s) selected and ready for upload
 								</p>
 								<div class="space-y-2 max-h-48 overflow-auto">
 									{#each pendingSupplementaryFiles as pending, index}
-										<div class="flex items-center justify-between gap-2 text-xs bg-white dark:bg-surface-800 border border-primary-200 dark:border-primary-800 rounded-md p-2">
+										<div
+											class="flex items-center justify-between gap-2 text-xs bg-white dark:bg-surface-800 border border-primary-200 dark:border-primary-800 rounded-md p-2"
+										>
 											<div class="min-w-0">
-												<p class="font-medium text-surface-800 dark:text-surface-200 truncate">{pending.filename}</p>
-												<p class="text-surface-500 dark:text-surface-400">{(pending.fileSize! / 1024 / 1024).toFixed(2)}MB</p>
+												<p class="font-medium text-surface-800 dark:text-surface-200 truncate">
+													{pending.filename}
+												</p>
+												<p class="text-surface-500 dark:text-surface-400">
+													{(pending.fileSize! / 1024 / 1024).toFixed(2)}MB
+												</p>
 											</div>
 											<button
 												type="button"
@@ -3068,9 +3263,14 @@
 			</section>
 
 			<div class="mt-4">
-				<h5 class="text-lg font-semibold mb-1">Paper Cover Image <span class="text-primary-600 dark:text-primary-400">(Main/Featured)</span></h5>
+				<h5 class="text-lg font-semibold mb-1">
+					Paper Cover Image <span class="text-primary-600 dark:text-primary-400"
+						>(Main/Featured)</span
+					>
+				</h5>
 				<p class="text-xs text-surface-600 dark:text-surface-400 mb-3">
-					Upload one main image that will appear at the beginning of your article. Selecting a new image replaces the current cover. This field is optional.
+					Upload one main image that will appear at the beginning of your article. Selecting a new
+					image replaces the current cover. This field is optional.
 				</p>
 				<div class="grid grid-cols-2 gap-4">
 					<div class="border-2 border-dashed border-surface-300 rounded-lg p-4">
@@ -3161,7 +3361,6 @@
 						{#snippet iconFile()}<IconFile class="size-4" />{/snippet}
 						{#snippet iconFileRemove()}<IconRemove class="size-4" />{/snippet}
 					</FileUpload> -->
-
 				</div>
 			</div>
 		</section>
@@ -3197,9 +3396,8 @@
 				{/if}
 			</div>
 		</div> -->
-
 	</fieldset>
-	
+
 	<div class="flex justify-end gap-3 mt-6 pr-5">
 		<button
 			class="bg-primary-500 text-white rounded-lg px-4 py-2 disabled:cursor-not-allowed disabled:opacity-60"
@@ -3228,72 +3426,98 @@
 				onclick={cancelSubmit}
 				aria-label="Close confirmation modal"
 			></button>
-			<div class="relative z-10 flex min-h-full items-start justify-center p-4 py-8 sm:items-center">
-				<div class="flex max-h-[calc(100dvh-4rem)] w-full max-w-md flex-col overflow-hidden rounded-lg bg-white shadow-xl" role="dialog" aria-modal="true" aria-labelledby="submit-confirmation-title">
-				<div class="overflow-y-auto p-6">
-				<h2 id="submit-confirmation-title" class="text-2xl font-bold text-gray-900 mb-4">Confirm Submission</h2>
-				{#if submissionHub !== undefined}
-					<div class="mb-4"><SubmissionDestination hub={submissionHub} compact /></div>
-				{/if}
+			<div
+				class="relative z-10 flex min-h-full items-start justify-center p-4 py-8 sm:items-center"
+			>
+				<div
+					class="flex max-h-[calc(100dvh-4rem)] w-full max-w-md flex-col overflow-hidden rounded-lg bg-white shadow-xl"
+					role="dialog"
+					aria-modal="true"
+					aria-labelledby="submit-confirmation-title"
+				>
+					<div class="overflow-y-auto p-6">
+						<h2 id="submit-confirmation-title" class="text-2xl font-bold text-gray-900 mb-4">
+							Confirm Submission
+						</h2>
+						{#if submissionHub !== undefined}
+							<div class="mb-4"><SubmissionDestination hub={submissionHub} compact /></div>
+						{/if}
 
-				<div class="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-					<p class="text-yellow-800 font-semibold mb-2">Important: This action cannot be undone!</p>
-					<p class="text-gray-700">Once you submit your article for review, you will not be able to edit it until the review process is complete.</p>
-				</div>
+						<div class="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+							<p class="text-yellow-800 font-semibold mb-2">
+								Important: This action cannot be undone!
+							</p>
+							<p class="text-gray-700">
+								Once you submit your article for review, you will not be able to edit it until the
+								review process is complete.
+							</p>
+						</div>
 
-				<div class="mb-6">
-					<p class="text-gray-700 mb-3 font-semibold">Please verify the following before submitting:</p>
-					<ul class="list-disc list-inside space-y-1 text-gray-700 text-sm ml-2">
-						<li>All required information is complete and accurate</li>
-						<li>DOCX files are uploaded correctly</li>
-						<li>All authors and affiliations are correct</li>
-						<li>Keywords and subject areas are appropriate</li>
-						<li>Abstract accurately represents your work</li>
-					</ul>
-				</div>
+						<div class="mb-6">
+							<p class="text-gray-700 mb-3 font-semibold">
+								Please verify the following before submitting:
+							</p>
+							<ul class="list-disc list-inside space-y-1 text-gray-700 text-sm ml-2">
+								<li>All required information is complete and accurate</li>
+								<li>DOCX files are uploaded correctly</li>
+								<li>All authors and affiliations are correct</li>
+								<li>Keywords and subject areas are appropriate</li>
+								<li>Abstract accurately represents your work</li>
+							</ul>
+						</div>
 
-				<div class="mb-4">
-					<label class="flex items-start gap-2 cursor-pointer">
-						<input 
-							type="checkbox" 
-							bind:checked={confirmInformationAccurate}
-							class="mt-1 w-4 h-4 text-primary-500 rounded"
-						/>
-						<span class="text-sm text-gray-700">
-							I confirm that all information submitted in this article is accurate and truthful. I understand that submitting false or misleading information may result in rejection or retraction of the article.
-						</span>
-					</label>
-				</div>
+						<div class="mb-4">
+							<label class="flex items-start gap-2 cursor-pointer">
+								<input
+									type="checkbox"
+									bind:checked={confirmInformationAccurate}
+									class="mt-1 w-4 h-4 text-primary-500 rounded"
+								/>
+								<span class="text-sm text-gray-700">
+									I confirm that all information submitted in this article is accurate and truthful.
+									I understand that submitting false or misleading information may result in
+									rejection or retraction of the article.
+								</span>
+							</label>
+						</div>
 
-				<div class="mb-6">
-					<label class="flex items-start gap-2 cursor-pointer">
-						<input 
-							type="checkbox" 
-							bind:checked={confirmPoliciesAgreed}
-							class="mt-1 w-4 h-4 text-primary-500 rounded"
-						/>
-						<span class="text-sm text-gray-700">
-							I have read and agree to the <a href="/policies" target="_blank" class="text-primary-500 hover:text-primary-600 underline font-semibold">platform policies</a>, including publishing ethics, data sharing, and conflict of interest guidelines.
-						</span>
-					</label>
-				</div>
-
-				</div>
-				<div class="flex flex-shrink-0 gap-3 justify-end border-t border-gray-200 bg-white p-4">
-					<button
-						class="px-4 py-2 text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300"
-						onclick={cancelSubmit}
-					>
-						Cancel
-					</button>
-					<button
-						class="px-4 py-2 text-white rounded-lg {(confirmInformationAccurate && confirmPoliciesAgreed && !isSavingPaper) ? 'bg-primary-500 hover:bg-primary-600' : 'bg-gray-400 cursor-not-allowed'}"
-						onclick={confirmSubmit}
-						disabled={!confirmInformationAccurate || !confirmPoliciesAgreed || isSavingPaper}
-					>
-						{isSavingPaper ? 'Submitting...' : 'Confirm & Submit'}
-					</button>
-				</div>
+						<div class="mb-6">
+							<label class="flex items-start gap-2 cursor-pointer">
+								<input
+									type="checkbox"
+									bind:checked={confirmPoliciesAgreed}
+									class="mt-1 w-4 h-4 text-primary-500 rounded"
+								/>
+								<span class="text-sm text-gray-700">
+									I have read and agree to the <a
+										href="/policies"
+										target="_blank"
+										class="text-primary-500 hover:text-primary-600 underline font-semibold"
+										>platform policies</a
+									>, including publishing ethics, data sharing, and conflict of interest guidelines.
+								</span>
+							</label>
+						</div>
+					</div>
+					<div class="flex flex-shrink-0 gap-3 justify-end border-t border-gray-200 bg-white p-4">
+						<button
+							class="px-4 py-2 text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300"
+							onclick={cancelSubmit}
+						>
+							Cancel
+						</button>
+						<button
+							class="px-4 py-2 text-white rounded-lg {confirmInformationAccurate &&
+							confirmPoliciesAgreed &&
+							!isSavingPaper
+								? 'bg-primary-500 hover:bg-primary-600'
+								: 'bg-gray-400 cursor-not-allowed'}"
+							onclick={confirmSubmit}
+							disabled={!confirmInformationAccurate || !confirmPoliciesAgreed || isSavingPaper}
+						>
+							{isSavingPaper ? 'Submitting...' : 'Confirm & Submit'}
+						</button>
+					</div>
 				</div>
 			</div>
 		</div>

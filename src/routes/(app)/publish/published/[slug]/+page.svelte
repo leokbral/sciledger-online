@@ -1,17 +1,19 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import PaperAuthorsSection from '$lib/components/Paper/PaperAuthorsSection.svelte';
 	import DownloadArticlePdf from '$lib/components/Paper/DownloadArticlePdf.svelte';
 	import SupplementaryMaterials from '$lib/components/SupplementaryMaterials.svelte';
 	import SupplementaryFiles from '$lib/components/SupplementaryFiles.svelte';
 	import type { PageData } from './$types';
 	import { onMount } from 'svelte';
- 	import { enhancePaperReferenceLinks } from '$lib/utils/paperHtmlPresentation';
+	import { enhancePaperReferenceLinks } from '$lib/utils/paperHtmlPresentation';
 
 	// Receber os dados do servidor
 	export let data: PageData;
 
 	// Filtrar apenas papers com status "published"
-	$: publishedPapers = data.paper && (data.paper as any).status === 'published' ? [data.paper as any] : [];
+	$: publishedPapers =
+		data.paper && (data.paper as any).status === 'published' ? [data.paper as any] : [];
 
 	onMount(() => {
 		enhancePaperReferenceLinks(document.body);
@@ -48,15 +50,22 @@
 			{/if}
 
 			<!-- Título do Paper -->
-			<h2 class="text-3xl font-semibold text-gray-800 mb-2">{@html paper.title}</h2>
+			<h2 class="text-3xl font-semibold text-gray-800 mb-2">
+				<SafeHtml html={paper.title} mode="inline" />
+			</h2>
 			{#if paper.doi}
 				<div class="text-sm text-primary-700 font-medium mb-3">
 					<span class="uppercase text-xs tracking-wide text-primary-500 mr-2">DOI</span>
-					<a class="hover:underline break-words" href={`https://doi.org/${paper.doi}`} target="_blank" rel="noreferrer">{paper.doi}</a>
+					<a
+						class="hover:underline break-words"
+						href={`https://doi.org/${paper.doi}`}
+						target="_blank"
+						rel="noreferrer">{paper.doi}</a
+					>
 				</div>
 			{/if}
 
-			<PaperAuthorsSection paper={paper} rootClass="mb-4" />
+			<PaperAuthorsSection {paper} rootClass="mb-4" />
 			<DownloadArticlePdf paperId={paper.id} status={paper.status} class="mb-4" />
 
 			<span class="text-xs">Published: {new Date(paper.createdAt).toDateString()}</span>
@@ -83,14 +92,14 @@
 			<!-- <p class="mt-4 text-gray-700">{paper.abstract}</p> -->
 
 			<div class="mt-4 text-surface-950 prose prose-m max-w-none [&>p]:text-lg paper-content">
-				{@html paper.abstract}
+				<SafeHtml html={paper.abstract} />
 			</div>
 
 			<!-- Corpo do Texto (Content) -->
 			<div
 				class="mt-4 text-surface-950 prose prose-m max-w-none [&>p]:text-lg [&>ol>li]:text-base [&>ol>li]:marker:text-primary-500 paper-content"
 			>
-				{@html paper.content}
+				<SafeHtml html={paper.content} />
 			</div>
 
 			<!-- Supplementary Materials Section -->
@@ -101,14 +110,14 @@
 			{/if}
 
 			<!-- Tags/Keywords -->
-						<!-- Supplementary Files Section -->
-						{#if paper.supplementaryFiles && paper.supplementaryFiles.length > 0}
-							<div class="mt-6">
-								<SupplementaryFiles files={paper.supplementaryFiles} allowDownload={true} />
-							</div>
-						{/if}
+			<!-- Supplementary Files Section -->
+			{#if paper.supplementaryFiles && paper.supplementaryFiles.length > 0}
+				<div class="mt-6">
+					<SupplementaryFiles files={paper.supplementaryFiles} allowDownload={true} />
+				</div>
+			{/if}
 
-						<!-- Tags/Keywords -->
+			<!-- Tags/Keywords -->
 			{#if paper.keywords && paper.keywords.length > 0}
 				<div class="mt-4 flex flex-wrap gap-2">
 					{#each paper.keywords as keyword}

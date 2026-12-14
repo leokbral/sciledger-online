@@ -16,17 +16,12 @@
 
 	let user = data.user; //userProfiles[1];
 	let averageReview: number = 10;
-	let selectedReviewers: string[] = [];
-	let tabSet: number = 0;
 	let maxBioLength = 1000;
 	let isEditing = $state(false);
 	let editedBio = $state(user?.bio);
 	let editedTitle = $state(user?.title);
 	let editedInstitution = $state(user?.institution);
 	let profilePictureUrl = user?.profilePictureUrl;
-	let imageSize = 100;
-	let imagePositionX = 0;
-	let imagePositionY = 0;
 
 	// Tabs configuration
 	let tabs = [
@@ -35,8 +30,8 @@
 		// { name: 'Contact Info', icon: 'material-symbols-light:rate-review-outline-rounded' }
 	];
 
-	let publications: Paper[] = [] //scientificArticles;
-	let interestAreas: string[] = [] //user?.interestAreas || ;
+	let publications: Paper[] = []; //scientificArticles;
+	let interestAreas: string[] = []; //user?.interestAreas || ;
 	let contactInfo = user?.email;
 
 	let tabsContent = [publications, interestAreas, contactInfo];

@@ -1,5 +1,6 @@
 import Papers from '$lib/db/models/Paper';
 import Users from '$lib/db/models/User';
+import { PUBLIC_USER_FIELDS } from '$lib/server/users/userProjection';
 import { redirect } from '@sveltejs/kit';
 import { start_mongo } from '$lib/db/mongooseConnection';
 
@@ -24,22 +25,22 @@ function sanitize<T>(obj: T): Sanitized<T> {
 	if (obj === null || obj === undefined) {
 		return obj as Sanitized<T>;
 	}
-	
+
 	if (Array.isArray(obj)) {
 		return obj.map((item) => sanitize(item)) as Sanitized<T>;
 	}
-	
+
 	if (obj && typeof obj === 'object') {
 		// Handle MongoDB ObjectId
 		if (obj.constructor?.name === 'ObjectId' && typeof (obj as ObjectId).toString === 'function') {
 			return (obj as ObjectId).toString() as Sanitized<T>;
 		}
-		
+
 		// Handle Date objects
 		if (obj instanceof Date) {
 			return obj.toISOString() as Sanitized<T>;
 		}
-		
+
 		// Handle regular objects
 		const clean: Record<string, unknown> = {};
 		for (const key in obj) {
@@ -50,7 +51,7 @@ function sanitize<T>(obj: T): Sanitized<T> {
 		}
 		return clean as Sanitized<T>;
 	}
-	
+
 	return obj as Sanitized<T>;
 }
 
@@ -69,9 +70,9 @@ export async function load({ locals }) {
 			}
 		}
 	})
-		.populate("authors")
-		.populate("mainAuthor")
-		.populate("coAuthors")
+		.populate('authors')
+		.populate('mainAuthor')
+		.populate('coAuthors')
 		.populate({
 			path: 'hubId',
 			match: { isLinkedToHub: true }
@@ -80,7 +81,7 @@ export async function load({ locals }) {
 		.lean()
 		.exec();
 
-	const usersDoc = await Users.find({}, {}).lean().exec();
+	const usersDoc = await Users.find({}, PUBLIC_USER_FIELDS).lean().exec();
 
 	// ✅ Retornar versão sanitizada
 	return {

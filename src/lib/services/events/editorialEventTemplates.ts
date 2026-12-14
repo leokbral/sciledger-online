@@ -22,6 +22,9 @@ type EditorialMetadata = {
 	daysRemaining?: number;
 	amount?: number;
 	currency?: string;
+	paidOutCents?: number;
+	paidPayoutCount?: number;
+	fullyRefunded?: boolean;
 	paymentStatus?: string;
 	failureReason?: string;
 	reason?: string;
@@ -895,6 +898,32 @@ registerEventEmailTemplate('payment.refunded', (context) => {
 		`Payment for "${paperTitle(context)}" was refunded${data.reason ? `: ${data.reason}` : ''}.`
 	);
 });
+
+// Refund policy breach (option A): sent to platform admins only.
+function refundAfterPayoutMessage(context: EventTemplateContext) {
+	const data = metadata(context);
+	const paidOut = amountLabel({ amount: data.paidOutCents, currency: data.currency });
+	const reviewers = data.paidPayoutCount === 1 ? '1 reviewer' : `${data.paidPayoutCount} reviewers`;
+	return (
+		`The payment for "${paperTitle(context)}" was ${data.fullyRefunded ? 'fully' : 'partially'} refunded ` +
+		`(${amountLabel(data)}) after ${reviewers} had already been paid (${paidOut}). ` +
+		'The refund policy does not allow refunds once a reviewer has been paid; the reviewer transfers were not reversed.'
+	);
+}
+
+registerEventNotificationTemplate('payment.refund_after_payout', (context) =>
+	notificationPayload(
+		context,
+		'Refund After Reviewer Payout',
+		refundAfterPayoutMessage(context),
+		'high',
+		'system'
+	)
+);
+
+registerEventEmailTemplate('payment.refund_after_payout', (context) =>
+	emailPayload(context, 'Refund After Reviewer Payout', refundAfterPayoutMessage(context))
+);
 
 registerEventNotificationTemplate('reviewer.payout.paid', (context) => {
 	const data = metadata(context);

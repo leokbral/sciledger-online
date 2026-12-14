@@ -19,11 +19,7 @@ function parseDate(value: unknown): Date | null {
 	return null;
 }
 
-function compactSegment(
-	value: string,
-	fallback: string,
-	transform: 'upper' | 'lower'
-): string {
+function compactSegment(value: string, fallback: string, transform: 'upper' | 'lower'): string {
 	const normalized = value
 		.normalize('NFKD')
 		.replace(/[\u0300-\u036f]/g, '')

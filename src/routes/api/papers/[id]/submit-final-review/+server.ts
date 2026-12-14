@@ -43,8 +43,8 @@ export const POST: RequestHandler = async ({ params, locals, request }) => {
 			}
 		});
 
-		return json({ 
-			success: true, 
+		return json({
+			success: true,
 			status: updatedPaper.status,
 			reviewRound: updatedPaper.reviewRound,
 			message: 'Paper submitted for second review round'

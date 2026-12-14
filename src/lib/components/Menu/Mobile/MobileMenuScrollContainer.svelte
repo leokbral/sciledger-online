@@ -13,7 +13,6 @@
 		});
 	};
 
-
 	interface Props {
 		selected: number;
 		menuContainer: HTMLDivElement;

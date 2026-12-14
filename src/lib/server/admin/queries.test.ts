@@ -173,11 +173,13 @@ beforeEach(() => {
 
 describe('listUsers', () => {
 	it('returns login dates separately from the registration date', async () => {
-		models.users.setRows([{
-			...USER_WITH_SECRETS,
-			firstLoginAt: new Date('2026-02-01T12:00:00Z'),
-			lastLoginAt: new Date('2026-10-02T12:00:00Z')
-		}]);
+		models.users.setRows([
+			{
+				...USER_WITH_SECRETS,
+				firstLoginAt: new Date('2026-02-01T12:00:00Z'),
+				lastLoginAt: new Date('2026-10-02T12:00:00Z')
+			}
+		]);
 		const { listUsers } = await import('./queries');
 		const result = await listUsers(pagination);
 		expect(result.items[0]).toMatchObject({
@@ -264,11 +266,13 @@ describe('listUsers', () => {
 
 describe('getUserDetail', () => {
 	it('includes the same login dates in the user detail', async () => {
-		models.users.setRows([{
-			...USER_WITH_SECRETS,
-			firstLoginAt: new Date('2026-02-01T12:00:00Z'),
-			lastLoginAt: new Date('2026-10-02T12:00:00Z')
-		}]);
+		models.users.setRows([
+			{
+				...USER_WITH_SECRETS,
+				firstLoginAt: new Date('2026-02-01T12:00:00Z'),
+				lastLoginAt: new Date('2026-10-02T12:00:00Z')
+			}
+		]);
 		const { getUserDetail } = await import('./queries');
 		const result = await getUserDetail('user-1');
 		expect(result).toMatchObject({
@@ -374,8 +378,9 @@ describe('listPapers', () => {
  */
 describe('declined papers', () => {
 	it('offers Declined in the filter list and does not offer the raw rejected status', async () => {
-		const { PAPER_STATUS_FILTERS, PAPER_STATUSES, DECLINED_PAPER_FILTER } =
-			await import('./queries');
+		const { PAPER_STATUS_FILTERS, PAPER_STATUSES, DECLINED_PAPER_FILTER } = await import(
+			'./queries'
+		);
 
 		expect(PAPER_STATUS_FILTERS).toContain(DECLINED_PAPER_FILTER);
 		expect(PAPER_STATUS_FILTERS).not.toContain('rejected');

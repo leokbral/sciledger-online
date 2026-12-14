@@ -17,6 +17,7 @@ import {
 	transitionPaperStatus
 } from '$lib/server/authorization/editorialTransitionService';
 import { getUserIdAliases } from '$lib/server/authorization/roleResolver';
+import { resolveSubmissionReviewRound } from '$lib/server/reviews/reviewRound';
 import { emitReviewSubmittedEvent } from '$lib/server/paperLifecycleEvents';
 import * as crypto from 'crypto';
 import { start_mongo } from '$lib/db/mongooseConnection';
@@ -321,8 +322,19 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			);
 		}
 
-		// Determinar a rodada baseada no paper.reviewRound ou no reviewRound enviado
-		let actualRound = reviewRound || paper.reviewRound || 1;
+		// The round comes from the stored paper; the client value is only checked for staleness.
+		const roundResolution = resolveSubmissionReviewRound(paper, reviewRound);
+		if (!roundResolution.ok) {
+			return json(
+				{
+					error: roundResolution.error,
+					code: roundResolution.code,
+					currentRound: roundResolution.currentRound
+				},
+				{ status: roundResolution.status }
+			);
+		}
+		const actualRound = roundResolution.round;
 
 		// Verificar se já existe uma revisão submetida nesta rodada
 		const existingReview = await Reviews.findOne({

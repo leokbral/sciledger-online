@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import type { Menuitem } from './types';
 
 	interface Props {
@@ -29,7 +30,7 @@
 			<h3 class="h3 capitalize" data-toc-ignore="">{items[selected].name}</h3>
 			<article>
 				<p>
-					{@html items[selected].description}
+					<SafeHtml html={items[selected].description} />
 				</p>
 			</article>
 		</section>

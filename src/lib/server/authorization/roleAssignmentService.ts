@@ -112,15 +112,13 @@ export async function assignHighestHubRole(
 		hubRoles.map((hubRole: any) => [String(hubRole.key), hubRole])
 	);
 
-	const coveringAssignment = activeAssignments.find(
-		(assignment: any) => {
-			const existingRoleKey = normalizeHubRoleKey(String(assignment.roleKey));
-			return (
-				existingRoleKey !== normalizedRoleKey &&
-				roleInheritsRole(existingRoleKey, normalizedRoleKey, rolesByKey)
-			);
-		}
-	);
+	const coveringAssignment = activeAssignments.find((assignment: any) => {
+		const existingRoleKey = normalizeHubRoleKey(String(assignment.roleKey));
+		return (
+			existingRoleKey !== normalizedRoleKey &&
+			roleInheritsRole(existingRoleKey, normalizedRoleKey, rolesByKey)
+		);
+	});
 
 	if (coveringAssignment) {
 		const coveringRoleKey = normalizeHubRoleKey(String(coveringAssignment.roleKey));
@@ -370,9 +368,7 @@ export async function revokeHubRoleAssignments(
 		query.roleKey = { $in: [...new Set(roleKeys)] };
 	}
 
-	const activeAssignments = await UserRoleAssignment.find(query)
-		.session(session)
-		.lean();
+	const activeAssignments = await UserRoleAssignment.find(query).session(session).lean();
 
 	if (activeAssignments.length === 0) {
 		return [];

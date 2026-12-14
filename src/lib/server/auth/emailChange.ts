@@ -59,7 +59,10 @@ export type PreparedEmailChange = {
  * its resend endpoint, and /complete-profile can never diverge on how a
  * pending email change is represented.
  */
-export function prepareEmailChange(normalizedNewEmail: string, now = new Date()): PreparedEmailChange {
+export function prepareEmailChange(
+	normalizedNewEmail: string,
+	now = new Date()
+): PreparedEmailChange {
 	const token = generateEmailChangeToken();
 
 	return {

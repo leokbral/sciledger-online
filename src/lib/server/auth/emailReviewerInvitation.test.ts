@@ -100,7 +100,9 @@ describe('findValidEmailReviewerInvitation', () => {
 			expiresAt: new Date('2020-01-01T00:00:00.000Z')
 		}));
 
-		expect(await findValidEmailReviewerInvitation('valid-token', 'ada@example.com', model)).toBeNull();
+		expect(
+			await findValidEmailReviewerInvitation('valid-token', 'ada@example.com', model)
+		).toBeNull();
 	});
 
 	it('returns null when the invitation was already used even if the email matches', async () => {
@@ -112,7 +114,9 @@ describe('findValidEmailReviewerInvitation', () => {
 			expiresAt: new Date('2099-01-01T00:00:00.000Z')
 		}));
 
-		expect(await findValidEmailReviewerInvitation('valid-token', 'ada@example.com', model)).toBeNull();
+		expect(
+			await findValidEmailReviewerInvitation('valid-token', 'ada@example.com', model)
+		).toBeNull();
 	});
 
 	it('returns null when the invitation email does not match the checked email', async () => {
@@ -124,7 +128,9 @@ describe('findValidEmailReviewerInvitation', () => {
 			expiresAt: new Date('2099-01-01T00:00:00.000Z')
 		}));
 
-		expect(await findValidEmailReviewerInvitation('valid-token', 'ada@example.com', model)).toBeNull();
+		expect(
+			await findValidEmailReviewerInvitation('valid-token', 'ada@example.com', model)
+		).toBeNull();
 	});
 
 	it('returns the invitation when the token is active and the email matches (case-insensitively)', async () => {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
@@ -275,7 +276,7 @@
 					<h2
 						class="paper-line-numbered-block paper-export-title text-xl font-semibold text-slate-900"
 					>
-						{@html (paper as any)?.title || ''}
+						<SafeHtml html={(paper as any)?.title || ''} mode="inline" />
 					</h2>
 					<div class="paper-line-number-exempt paper-export-badges mt-2 flex flex-wrap gap-2">
 						<span
@@ -307,7 +308,7 @@
 					<div
 						class="paper-line-numbered-block paper-export-abstract paper-content mt-2 prose max-w-none text-slate-800"
 					>
-						{@html (paper as any)?.abstract || ''}
+						<SafeHtml html={(paper as any)?.abstract || ''} />
 					</div>
 
 					<h3
@@ -318,7 +319,7 @@
 					<div
 						class="paper-line-numbered-block paper-export-content paper-content mt-2 prose max-w-none text-slate-800"
 					>
-						{@html (paper as any)?.content || ''}
+						<SafeHtml html={(paper as any)?.content || ''} />
 					</div>
 				</div>
 			</div>

@@ -13,13 +13,12 @@ function toSerializable<T>(value: T): T {
 }
 
 export async function load({ locals, params }) {
-
-    const user = locals.user;
-    if (!user) {
+	const user = locals.user;
+	if (!user) {
 		throw redirect(302, '/login');
 	}
-    
-    const fetchUser = async () => {
+
+	const fetchUser = async () => {
 		const user = await Users.findOne({ username: params.username }, { _id: 0 })
 			.populate('papers')
 			.lean()

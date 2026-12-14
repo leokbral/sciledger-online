@@ -1,5 +1,6 @@
 import Papers from '$lib/db/models/Paper';
 import Users from '$lib/db/models/User';
+import { PUBLIC_USER_FIELDS } from '$lib/server/users/userProjection';
 import { error, redirect } from '@sveltejs/kit';
 import { start_mongo } from '$lib/db/mongooseConnection';
 import { collectReusableAffiliations } from '$lib/utils/paperAuthorAffiliations';
@@ -26,22 +27,22 @@ function sanitize<T>(obj: T): Sanitized<T> {
 	if (obj === null || obj === undefined) {
 		return obj as Sanitized<T>;
 	}
-	
+
 	if (Array.isArray(obj)) {
 		return obj.map((item) => sanitize(item)) as Sanitized<T>;
 	}
-	
+
 	if (obj && typeof obj === 'object') {
 		// Handle MongoDB ObjectId
 		if (obj.constructor?.name === 'ObjectId' && typeof (obj as ObjectId).toString === 'function') {
 			return (obj as ObjectId).toString() as Sanitized<T>;
 		}
-		
+
 		// Handle Date objects
 		if (obj instanceof Date) {
 			return obj.toISOString() as Sanitized<T>;
 		}
-		
+
 		// Handle regular objects
 		const clean: Record<string, unknown> = {};
 		for (const key in obj) {
@@ -52,7 +53,7 @@ function sanitize<T>(obj: T): Sanitized<T> {
 		}
 		return clean as Sanitized<T>;
 	}
-	
+
 	return obj as Sanitized<T>;
 }
 
@@ -64,7 +65,10 @@ function sanitize<T>(obj: T): Sanitized<T> {
 async function loadKnownAffiliations(userId: string) {
 	if (!userId) return [];
 
-	const papers = await Papers.find({ 'authorAffiliations.userId': userId }, { authorAffiliations: 1 })
+	const papers = await Papers.find(
+		{ 'authorAffiliations.userId': userId },
+		{ authorAffiliations: 1 }
+	)
 		.sort({ updatedAt: -1 })
 		.limit(50)
 		.lean()
@@ -85,9 +89,9 @@ export async function load({ locals, params }) {
 	await start_mongo();
 
 	const paperDoc = await Papers.findOne({ id: params.slug }, {})
-		.populate("authors")
-		.populate("mainAuthor")
-		.populate("coAuthors")
+		.populate('authors')
+		.populate('mainAuthor')
+		.populate('coAuthors')
 		.lean()
 		.exec();
 
@@ -95,7 +99,7 @@ export async function load({ locals, params }) {
 		throw error(404, 'Paper not found');
 	}
 
-	const usersDoc = await Users.find({}, {}).lean().exec();
+	const usersDoc = await Users.find({}, PUBLIC_USER_FIELDS).lean().exec();
 
 	const knownAffiliations = await loadKnownAffiliations(String(locals.user.id ?? ''));
 	const submissionHub = await loadSubmissionHub(

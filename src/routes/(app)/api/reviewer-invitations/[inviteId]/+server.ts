@@ -73,7 +73,6 @@ export async function POST({ params, request, locals }) {
 				String(user.id || user._id || 'hub-invitation'),
 				{ auditUser: user }
 			);
-
 		}
 
 		const hubId = String(hub.id || hub._id || invitation.hubId);

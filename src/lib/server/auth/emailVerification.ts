@@ -31,7 +31,10 @@ export function getEmailVerificationCooldownSeconds(lastSentAt: Date | string, n
 	return Math.max(0, Math.ceil(remainingMs / 1000));
 }
 
-export function isEmailVerificationCooldownActive(lastSentAt?: Date | string | null, now = new Date()) {
+export function isEmailVerificationCooldownActive(
+	lastSentAt?: Date | string | null,
+	now = new Date()
+) {
 	if (!lastSentAt) return false;
 	return getEmailVerificationCooldownSeconds(lastSentAt, now) > 0;
 }

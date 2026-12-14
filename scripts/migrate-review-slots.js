@@ -1,13 +1,13 @@
 /**
  * Script de Migração: Inicializar Review Slots
- * 
+ *
  * Este script adiciona o sistema de slots de revisão aos papers existentes.
  * Executa as seguintes operações:
  * 1. Adiciona reviewSlots array vazio se não existir
  * 2. Inicializa 3 slots por paper
  * 3. Marca slots como ocupados se houver revisores aceitos
  * 4. Atualiza os contadores de slots disponíveis
- * 
+ *
  * Para executar:
  * node scripts/migrate-review-slots.js
  */
@@ -28,13 +28,15 @@ async function migrateReviewSlots() {
 		const papersCollection = db.collection('papers');
 
 		// Buscar todos os papers que não têm reviewSlots
-		const papers = await papersCollection.find({
-			$or: [
-				{ reviewSlots: { $exists: false } },
-				{ reviewSlots: { $size: 0 } },
-				{ reviewSlots: null }
-			]
-		}).toArray();
+		const papers = await papersCollection
+			.find({
+				$or: [
+					{ reviewSlots: { $exists: false } },
+					{ reviewSlots: { $size: 0 } },
+					{ reviewSlots: null }
+				]
+			})
+			.toArray();
 
 		console.log(`📄 Encontrados ${papers.length} papers para migrar`);
 
@@ -51,9 +53,10 @@ async function migrateReviewSlots() {
 				];
 
 				// Verificar se há revisores aceitos no peer_review
-				const acceptedReviewers = paper.peer_review?.responses?.filter(
-					r => r.status === 'accepted' || r.status === 'completed'
-				) || [];
+				const acceptedReviewers =
+					paper.peer_review?.responses?.filter(
+						(r) => r.status === 'accepted' || r.status === 'completed'
+					) || [];
 
 				// Ocupar slots com revisores aceitos (máximo 3)
 				acceptedReviewers.slice(0, 3).forEach((response, index) => {
@@ -66,7 +69,7 @@ async function migrateReviewSlots() {
 
 				// Calcular slots disponíveis
 				const availableSlots = slots.filter(
-					s => s.status === 'available' || s.status === 'declined'
+					(s) => s.status === 'available' || s.status === 'declined'
 				).length;
 
 				// Atualizar o paper
@@ -82,7 +85,9 @@ async function migrateReviewSlots() {
 				);
 
 				updatedCount++;
-				console.log(`✅ Paper ${paper.id || paper._id} migrado (${acceptedReviewers.length} slots ocupados)`);
+				console.log(
+					`✅ Paper ${paper.id || paper._id} migrado (${acceptedReviewers.length} slots ocupados)`
+				);
 			} catch (error) {
 				errorCount++;
 				console.error(`❌ Erro ao migrar paper ${paper.id || paper._id}:`, error.message);

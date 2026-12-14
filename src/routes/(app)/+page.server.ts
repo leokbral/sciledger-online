@@ -27,8 +27,8 @@ export async function load({ url }) {
 
 	const fetchPapers = async () => {
 		const papers = await Papers.find({ status: 'published' })
-			.populate("mainAuthor")
-			.populate("coAuthors")
+			.populate('mainAuthor')
+			.populate('coAuthors')
 			.lean()
 			.exec();
 

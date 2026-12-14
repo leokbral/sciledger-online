@@ -1,5 +1,4 @@
-export const REVIEW_CONFLICT_OF_INTEREST_MESSAGE =
-	'You cannot review a paper you authored.';
+export const REVIEW_CONFLICT_OF_INTEREST_MESSAGE = 'You cannot review a paper you authored.';
 
 type AnyRecord = Record<string, any>;
 

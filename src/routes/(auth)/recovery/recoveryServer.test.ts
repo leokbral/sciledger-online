@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { selectable } from '$lib/testing/selectableQuery';
 import { hashPasswordResetToken } from '$lib/server/auth/passwordReset';
 
 const mocks = vi.hoisted(() => ({
 	startMongo: vi.fn(),
 	model: vi.fn(),
+	select: vi.fn(),
 	findOne: vi.fn(),
 	save: vi.fn(),
 	generatePasswordResetToken: vi.fn(),
@@ -77,7 +79,7 @@ describe('password recovery token hashing and email normalization', () => {
 		vi.resetModules();
 		vi.clearAllMocks();
 		mocks.startMongo.mockResolvedValue(undefined);
-		mocks.model.mockReturnValue({ findOne: mocks.findOne });
+		mocks.model.mockReturnValue({ findOne: selectable(mocks.findOne, mocks.select) });
 		mocks.generatePasswordResetToken.mockReturnValue('plain-reset-token');
 		mocks.getPasswordResetExpiresAt.mockReturnValue(new Date('2026-07-10T13:00:00.000Z'));
 		mocks.buildPasswordResetEmailHtml.mockReturnValue('<html></html>');
@@ -154,7 +156,7 @@ describe('password recovery for ORCID placeholder accounts', () => {
 		vi.resetModules();
 		vi.clearAllMocks();
 		mocks.startMongo.mockResolvedValue(undefined);
-		mocks.model.mockReturnValue({ findOne: mocks.findOne });
+		mocks.model.mockReturnValue({ findOne: selectable(mocks.findOne, mocks.select) });
 		mocks.generatePasswordResetToken.mockReturnValue('plain-reset-token');
 		mocks.getPasswordResetExpiresAt.mockReturnValue(new Date('2026-07-10T13:00:00.000Z'));
 		mocks.buildPasswordResetEmailHtml.mockReturnValue('<html></html>');
@@ -235,7 +237,7 @@ describe('password recovery error responses', () => {
 		vi.resetModules();
 		vi.clearAllMocks();
 		mocks.startMongo.mockResolvedValue(undefined);
-		mocks.model.mockReturnValue({ findOne: mocks.findOne });
+		mocks.model.mockReturnValue({ findOne: selectable(mocks.findOne, mocks.select) });
 		mocks.generatePasswordResetToken.mockReturnValue('plain-reset-token');
 		mocks.getPasswordResetExpiresAt.mockReturnValue(new Date('2026-07-10T13:00:00.000Z'));
 		mocks.buildPasswordResetEmailHtml.mockReturnValue('<html></html>');

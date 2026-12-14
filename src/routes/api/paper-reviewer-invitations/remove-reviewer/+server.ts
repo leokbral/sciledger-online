@@ -90,11 +90,11 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		const ReviewAssignmentModel = (await import('$lib/db/models/ReviewAssignment')).default;
 		await ReviewAssignmentModel.updateMany(
 			{ paperId: paperId, reviewerId: reviewerId },
-			{ 
-				$set: { 
+			{
+				$set: {
 					status: 'removed',
 					removedAt: new Date()
-				} 
+				}
 			}
 		);
 

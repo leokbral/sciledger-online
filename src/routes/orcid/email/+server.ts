@@ -23,7 +23,7 @@ import {
  * what differs is only what the confirmation does once the link is used:
  * create an account, or link the ORCID iD to the one that is already there.
  */
-export const POST: RequestHandler = async ({ request, cookies }) => {
+export const POST: RequestHandler = async ({ request, cookies, url }) => {
 	const claimId = cookies.get(ORCID_SIGNUP_COOKIE_NAME);
 	if (!claimId) {
 		return json(
@@ -32,16 +32,30 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 		);
 	}
 
-	let body: { email?: unknown };
+	let body: { email?: unknown; confirmEmail?: unknown; action?: unknown };
 	try {
 		body = await request.json();
 	} catch {
 		return json({ success: false, message: 'Invalid request.' }, { status: 400 });
 	}
 
-	const normalizedEmail = normalizeAndValidateEmail(body.email);
+	const claim = await (async () => {
+		await start_mongo();
+		return OrcidSignupClaim.findOne({ id: claimId });
+	})();
+	if (!claim || isOrcidSignupExpired(claim.expiresAt)) {
+		return json(
+			{ success: false, message: 'Your ORCID sign-in expired. Please sign in with ORCID again.' },
+			{ status: 440 }
+		);
+	}
+	const resend = body.action === 'resend';
+	const normalizedEmail = normalizeAndValidateEmail(resend ? claim.pendingEmail : body.email);
 	if (!normalizedEmail) {
-		return json({ success: false, message: 'Please enter a valid email address.' }, { status: 400 });
+		return json(
+			{ success: false, message: 'Please enter a valid email address.' },
+			{ status: 400 }
+		);
 	}
 
 	// The placeholder domain is not a real mailbox; accepting it here would
@@ -49,31 +63,51 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 	if (isOrcidPlaceholderEmail(normalizedEmail)) {
 		return json({ success: false, message: 'Please enter a real email address.' }, { status: 400 });
 	}
-
-	await start_mongo();
-
-	const claim = await OrcidSignupClaim.findOne({ id: claimId });
-	if (!claim || isOrcidSignupExpired(claim.expiresAt)) {
+	if (!resend && normalizedEmail !== normalizeAndValidateEmail(body.confirmEmail)) {
+		return json({ success: false, message: 'Email addresses do not match.' }, { status: 400 });
+	}
+	if (claim.lastSentAt && Date.now() - new Date(claim.lastSentAt).getTime() < 60_000) {
 		return json(
-			{ success: false, message: 'Your ORCID sign-in expired. Please sign in with ORCID again.' },
-			{ status: 440 }
+			{ success: false, message: 'Please wait before requesting another link.' },
+			{ status: 429 }
 		);
 	}
 
 	const prepared = prepareOrcidSignupEmail(normalizedEmail);
-	claim.pendingEmail = prepared.pendingEmail;
-	claim.tokenHash = prepared.tokenHash;
-	claim.expiresAt = prepared.expiresAt;
-	claim.updatedAt = new Date();
-	await claim.save();
+	const saved = await OrcidSignupClaim.findOneAndUpdate(
+		{
+			id: claimId,
+			expiresAt: { $gt: new Date() },
+			$or: [{ lastSentAt: null }, { lastSentAt: { $lte: new Date(Date.now() - 60_000) } }]
+		},
+		{
+			$set: {
+				pendingEmail: prepared.pendingEmail,
+				tokenHash: prepared.tokenHash,
+				lastSentAt: new Date(),
+				expiresAt: prepared.expiresAt,
+				updatedAt: new Date()
+			}
+		},
+		{ new: true }
+	);
+	if (!saved)
+		return json(
+			{ success: false, message: 'Please wait before requesting another link.' },
+			{ status: 429 }
+		);
 
 	try {
 		await sendOrcidSignupConfirmation({
 			to: prepared.pendingEmail,
-			firstName: claim.firstName || 'there',
-			confirmationUrl: getOrcidSignupConfirmationUrl(SITE_URL, prepared.token)
+			firstName: saved.firstName || 'there',
+			confirmationUrl: getOrcidSignupConfirmationUrl(SITE_URL || url.origin, prepared.token)
 		});
 	} catch (error) {
+		await OrcidSignupClaim.updateOne(
+			{ id: claimId, tokenHash: prepared.tokenHash },
+			{ $unset: { tokenHash: '', lastSentAt: '' } }
+		);
 		// Full detail stays in the server log; the client is told only that the
 		// send failed, with no internals and nothing account-specific.
 		console.error('❌ Failed to send ORCID sign-up confirmation:', error);
@@ -83,5 +117,8 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 		);
 	}
 
-	return json({ success: true, email: prepared.pendingEmail });
+	return json({
+		success: true,
+		email: `${prepared.pendingEmail.slice(0, 1)}***@${prepared.pendingEmail.split('@')[1]}`
+	});
 };

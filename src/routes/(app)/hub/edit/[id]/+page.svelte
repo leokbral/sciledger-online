@@ -8,7 +8,6 @@
 
 	let { data } = $props();
 
-	let user = data.user;
 	let hub = data.hub;
 
 	// Notificação de sucesso/erro
@@ -219,12 +218,12 @@
 					message: '✅ Hub alterado com sucesso!'
 				};
 				showNotification = true;
-				
+
 				// Fechar notificação após 3 segundos
 				setTimeout(() => {
 					showNotification = false;
 				}, 3000);
-				
+
 				// Redirecionar após 1 segundo
 				setTimeout(() => {
 					goto(`/hub/view/${hub._id}`);
@@ -235,7 +234,7 @@
 					message: `❌ Erro ao alterar hub: ${data.error || 'Erro desconhecido'}`
 				};
 				showNotification = true;
-				
+
 				setTimeout(() => {
 					showNotification = false;
 				}, 5000);
@@ -247,7 +246,7 @@
 				message: '❌ Erro ao processar a alteração. Tente novamente.'
 			};
 			showNotification = true;
-			
+
 			setTimeout(() => {
 				showNotification = false;
 			}, 5000);
@@ -300,19 +299,19 @@
 		<h3 class="text-xl font-semibold">Authorized Licenses</h3>
 		<div class="flex gap-4">
 			<label>
-				<input 
-					type="checkbox" 
-					value="cc by" 
+				<input
+					type="checkbox"
+					value="cc by"
 					checked={form.licenses.includes('cc by')}
-					onchange={(e) => toggleLicense(e)} 
+					onchange={(e) => toggleLicense(e)}
 				/> CC BY
 			</label>
 			<label>
-				<input 
-					type="checkbox" 
-					value="cc by-sa" 
+				<input
+					type="checkbox"
+					value="cc by-sa"
 					checked={form.licenses.includes('cc by-sa')}
-					onchange={(e) => toggleLicense(e)} 
+					onchange={(e) => toggleLicense(e)}
 				/> CC BY-SA
 			</label>
 		</div>
@@ -408,20 +407,41 @@
 		<h3 class="text-xl font-semibold">Important Dates</h3>
 		<div class="grid grid-cols-2 gap-4">
 			<div>
-				<label for="submission-start" class="block text-sm font-medium mb-1">Submission Start</label>
-				<input id="submission-start" type="date" bind:value={form.dates.submissionStart} class="w-full p-2 border rounded" />
+				<label for="submission-start" class="block text-sm font-medium mb-1">Submission Start</label
+				>
+				<input
+					id="submission-start"
+					type="date"
+					bind:value={form.dates.submissionStart}
+					class="w-full p-2 border rounded"
+				/>
 			</div>
 			<div>
 				<label for="submission-end" class="block text-sm font-medium mb-1">Submission End</label>
-				<input id="submission-end" type="date" bind:value={form.dates.submissionEnd} class="w-full p-2 border rounded" />
+				<input
+					id="submission-end"
+					type="date"
+					bind:value={form.dates.submissionEnd}
+					class="w-full p-2 border rounded"
+				/>
 			</div>
 			<div>
 				<label for="event-start" class="block text-sm font-medium mb-1">Event Start</label>
-				<input id="event-start" type="date" bind:value={form.dates.eventStart} class="w-full p-2 border rounded" />
+				<input
+					id="event-start"
+					type="date"
+					bind:value={form.dates.eventStart}
+					class="w-full p-2 border rounded"
+				/>
 			</div>
 			<div>
 				<label for="event-end" class="block text-sm font-medium mb-1">Event End</label>
-				<input id="event-end" type="date" bind:value={form.dates.eventEnd} class="w-full p-2 border rounded" />
+				<input
+					id="event-end"
+					type="date"
+					bind:value={form.dates.eventEnd}
+					class="w-full p-2 border rounded"
+				/>
 			</div>
 		</div>
 	</div>
@@ -445,7 +465,11 @@
 		</div>
 		<div>
 			<label for="identity-visibility" class="block mb-1">Identity visibility</label>
-			<select id="identity-visibility" bind:value={form.identityVisibility} class="w-full p-2 border rounded">
+			<select
+				id="identity-visibility"
+				bind:value={form.identityVisibility}
+				class="w-full p-2 border rounded"
+			>
 				<option>Everyone</option>
 				<option>Reviewers Only</option>
 				<option>Hidden</option>
@@ -453,7 +477,11 @@
 		</div>
 		<div>
 			<label for="review-visibility" class="block mb-1">Who can see the review?</label>
-			<select id="review-visibility" bind:value={form.reviewVisibility} class="w-full p-2 border rounded">
+			<select
+				id="review-visibility"
+				bind:value={form.reviewVisibility}
+				class="w-full p-2 border rounded"
+			>
 				<option>Everyone</option>
 				<option>Authors Only</option>
 				<option>Hidden</option>
@@ -690,9 +718,7 @@
 		<button onclick={handleSubmit} class="btn preset-filled-primary-500 text-white flex-1">
 			Save Changes
 		</button>
-		<a href="/hub/view/{hub._id}" class="btn preset-tonal">
-			Cancel
-		</a>
+		<a href="/hub/view/{hub._id}" class="btn preset-tonal"> Cancel </a>
 	</div>
 
 	<!-- Notification Toast -->

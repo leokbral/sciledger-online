@@ -70,59 +70,59 @@
 			wechat: ''
 		}
 	};
-// 	let form = {
-// 		createdBy: user,
-// 		title: 'Fórum Latino-Americano de Sustentabilidade e Inovação Social 2025',
-// 		type: 'Conference',
-// 		description: `
-// Evento internacional dedicado à discussão de soluções tecnológicas e sociais para os principais desafios ambientais, econômicos e humanitários da atualidade. Serão abordados temas como economia circular, educação ambiental, governança climática e inovação social em comunidades de baixa renda.
-// 	`,
-// 		location: 'Medellín, Colômbia',
-// 		issn: '2440-1123',
-// 		guidelinesUrl: 'https://forum2025.org/submissoes',
-// 		acknowledgement: `
-// Este evento conta com o apoio do Ministério do Meio Ambiente, universidades da América Latina e redes de pesquisa social. Submissões devem seguir as diretrizes do site oficial. Os trabalhos serão avaliados por especialistas em sistema duplo-cego e os melhores serão convidados para revista parceira.
-// 	`,
-// 		licenses: ['CC BY-NC 4.0'],
-// 		extensions: '',
-// 		logoUrl: 'logo-forum2025.png',
-// 		bannerUrl: 'banner-forum2025.jpg',
-// 		cardUrl: 'card-forum2025.jpg',
-// 		peerReview: 'Only Reviewers',
-// 		authorInvite: 'Yes',
-// 		identityVisibility: 'Hidden',
-// 		reviewVisibility: 'Reviewers Only',
-// 		tracks: 'Inovação Social, Sustentabilidade, Educação Ambiental',
-// 		calendar: '',
-// 		showCalendar: false,
-// 		dates: {
-// 			submissionStart: '2025-03-01',
-// 			submissionEnd: '2025-06-30',
-// 			eventStart: '2025-09-15',
-// 			eventEnd: '2025-09-17'
-// 		},
-// 		socialMedia: {
-// 			twitter: '',
-// 			facebook: '',
-// 			website: 'https://forum2025.org',
-// 			instagram: 'forum2025',
-// 			linkedin: '',
-// 			youtube: 'channel/UCForum2025',
-// 			tiktok: '',
-// 			github: '',
-// 			discord: '',
-// 			telegram: '',
-// 			whatsapp: '',
-// 			wechat: '',
-// 			weibo: '',
-// 			pinterest: ''
-// 		},
-// 		reviewers: [],
-// 		submittedPapers: [],
-// 		status: 'open',
-// 		createdAt: '',
-// 		updatedAt: ''
-// 	};
+	// 	let form = {
+	// 		createdBy: user,
+	// 		title: 'Fórum Latino-Americano de Sustentabilidade e Inovação Social 2025',
+	// 		type: 'Conference',
+	// 		description: `
+	// Evento internacional dedicado à discussão de soluções tecnológicas e sociais para os principais desafios ambientais, econômicos e humanitários da atualidade. Serão abordados temas como economia circular, educação ambiental, governança climática e inovação social em comunidades de baixa renda.
+	// 	`,
+	// 		location: 'Medellín, Colômbia',
+	// 		issn: '2440-1123',
+	// 		guidelinesUrl: 'https://forum2025.org/submissoes',
+	// 		acknowledgement: `
+	// Este evento conta com o apoio do Ministério do Meio Ambiente, universidades da América Latina e redes de pesquisa social. Submissões devem seguir as diretrizes do site oficial. Os trabalhos serão avaliados por especialistas em sistema duplo-cego e os melhores serão convidados para revista parceira.
+	// 	`,
+	// 		licenses: ['CC BY-NC 4.0'],
+	// 		extensions: '',
+	// 		logoUrl: 'logo-forum2025.png',
+	// 		bannerUrl: 'banner-forum2025.jpg',
+	// 		cardUrl: 'card-forum2025.jpg',
+	// 		peerReview: 'Only Reviewers',
+	// 		authorInvite: 'Yes',
+	// 		identityVisibility: 'Hidden',
+	// 		reviewVisibility: 'Reviewers Only',
+	// 		tracks: 'Inovação Social, Sustentabilidade, Educação Ambiental',
+	// 		calendar: '',
+	// 		showCalendar: false,
+	// 		dates: {
+	// 			submissionStart: '2025-03-01',
+	// 			submissionEnd: '2025-06-30',
+	// 			eventStart: '2025-09-15',
+	// 			eventEnd: '2025-09-17'
+	// 		},
+	// 		socialMedia: {
+	// 			twitter: '',
+	// 			facebook: '',
+	// 			website: 'https://forum2025.org',
+	// 			instagram: 'forum2025',
+	// 			linkedin: '',
+	// 			youtube: 'channel/UCForum2025',
+	// 			tiktok: '',
+	// 			github: '',
+	// 			discord: '',
+	// 			telegram: '',
+	// 			whatsapp: '',
+	// 			wechat: '',
+	// 			weibo: '',
+	// 			pinterest: ''
+	// 		},
+	// 		reviewers: [],
+	// 		submittedPapers: [],
+	// 		status: 'open',
+	// 		createdAt: '',
+	// 		updatedAt: ''
+	// 	};
 
 	// 	let form = {
 	// 		createdBy: user,
@@ -194,22 +194,12 @@
 	// 		}
 	// 	};
 
-	const lorem =
-		'Lorem ipsum dolor, sit amet consectetur adipisicing elit. Sit esse nisi eligendi fuga! Quas nisi repellat adipisci animi repellendus incidunt laborum sunt qui nesciunt, ducimus saepe sapiente sed ut labore. Lorem ipsum dolor, sit amet consectetur adipisicing elit. Sit esse nisi eligendi fuga! Quas nisi repellat adipisci animi repellendus incidunt laborum sunt qui nesciunt, ducimus saepe sapiente sed ut labore.';
-
 	let value = $state(['club']);
 
 	interface ImageItem {
 		id?: string;
 		file?: File;
 		previewUrl: string;
-	}
-
-	interface HubDates {
-		submissionStart: string;
-		submissionEnd: string;
-		eventStart: string;
-		eventEnd: string;
 	}
 
 	let logoItem: ImageItem | null = $state(
@@ -362,12 +352,12 @@
 					message: '✅ Hub criado com sucesso!'
 				};
 				showNotification = true;
-				
+
 				// Fechar notificação após 3 segundos
 				setTimeout(() => {
 					showNotification = false;
 				}, 3000);
-				
+
 				// Redirecionar após 1 segundo
 				setTimeout(() => {
 					goto('/hub');
@@ -378,7 +368,7 @@
 					message: `❌ Erro ao criar hub: ${data.error || 'Erro desconhecido'}`
 				};
 				showNotification = true;
-				
+
 				setTimeout(() => {
 					showNotification = false;
 				}, 5000);
@@ -390,7 +380,7 @@
 				message: '❌ Erro ao processar a criação. Tente novamente.'
 			};
 			showNotification = true;
-			
+
 			setTimeout(() => {
 				showNotification = false;
 			}, 5000);

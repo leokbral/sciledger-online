@@ -74,7 +74,7 @@ describe('DELETE /api/account/sessions/[id]', () => {
 		expect(body.error).toBeTruthy();
 	});
 
-	it('clears the session cookie and reports currentSession: true when revoking the caller\'s own session', async () => {
+	it("clears the session cookie and reports currentSession: true when revoking the caller's own session", async () => {
 		mocks.revokeSessionById.mockResolvedValue({
 			_id: 'session-1',
 			sessionTokenHash: 'hash(my-current-token)'
@@ -92,7 +92,7 @@ describe('DELETE /api/account/sessions/[id]', () => {
 		expect(setCookie.toLowerCase()).toMatch(/expires=/);
 	});
 
-	it('does not clear the cookie when revoking a different device\'s session', async () => {
+	it("does not clear the cookie when revoking a different device's session", async () => {
 		mocks.revokeSessionById.mockResolvedValue({
 			_id: 'session-2',
 			sessionTokenHash: 'hash(other-device-token)'

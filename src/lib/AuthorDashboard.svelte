@@ -509,7 +509,12 @@
 						<span class="text-3xl font-light text-surface-900"
 							>{highestScorePublication.score || 'N/A'}</span
 						>
-						<Icon icon="material-symbols:star-rounded" class="text-blue-500" width="24" height="24" />
+						<Icon
+							icon="material-symbols:star-rounded"
+							class="text-blue-500"
+							width="24"
+							height="24"
+						/>
 					</div>
 				</div>
 			</div>

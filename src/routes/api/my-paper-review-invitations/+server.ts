@@ -17,10 +17,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 		const { aliases } = await resolveUserIdentifiers(user);
 		const reviewerAliases = aliases.length > 0 ? aliases : [String(user.id)];
 		const invitationsRaw = await PaperReviewInvitation.find({
-			$or: [
-				{ reviewerId: { $in: reviewerAliases } },
-				{ reviewer: { $in: reviewerAliases } }
-			],
+			$or: [{ reviewerId: { $in: reviewerAliases } }, { reviewer: { $in: reviewerAliases } }],
 			status: { $ne: 'duplicate' }
 		})
 			.populate({

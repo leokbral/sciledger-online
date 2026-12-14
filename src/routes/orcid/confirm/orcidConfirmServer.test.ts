@@ -32,7 +32,7 @@ vi.mock('$lib/db/models/User', () => {
 
 vi.mock('$lib/db/models/OrcidSignupClaim', () => ({
 	default: {
-		findOne: (...args: any[]) => mocks.claimFindOne(...args),
+		findOneAndUpdate: (...args: any[]) => mocks.claimFindOne(...args),
 		deleteOne: (...args: any[]) => mocks.claimDeleteOne(...args)
 	}
 }));
@@ -113,7 +113,7 @@ describe('GET /orcid/confirm', () => {
 		const { response } = await callGet(createEvent());
 
 		expect(response.status).toBe(302);
-		expect(response.headers.get('location')).toBe('/');
+		expect(response.headers.get('location')).toBe('/verify-email/success');
 		// Linked, not merged: no new account, nothing else overwritten.
 		expect(mocks.instances).toHaveLength(0);
 		expect(existing.orcid).toBe(ORCID);
@@ -133,7 +133,7 @@ describe('GET /orcid/confirm', () => {
 		const { response } = await callGet(createEvent());
 
 		const created = mocks.instances[0];
-		expect(response.headers.get('location')).toBe('/complete-profile');
+		expect(response.headers.get('location')).toBe('/verify-email/success?next=complete-profile');
 		expect(created.email).toBe('ada@example.com');
 		expect(created.orcid).toBe(ORCID);
 		expect(created.emailVerified).toBe(true);
@@ -153,21 +153,21 @@ describe('GET /orcid/confirm', () => {
 
 		await callGet(createEvent());
 
-		expect(mocks.claimFindOne).toHaveBeenCalledWith({
-			tokenHash: hashOrcidSignupToken(TOKEN)
-		});
+		expect(mocks.claimFindOne).toHaveBeenCalledWith(
+			expect.objectContaining({ tokenHash: hashOrcidSignupToken(TOKEN) }),
+			expect.objectContaining({ $unset: { tokenHash: '' } }),
+			expect.anything()
+		);
 		expect(JSON.stringify(mocks.claimFindOne.mock.calls)).not.toContain(TOKEN);
 	});
 
 	it('refuses an expired claim without creating anything', async () => {
-		mocks.claimFindOne.mockResolvedValue(
-			makeClaim({ expiresAt: new Date(Date.now() - 1000) })
-		);
+		mocks.claimFindOne.mockResolvedValue(makeClaim({ expiresAt: new Date(Date.now() - 1000) }));
 
 		const { redirect } = await callGet(createEvent());
 
 		expect(redirect?.status).toBe(302);
-		expect(redirect?.location).toBe('/login?error=orcid_confirm_expired');
+		expect(redirect?.location).toBe('/verify-email/invalid');
 		expect(mocks.instances).toHaveLength(0);
 	});
 
@@ -176,14 +176,24 @@ describe('GET /orcid/confirm', () => {
 
 		const { redirect } = await callGet(createEvent('wrong-token'));
 
-		expect(redirect?.location).toBe('/login?error=orcid_confirm_expired');
+		expect(redirect?.location).toBe('/verify-email/invalid');
 		expect(mocks.instances).toHaveLength(0);
+	});
+
+	it('refuses a second use of the same token', async () => {
+		mocks.claimFindOne.mockResolvedValueOnce(makeClaim()).mockResolvedValueOnce(null);
+		mocks.userFindOne.mockResolvedValue(null);
+		const first = await callGet(createEvent());
+		const second = await callGet(createEvent());
+		expect(first.response?.status).toBe(302);
+		expect(second.redirect?.location).toBe('/verify-email/invalid');
+		expect(mocks.instances).toHaveLength(1);
 	});
 
 	it('refuses a request with no token at all', async () => {
 		const { redirect } = await callGet(createEvent(null));
 
-		expect(redirect?.location).toBe('/login?error=orcid_confirm_invalid');
+		expect(redirect?.location).toBe('/verify-email/invalid');
 		expect(mocks.claimFindOne).not.toHaveBeenCalled();
 	});
 
@@ -199,7 +209,7 @@ describe('GET /orcid/confirm', () => {
 
 		const { response } = await callGet(createEvent());
 
-		expect(response.headers.get('location')).toBe('/');
+		expect(response.headers.get('location')).toBe('/verify-email/success');
 		expect(mocks.instances).toHaveLength(0);
 		expect(mocks.claimDeleteOne).toHaveBeenCalledWith({ id: 'claim-1' });
 	});

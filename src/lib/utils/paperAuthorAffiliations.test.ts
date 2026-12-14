@@ -69,9 +69,7 @@ describe('paper author affiliations', () => {
 	});
 
 	it('allows one corresponding author', () => {
-		const result = validateCorrespondingAuthorSelection([
-			author({ isCorresponding: true })
-		]);
+		const result = validateCorrespondingAuthorSelection([author({ isCorresponding: true })]);
 
 		expect(result.ok).toBe(true);
 	});
@@ -82,10 +80,9 @@ describe('paper author affiliations', () => {
 			author({ userId: 'author-2', username: '@two', isCorresponding: false })
 		];
 
-		expect(markCorrespondingAuthor(authors, 'author-2').map((item) => item.isCorresponding)).toEqual([
-			false,
-			true
-		]);
+		expect(
+			markCorrespondingAuthor(authors, 'author-2').map((item) => item.isCorresponding)
+		).toEqual([false, true]);
 	});
 
 	it('accepts up to three corresponding authors and rejects a fourth, in step with the schema', () => {
@@ -114,7 +111,9 @@ describe('paper author affiliations', () => {
 			ok: false
 		});
 		expect(
-			validateCorrespondingAuthorSelection([author({ isCorresponding: true })], { requireOne: true })
+			validateCorrespondingAuthorSelection([author({ isCorresponding: true })], {
+				requireOne: true
+			})
 		).toMatchObject({ ok: true });
 	});
 

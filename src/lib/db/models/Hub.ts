@@ -1,15 +1,15 @@
-import mongoose from "mongoose";
-import { HubSchema } from "../schemas/HubSchema";
-import type { Hub } from "$lib/types/Hub";
+import mongoose from 'mongoose';
+import { HubSchema } from '../schemas/HubSchema';
+import type { Hub } from '$lib/types/Hub';
 
 export interface IHub extends Hub {
-    pdfId?: mongoose.Types.ObjectId;
+	pdfId?: mongoose.Types.ObjectId;
 }
 
 const cachedHubModel = mongoose.models.Hub as mongoose.Model<IHub> | undefined;
 
 if (cachedHubModel && !cachedHubModel.schema.path('assistantManagers')) {
-    mongoose.deleteModel('Hub');
+	mongoose.deleteModel('Hub');
 }
 
 const Hubs = mongoose.models.Hub || mongoose.model<IHub>('Hub', HubSchema);

@@ -1,5 +1,6 @@
 import Papers from '$lib/db/models/Paper';
 import Users from '$lib/db/models/User';
+import { PUBLIC_USER_FIELDS } from '$lib/server/users/userProjection';
 import { error, redirect } from '@sveltejs/kit';
 import { start_mongo } from '$lib/db/mongooseConnection';
 
@@ -14,22 +15,22 @@ function sanitize(obj: unknown): unknown {
 	if (obj === null || obj === undefined) {
 		return obj;
 	}
-	
+
 	if (Array.isArray(obj)) {
 		return obj.map(sanitize);
 	}
-	
+
 	if (obj && typeof obj === 'object') {
 		// Handle MongoDB ObjectId
 		if (obj.constructor?.name === 'ObjectId' && typeof (obj as ObjectId).toString === 'function') {
 			return (obj as ObjectId).toString();
 		}
-		
+
 		// Handle Date objects
 		if (obj instanceof Date) {
 			return obj.toISOString();
 		}
-		
+
 		// Handle regular objects
 		const clean: Record<string, unknown> = {};
 		for (const key in obj) {
@@ -40,7 +41,7 @@ function sanitize(obj: unknown): unknown {
 		}
 		return clean;
 	}
-	
+
 	return obj;
 }
 
@@ -61,9 +62,9 @@ export async function load({ locals, params }) {
 			}
 		}
 	})
-		.populate("authors")
-		.populate("mainAuthor")
-		.populate("coAuthors")
+		.populate('authors')
+		.populate('mainAuthor')
+		.populate('coAuthors')
 		.populate({
 			path: 'hubId',
 			match: { isLinkedToHub: true }
@@ -75,7 +76,7 @@ export async function load({ locals, params }) {
 		throw error(404, 'Published paper not found or you did not review this paper');
 	}
 
-	const usersDoc = await Users.find({}, {}).lean().exec();
+	const usersDoc = await Users.find({}, PUBLIC_USER_FIELDS).lean().exec();
 
 	// ✅ Return sanitized version
 	return {

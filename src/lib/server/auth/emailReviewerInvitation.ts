@@ -32,7 +32,9 @@ export function isEmailReviewerInvitationActive(
 	invitation: Pick<EmailReviewerInvitationRecord, 'status' | 'expiresAt'>,
 	now: Date = new Date()
 ): boolean {
-	return invitation.status === 'pending' && new Date(invitation.expiresAt).getTime() > now.getTime();
+	return (
+		invitation.status === 'pending' && new Date(invitation.expiresAt).getTime() > now.getTime()
+	);
 }
 
 /**

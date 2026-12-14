@@ -46,27 +46,42 @@ describe('corresponding authors: how many a paper may name', () => {
 	});
 
 	it('keeps every mark instead of collapsing them to the single reference', () => {
-		const authors = normalizeAuthorSnapshots([author('a1', true), author('a2', true), author('a3', false)]);
+		const authors = normalizeAuthorSnapshots([
+			author('a1', true),
+			author('a2', true),
+			author('a3', false)
+		]);
 		const result = reconcileCorrespondingAuthors({
 			authors,
 			correspondingAuthor: 'a1',
 			authorIds: ids(authors)
 		});
 		expect(result.ok).toBe(true);
-		expect(getMarkedCorrespondingAuthors(result.authors).map((a) => a.userId)).toEqual(['a1', 'a2']);
+		expect(getMarkedCorrespondingAuthors(result.authors).map((a) => a.userId)).toEqual([
+			'a1',
+			'a2'
+		]);
 		expect(result.primaryCorrespondingAuthorId).toBe('a1');
 	});
 
 	it('seeds the flag from a legacy paper that only carries the single reference', () => {
 		const authors = normalizeAuthorSnapshots([author('a1'), author('a2')]);
-		const result = reconcileCorrespondingAuthors({ authors, correspondingAuthor: 'a2', authorIds: ids(authors) });
+		const result = reconcileCorrespondingAuthors({
+			authors,
+			correspondingAuthor: 'a2',
+			authorIds: ids(authors)
+		});
 		expect(result.ok).toBe(true);
 		expect(result.correspondingAuthorIds).toEqual(['a2']);
 	});
 
 	it('refuses a reference that contradicts the marks rather than quietly picking one', () => {
 		const authors = normalizeAuthorSnapshots([author('a1', true), author('a2')]);
-		const result = reconcileCorrespondingAuthors({ authors, correspondingAuthor: 'a2', authorIds: ids(authors) });
+		const result = reconcileCorrespondingAuthors({
+			authors,
+			correspondingAuthor: 'a2',
+			authorIds: ids(authors)
+		});
 		expect(result.ok).toBe(false);
 		expect(result.message).toContain('does not match');
 	});
@@ -112,10 +127,9 @@ describe('affiliation order and the tags derived from it', () => {
 
 	it('renumbers on reorder', () => {
 		const reordered = normalizeAuthorSnapshots([author('a1', false, [IMD, UFRN])]);
-		expect(buildPaperAffiliationIndex(reordered).entries.map((e) => e.affiliation.organization)).toEqual([
-			'Instituto Metrópole Digital',
-			'Universidade Federal do Rio Grande do Norte'
-		]);
+		expect(
+			buildPaperAffiliationIndex(reordered).entries.map((e) => e.affiliation.organization)
+		).toEqual(['Instituto Metrópole Digital', 'Universidade Federal do Rio Grande do Norte']);
 	});
 
 	it('treats manual, reused and ORCID affiliations through the same normalisation', () => {
@@ -123,7 +137,11 @@ describe('affiliation order and the tags derived from it', () => {
 			'activities-summary': {
 				employments: {
 					'affiliation-group': [
-						{ summaries: [{ 'employment-summary': { organization: { name: 'Instituto Metrópole Digital' } } }] }
+						{
+							summaries: [
+								{ 'employment-summary': { organization: { name: 'Instituto Metrópole Digital' } } }
+							]
+						}
 					]
 				}
 			}
@@ -135,7 +153,10 @@ describe('affiliation order and the tags derived from it', () => {
 	});
 
 	it('survives a save/reload round trip with order and marks intact', () => {
-		const saved = normalizeAuthorSnapshots([author('a1', true, [UFRN, IMD]), author('a2', true, [LAB])]);
+		const saved = normalizeAuthorSnapshots([
+			author('a1', true, [UFRN, IMD]),
+			author('a2', true, [LAB])
+		]);
 		const reloaded = normalizeAuthorSnapshots(JSON.parse(JSON.stringify(saved)));
 		expect(reloaded).toEqual(saved);
 		expect(getMarkedCorrespondingAuthors(reloaded)).toHaveLength(2);
@@ -152,23 +173,27 @@ describe('the editor derives tags instead of asking the user to type them', () =
 		'utf8'
 	);
 
-	it('builds the tags from the author\'s own affiliation list, numbered by position', () => {
+	it("builds the tags from the author's own affiliation list, numbered by position", () => {
 		expect(page).toContain('function affiliationTags(username: string)');
 		expect(page).toContain('return affiliationsFor(username).map((affiliation, position) => ({');
 		expect(page).toContain('n: position + 1');
 	});
 
 	it('shows affiliation as its own section, ahead of the author details', () => {
-		const affiliationAt = page.indexOf('>Affiliation</p>');
-		const detailsAt = page.indexOf('>Author details</p>');
+		const affiliationAt = page.search(/>\s*Affiliation\s*<\/p>/);
+		const detailsAt = page.search(/>\s*Author details\s*<\/p>/);
 		expect(affiliationAt).toBeGreaterThan(-1);
 		expect(detailsAt).toBeGreaterThan(affiliationAt);
 	});
 
 	it('caps the corresponding-author checkboxes and says why the next one is blocked', () => {
 		expect(page).toContain('function toggleCorrespondingAuthor(username: string)');
-		expect(page).toContain('if (turningOn && correspondingCount() >= MAX_CORRESPONDING_AUTHORS) return;');
-		expect(page).toContain('This paper already names {MAX_CORRESPONDING_AUTHORS} corresponding authors.');
+		expect(page).toContain(
+			'if (turningOn && correspondingCount() >= MAX_CORRESPONDING_AUTHORS) return;'
+		);
+		expect(page).toContain(
+			'This paper already names {MAX_CORRESPONDING_AUTHORS} corresponding authors.'
+		);
 		// a radio group could never hold more than one
 		expect(page).not.toContain('name="corresponding-author"');
 	});

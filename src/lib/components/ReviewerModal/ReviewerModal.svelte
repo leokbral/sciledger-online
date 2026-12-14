@@ -3,39 +3,43 @@
 	import Icon from '@iconify/svelte';
 	import { toaster } from '$lib/toaster-svelte';
 	import { page } from '$app/stores';
+	import { filterUsersBySearch } from '$lib/utils/userSearch';
 
 	import type { User } from '$lib/types/User';
 
 	export let paperId: string;
+	/** Reviewers the current user may invite, loaded with the page. */
 	export let users: User[] = [];
 	export let assignedReviewers: string[] = [];
 	export let onReviewerChange: (newReviewers: string[]) => void;
 
 	let openModal = false;
-	let selectedUsers: string[] = [];
 	let searchTerm = '';
-	let filteredUsers: User[] = [];
+	let selectedUsers: User[] = [];
 
-	$: filterUsers();
+	function userId(user: User): string {
+		return String(user._id || user.id);
+	}
 
-	function filterUsers() {
-		const currentUserId = $page.data.user?.id || $page.data.user?._id;
+	$: currentUserId = String($page.data.user?.id || $page.data.user?._id || '');
+	$: selectedIds = selectedUsers.map(userId);
+	$: availableUsers = users.filter((user) => {
+		const id = userId(user);
+		return id !== currentUserId && !assignedReviewers.includes(id);
+	});
+	// Filters on every keystroke, like the author picker.
+	$: visibleResults = filterUsersBySearch(availableUsers, searchTerm);
 
-		filteredUsers = users.filter(user => {
-			const name = `${user.firstName} ${user.lastName}`.toLowerCase();
-			const reviewerId = user._id || user.id;
-			const isCurrentUser = !!currentUserId && reviewerId === currentUserId;
-			return (
-				name.includes(searchTerm.toLowerCase()) &&
-				!assignedReviewers.includes(reviewerId) &&
-				!isCurrentUser
-			);
-		});
+	function toggleSelection(user: User) {
+		const id = userId(user);
+		selectedUsers = selectedIds.includes(id)
+			? selectedUsers.filter((selected) => userId(selected) !== id)
+			: [...selectedUsers, user];
 	}
 
 	async function assignReviewers() {
 		try {
-			const uniqueSelection = [...new Set(selectedUsers)].filter(Boolean);
+			const uniqueSelection = [...new Set(selectedIds)].filter(Boolean);
 
 			const response = await fetch('/api/review/assign', {
 				method: 'POST',
@@ -87,39 +91,60 @@
 	{#snippet content()}
 		<h2 class="text-xl font-semibold mb-4">Select Reviewers</h2>
 
-		<!-- Campo de busca -->
-		<input
-			type="text"
-			class="w-full p-3 mb-3 border rounded-lg"
-			placeholder="Search user..."
-			bind:value={searchTerm}
-		/>
+		<!-- Search as you type -->
+		<div class="mb-3">
+			<input
+				type="search"
+				class="w-full p-3 border rounded-lg"
+				placeholder="Search by name, username, email or institution..."
+				aria-label="Search reviewers"
+				bind:value={searchTerm}
+			/>
+		</div>
 
-		<!-- Lista de usuários -->
-		{#if filteredUsers.length > 0}
-			<div class="max-h-64 overflow-y-auto space-y-2">
-				{#each filteredUsers as user}
-					<label class="flex items-center justify-between bg-gray-50 p-3 rounded hover:bg-gray-100 dark:bg-surface-700 dark:hover:bg-surface-600">
+		<!-- Selected reviewers stay visible while searching for others -->
+		{#if selectedUsers.length > 0}
+			<div class="flex flex-wrap gap-2" aria-label="Selected reviewers">
+				{#each selectedUsers as user (userId(user))}
+					<button
+						type="button"
+						class="chip preset-tonal-primary"
+						on:click={() => toggleSelection(user)}
+						title="Remove from selection"
+					>
+						{user.firstName}
+						{user.lastName}
+						<Icon icon="mdi:close" class="ml-1" />
+					</button>
+				{/each}
+			</div>
+		{/if}
+
+		<!-- Results -->
+		{#if visibleResults.length > 0}
+			<div class="max-h-64 overflow-y-auto space-y-2" aria-live="polite">
+				{#each visibleResults as user (userId(user))}
+					<label
+						class="flex items-center justify-between bg-gray-50 p-3 rounded hover:bg-gray-100 dark:bg-surface-700 dark:hover:bg-surface-600"
+					>
 						<div>
 							<p class="font-medium">{user.firstName} {user.lastName}</p>
-							<p class="text-sm text-gray-500">{user.email}</p>
+							<p class="text-sm text-gray-500">
+								{user.email}{user.institution ? ` · ${user.institution}` : ''}
+							</p>
 						</div>
 						<input
 							type="checkbox"
-							checked={selectedUsers.includes(user._id)}
-							on:change={() => {
-								if (selectedUsers.includes(user._id)) {
-									selectedUsers = selectedUsers.filter(id => id !== user._id);
-								} else {
-									selectedUsers = [...selectedUsers, user._id];
-								}
-							}}
+							checked={selectedIds.includes(userId(user))}
+							on:change={() => toggleSelection(user)}
 						/>
 					</label>
 				{/each}
 			</div>
 		{:else}
-			<p class="text-gray-500 text-center">No user found</p>
+			<p class="text-gray-500 text-center">
+				{searchTerm.trim() ? 'No reviewers match your search' : 'No reviewers available'}
+			</p>
 		{/if}
 
 		<!-- Assign button -->
@@ -130,7 +155,7 @@
 				disabled={selectedUsers.length === 0}
 			>
 				<Icon icon="mdi:check" class="mr-2" />
-				Assign Reviewers
+				Assign Reviewers{selectedUsers.length > 0 ? ` (${selectedUsers.length})` : ''}
 			</button>
 		</div>
 	{/snippet}

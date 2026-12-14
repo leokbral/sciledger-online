@@ -1,5 +1,6 @@
 import Papers from '$lib/db/models/Paper';
 import Users from '$lib/db/models/User';
+import { PUBLIC_USER_FIELDS } from '$lib/server/users/userProjection';
 import '$lib/db/models/Review'; // ensure Review schema is registered for populate
 import { error, redirect } from '@sveltejs/kit';
 import { start_mongo } from '$lib/db/mongooseConnection';
@@ -31,9 +32,7 @@ function getIdAliases(value: unknown): string[] {
 		toString?: () => string;
 	};
 
-	const aliases = [candidate.id, candidate._id]
-		.filter(Boolean)
-		.map((alias) => String(alias));
+	const aliases = [candidate.id, candidate._id].filter(Boolean).map((alias) => String(alias));
 
 	const stringified = candidate.toString?.();
 	if (stringified && stringified !== '[object Object]') {
@@ -53,22 +52,22 @@ function sanitize(obj: unknown): unknown {
 	if (obj === null || obj === undefined) {
 		return obj;
 	}
-	
+
 	if (Array.isArray(obj)) {
 		return obj.map(sanitize);
 	}
-	
+
 	if (obj && typeof obj === 'object') {
 		// Handle MongoDB ObjectId
 		if (obj.constructor?.name === 'ObjectId' && typeof (obj as ObjectId).toString === 'function') {
 			return (obj as ObjectId).toString();
 		}
-		
+
 		// Handle Date objects
 		if (obj instanceof Date) {
 			return obj.toISOString();
 		}
-		
+
 		// Handle regular objects
 		const clean: Record<string, unknown> = {};
 		for (const key in obj) {
@@ -79,7 +78,7 @@ function sanitize(obj: unknown): unknown {
 		}
 		return clean;
 	}
-	
+
 	return obj;
 }
 
@@ -89,10 +88,10 @@ export async function load({ locals, params }) {
 	await start_mongo();
 
 	const paperDoc = await Papers.findOne({ id: params.slug }, {})
-		.populate("authors")
-		.populate("mainAuthor")
-		.populate("coAuthors")
-		.populate("hubId")
+		.populate('authors')
+		.populate('mainAuthor')
+		.populate('coAuthors')
+		.populate('hubId')
 		.populate({
 			path: 'peer_review.reviews',
 			populate: {
@@ -138,23 +137,23 @@ export async function load({ locals, params }) {
 				averageScore: paperDoc.peer_review.averageScore ?? 0,
 				reviewCount: paperDoc.peer_review.reviewCount ?? 0,
 				reviewStatus: paperDoc.peer_review.reviewStatus ?? 'not_started'
-		  }
+			}
 		: {
-				reviewType: "open",
+				reviewType: 'open',
 				assignedReviewers: [],
 				responses: [],
 				reviews: [],
 				averageScore: 0,
 				reviewCount: 0,
-				reviewStatus: "not_started"
-		  };
+				reviewStatus: 'not_started'
+			};
 
 	const paper = {
 		...paperDoc,
 		peer_review
 	};
 
-	const usersDoc = await Users.find({}, {}).lean().exec();
+	const usersDoc = await Users.find({}, PUBLIC_USER_FIELDS).lean().exec();
 
 	return {
 		paper: sanitize(paper),

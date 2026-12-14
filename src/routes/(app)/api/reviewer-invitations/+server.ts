@@ -25,7 +25,8 @@ export async function POST({ request, locals }) {
 			return json({ error: 'Unauthorized' }, { status: 401 });
 		}
 
-		const requiredPermission = inviteRole === 'vice_manager' ? 'hub.manageEditors' : 'hub.manageMembers';
+		const requiredPermission =
+			inviteRole === 'vice_manager' ? 'hub.manageEditors' : 'hub.manageMembers';
 		const authorization = await authorize(inviter, requiredPermission, { hub });
 		if (!authorization.allowed) {
 			return json(

@@ -11,6 +11,7 @@ Sistema que limita cada paper a **máximo 3 revisores** através de um mecanismo
 ### 1. **Estrutura de Dados**
 
 #### Paper Type & Schema
+
 Novos campos adicionados ao modelo `Paper`:
 
 ```typescript
@@ -27,6 +28,7 @@ availableSlots?: number;         // Slots disponíveis (calculado)
 ```
 
 **Arquivos modificados:**
+
 - `src/lib/types/Paper.ts`
 - `src/lib/db/schemas/PaperSchema.ts`
 
@@ -37,6 +39,7 @@ availableSlots?: number;         // Slots disponíveis (calculado)
 **Endpoint:** `POST /api/paper-reviewer-invitations`
 
 **Validações implementadas:**
+
 - ✅ Inicializa `reviewSlots` automaticamente se não existir
 - ✅ Verifica slots disponíveis antes de enviar convites
 - ✅ Limita número de convites ao número de slots disponíveis
@@ -44,14 +47,15 @@ availableSlots?: number;         // Slots disponíveis (calculado)
 - ✅ Verifica se revisor já ocupa algum slot
 
 **Resposta da API:**
+
 ```json
 {
-  "success": true,
-  "invitations": 2,
-  "message": "Successfully invited 2 reviewer(s)",
-  "availableSlots": 1,
-  "maxSlots": 3,
-  "warning": "Only 2 invites sent due to available slots limit"
+	"success": true,
+	"invitations": 2,
+	"message": "Successfully invited 2 reviewer(s)",
+	"availableSlots": 1,
+	"maxSlots": 3,
+	"warning": "Only 2 invites sent due to available slots limit"
 }
 ```
 
@@ -64,6 +68,7 @@ availableSlots?: number;         // Slots disponíveis (calculado)
 **Endpoint:** `POST /api/paper-reviewer-invitations/[inviteId]`
 
 **Fluxo de Aceitação:**
+
 1. Verifica se há slots disponíveis
 2. Localiza primeiro slot com status `available` ou `declined`
 3. Marca slot como `occupied`
@@ -74,11 +79,12 @@ availableSlots?: number;         // Slots disponíveis (calculado)
 8. Notifica o admin do hub
 
 **Resposta se não houver slots:**
+
 ```json
 {
-  "error": "No available review slots. All 3 reviewer slots are already occupied.",
-  "slotsOccupied": 3,
-  "maxSlots": 3
+	"error": "No available review slots. All 3 reviewer slots are already occupied.",
+	"slotsOccupied": 3,
+	"maxSlots": 3
 }
 ```
 
@@ -89,6 +95,7 @@ availableSlots?: number;         // Slots disponíveis (calculado)
 ### 4. **API de Recusa com Liberação de Slot**
 
 **Fluxo de Recusa:**
+
 1. Localiza slot do revisor (se tiver)
 2. Marca slot como `declined`
 3. Define `reviewerId` como `null`
@@ -105,6 +112,7 @@ availableSlots?: number;         // Slots disponíveis (calculado)
 **Endpoint:** `POST /api/paper-reviewer-invitations/remove-reviewer`
 
 **Funcionalidades:**
+
 - Remove revisor do paper
 - Libera o slot ocupado pelo revisor
 - Marca slot como `available`
@@ -113,10 +121,11 @@ availableSlots?: number;         // Slots disponíveis (calculado)
 - Notifica o revisor sobre a remoção
 
 **Payload:**
+
 ```json
 {
-  "paperId": "uuid-do-paper",
-  "reviewerId": "uuid-do-revisor"
+	"paperId": "uuid-do-paper",
+	"reviewerId": "uuid-do-revisor"
 }
 ```
 
@@ -129,6 +138,7 @@ availableSlots?: number;         // Slots disponíveis (calculado)
 #### PaperReviewerInvite (Atualizado)
 
 **Recursos visuais:**
+
 - 🟢 Display de status dos 3 slots (verde = ocupado, amarelo = pendente, cinza = disponível)
 - 📊 Contador de slots ocupados (ex: "2 / 3 occupied")
 - ⚠️ Alertas visuais quando slots estão se esgotando
@@ -136,6 +146,7 @@ availableSlots?: number;         // Slots disponíveis (calculado)
 - 🔢 Legenda com cores e contadores
 
 **Props adicionadas:**
+
 ```typescript
 reviewSlots?: Array<{
     slotNumber: number;
@@ -153,6 +164,7 @@ reviewSlots?: Array<{
 Componente para exibir status de slots em qualquer parte da aplicação.
 
 **Props:**
+
 ```typescript
 reviewSlots?: Array<...>;  // Array de slots
 size?: 'sm' | 'md' | 'lg'; // Tamanho do componente
@@ -160,12 +172,9 @@ showLegend?: boolean;      // Mostrar/ocultar legenda
 ```
 
 **Uso:**
+
 ```svelte
-<ReviewSlotsDisplay 
-    reviewSlots={paper.reviewSlots} 
-    size="md" 
-    showLegend={true} 
-/>
+<ReviewSlotsDisplay reviewSlots={paper.reviewSlots} size="md" showLegend={true} />
 ```
 
 **Arquivo:** `src/lib/components/ReviewSlots/ReviewSlotsDisplay.svelte`
@@ -174,12 +183,12 @@ showLegend?: boolean;      // Mostrar/ocultar legenda
 
 ## 🔄 Estados dos Slots
 
-| Status | Descrição | Cor | Ação |
-|--------|-----------|-----|------|
-| `available` | Slot livre para uso | Cinza | Pode receber convite |
-| `pending` | Convite enviado, aguardando resposta | Amarelo | Aguardando decisão |
-| `occupied` | Revisor aceitou e ocupa o slot | Verde | Slot em uso |
-| `declined` | Revisor recusou, slot liberado | Cinza | Disponível novamente |
+| Status      | Descrição                            | Cor     | Ação                 |
+| ----------- | ------------------------------------ | ------- | -------------------- |
+| `available` | Slot livre para uso                  | Cinza   | Pode receber convite |
+| `pending`   | Convite enviado, aguardando resposta | Amarelo | Aguardando decisão   |
+| `occupied`  | Revisor aceitou e ocupa o slot       | Verde   | Slot em uso          |
+| `declined`  | Revisor recusou, slot liberado       | Cinza   | Disponível novamente |
 
 ---
 
@@ -214,12 +223,14 @@ showLegend?: boolean;      // Mostrar/ocultar legenda
 **Arquivo:** `scripts/migrate-review-slots.js`
 
 **Funcionalidade:**
+
 - Adiciona `reviewSlots` a papers existentes
 - Inicializa 3 slots por paper
 - Marca slots como ocupados para revisores aceitos
 - Calcula `availableSlots` automaticamente
 
 **Executar:**
+
 ```bash
 node scripts/migrate-review-slots.js
 ```
@@ -229,6 +240,7 @@ node scripts/migrate-review-slots.js
 ## 🎨 Interface Visual
 
 ### Modal de Convite
+
 ```
 ┌─────────────────────────────────────┐
 │  Invite Reviewers to Review Paper   │
@@ -251,32 +263,31 @@ node scripts/migrate-review-slots.js
 ## 📝 Exemplos de Uso
 
 ### Verificar Slots Disponíveis
+
 ```typescript
 const availableSlots = paper.reviewSlots.filter(
-    slot => slot.status === 'available' || slot.status === 'declined'
+	(slot) => slot.status === 'available' || slot.status === 'declined'
 ).length;
 ```
 
 ### Ocupar um Slot
+
 ```typescript
-const freeSlot = paper.reviewSlots.find(
-    slot => slot.status === 'available'
-);
+const freeSlot = paper.reviewSlots.find((slot) => slot.status === 'available');
 if (freeSlot) {
-    freeSlot.reviewerId = reviewerId;
-    freeSlot.status = 'occupied';
-    freeSlot.acceptedAt = new Date();
+	freeSlot.reviewerId = reviewerId;
+	freeSlot.status = 'occupied';
+	freeSlot.acceptedAt = new Date();
 }
 ```
 
 ### Liberar um Slot
+
 ```typescript
-const reviewerSlot = paper.reviewSlots.find(
-    slot => slot.reviewerId === reviewerId
-);
+const reviewerSlot = paper.reviewSlots.find((slot) => slot.reviewerId === reviewerId);
 if (reviewerSlot) {
-    reviewerSlot.reviewerId = null;
-    reviewerSlot.status = 'available';
+	reviewerSlot.reviewerId = null;
+	reviewerSlot.status = 'available';
 }
 ```
 
@@ -285,26 +296,31 @@ if (reviewerSlot) {
 ## ✅ Casos de Teste
 
 ### Cenário 1: Convite com Slots Disponíveis
+
 - **Situação:** Paper com 3 slots livres
 - **Ação:** Admin convida 2 revisores
 - **Resultado:** ✅ Convites enviados, 1 slot restante
 
 ### Cenário 2: Convite sem Slots Disponíveis
+
 - **Situação:** Paper com 3 slots ocupados
 - **Ação:** Admin tenta convidar revisor
 - **Resultado:** ❌ Erro "No available slots"
 
 ### Cenário 3: Revisor Aceita
+
 - **Situação:** Convite pendente, 2 slots livres
 - **Ação:** Revisor aceita convite
 - **Resultado:** ✅ Slot ocupado, 1 slot livre
 
 ### Cenário 4: Revisor Recusa
+
 - **Situação:** Convite pendente, 2 slots livres
 - **Ação:** Revisor recusa convite
 - **Resultado:** ✅ Slot liberado, 2 slots livres
 
 ### Cenário 5: Admin Remove Revisor
+
 - **Situação:** 3 slots ocupados
 - **Ação:** Admin remove 1 revisor
 - **Resultado:** ✅ Slot liberado, 1 slot livre

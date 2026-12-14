@@ -34,7 +34,9 @@ export function validateMainPaperFileSize(file: FileSizeLike | null | undefined)
 	};
 }
 
-export function validateSupplementaryFilesTotal(files: Array<FileSizeLike | null | undefined> = []) {
+export function validateSupplementaryFilesTotal(
+	files: Array<FileSizeLike | null | undefined> = []
+) {
 	const totalSize = getSupplementaryFilesTotal(files);
 	const ok = totalSize <= SUPPLEMENTARY_FILES_MAX_TOTAL_BYTES;
 

@@ -65,7 +65,9 @@ function createMockSessionModel() {
 			},
 			async findOne(query: Record<string, unknown>) {
 				if (typeof query.sessionTokenHash === 'string') {
-					return sessions.find((session) => session.sessionTokenHash === query.sessionTokenHash) ?? null;
+					return (
+						sessions.find((session) => session.sessionTokenHash === query.sessionTokenHash) ?? null
+					);
 				}
 
 				if (typeof query._id === 'string') {
@@ -103,7 +105,10 @@ function createMockSessionModel() {
 					if (query.userId && session.userId !== query.userId) return false;
 					if ('revokedAt' in query && session.revokedAt !== query.revokedAt) return false;
 					const expiresAtQuery = query.expiresAt as { $gt?: Date } | undefined;
-					if (expiresAtQuery?.$gt && !(session.expiresAt.getTime() > expiresAtQuery.$gt.getTime())) {
+					if (
+						expiresAtQuery?.$gt &&
+						!(session.expiresAt.getTime() > expiresAtQuery.$gt.getTime())
+					) {
 						return false;
 					}
 					return true;
@@ -213,7 +218,9 @@ describe('SessionService', () => {
 
 		expect(session).toBeNull();
 		expect(isExpired(sessionModel.sessions[0], { now: new Date(now.getTime() + 1001) })).toBe(true);
-		expect(shouldRenew(sessionModel.sessions[0], { now: new Date(now.getTime() + 1001) })).toBe(false);
+		expect(shouldRenew(sessionModel.sessions[0], { now: new Date(now.getTime() + 1001) })).toBe(
+			false
+		);
 	});
 
 	it('revokes a single session and all sessions for a user', async () => {
@@ -300,9 +307,9 @@ describe('SessionService', () => {
 			expect(validated?._id).toBe(session._id);
 		}
 
-		expect(
-			sessionModel.sessions.filter((session) => session.userId === 'user-1')
-		).toHaveLength(MAX_ACTIVE_SESSIONS);
+		expect(sessionModel.sessions.filter((session) => session.userId === 'user-1')).toHaveLength(
+			MAX_ACTIVE_SESSIONS
+		);
 	});
 
 	it('still revokes all sessions for a user after the active-session limit has trimmed old ones', async () => {
@@ -345,7 +352,9 @@ describe('SessionService', () => {
 		// Bump second's activity so it should sort before first.
 		await service.touchSession(second.sessionToken, { now: new Date(now.getTime() + 5000) });
 
-		const active = await service.listActiveSessions('user-1', { now: new Date(now.getTime() + 2000) });
+		const active = await service.listActiveSessions('user-1', {
+			now: new Date(now.getTime() + 2000)
+		});
 
 		expect(active.map((session) => session._id)).toEqual([second.session._id, first.session._id]);
 		expect(active.some((session) => session._id === expiredSoon.session._id)).toBe(false);
@@ -365,12 +374,19 @@ describe('SessionService', () => {
 		const now = new Date('2026-07-03T12:00:00.000Z');
 		const { session } = await service.createSession({ userId: 'user-1' }, { now });
 
-		const wrongUserAttempt = await service.revokeSessionById(String(session._id), 'user-2', 'user_revoked', {
-			now
-		});
+		const wrongUserAttempt = await service.revokeSessionById(
+			String(session._id),
+			'user-2',
+			'user_revoked',
+			{
+				now
+			}
+		);
 		expect(wrongUserAttempt).toBeNull();
 
-		const revoked = await service.revokeSessionById(String(session._id), 'user-1', 'user_revoked', { now });
+		const revoked = await service.revokeSessionById(String(session._id), 'user-1', 'user_revoked', {
+			now
+		});
 		expect(revoked?.revokedAt).toEqual(now);
 		expect(revoked?.revokedReason).toBe('user_revoked');
 

@@ -1,9 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
-	import PaperPublishPage from '$lib/Pages/Paper/PaperPublishPage.svelte';
-	import { post } from '$lib/utils/index.js';
 	import type { Paper } from '$lib/types/Paper';
-	import type { PaperPublishStoreData } from '$lib/types/PaperPublishStoreData';
 	import PaperPreview from '$lib/PaperList/PaperPreview.svelte';
 	import { page } from '$app/stores';
 	import AvailableReviewers from '$lib/AvailableReviewers.svelte';
@@ -20,32 +16,6 @@
 	// State for peer review option
 	let peer_review: string = $state('');
 	let paper: Paper | null = data.paper;
-	let userProfiles = data.users;
-
-	let inicialValue: PaperPublishStoreData;
-
-	if (paper) {
-		inicialValue = {
-			...paper,
-			mainAuthor: paper.mainAuthor
-		};
-	}
-
-	async function handleSavePaper(event: { detail: { store: Paper } }) {
-		const updatedPaper = event.detail.store;
-
-		try {
-			const response = await post(`/publish/negotiation/${updatedPaper.id}`, updatedPaper);
-
-			if (response.paper) {
-				goto(`/publish/`);
-			} else {
-				alert(`Issue! ${JSON.stringify(response)}`);
-			}
-		} catch (error) {
-			alert('An error occurred. Please try again.');
-		}
-	}
 
 	let selectedReviewers: string[] = $state([]);
 

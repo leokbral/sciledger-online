@@ -1,6 +1,6 @@
 /** Only accept local paths, including when the browser normalizes the URL. */
 export function safeReturnTo(value: string | null | undefined): string {
-	if (!value || !value.startsWith('/') || /[\\\u0000-\u0020]/.test(value)) return '/';
+	if (!value || !value.startsWith('/') || /[\\ \p{Cc}]/u.test(value)) return '/';
 	try {
 		const url = new URL(value, 'https://sciledger.local');
 		if (url.origin !== 'https://sciledger.local') return '/';

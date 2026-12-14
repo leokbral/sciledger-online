@@ -5,14 +5,16 @@ import { sanitize } from '$lib/utils/sanitize';
 import '$lib/db/models/User';
 import '$lib/db/models/Hub';
 
-
 export async function load({ params }) {
 	await start_mongo();
 
-	const paper = await Papers.findOne({
-		id: params.slug,
-		status: 'published'
-	}, { _id: 0 })
+	const paper = await Papers.findOne(
+		{
+			id: params.slug,
+			status: 'published'
+		},
+		{ _id: 0 }
+	)
 		.populate('mainAuthor')
 		.populate('coAuthors')
 		.populate('hubId')

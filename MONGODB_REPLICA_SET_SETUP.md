@@ -93,17 +93,15 @@ mongosh "mongodb://adminUser:<password>@localhost:27017/admin?authSource=admin"
 
 ```js
 rs.initiate({
-  _id: "rs0",
-  members: [
-    { _id: 0, host: "localhost:27017" }
-  ]
-})
+	_id: 'rs0',
+	members: [{ _id: 0, host: 'localhost:27017' }]
+});
 ```
 
 Verification:
 
 ```js
-rs.status()
+rs.status();
 ```
 
 The expected state is:

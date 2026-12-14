@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import type { Menuitem } from '../types';
 
 	interface Props {
@@ -32,7 +33,7 @@
 			</h1>
 			<article>
 				<p class="text-xl">
-					{@html description}
+					<SafeHtml html={description} />
 				</p>
 			</article>
 		</section>

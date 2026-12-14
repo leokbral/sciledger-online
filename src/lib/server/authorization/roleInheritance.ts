@@ -16,7 +16,11 @@ export function getRoleScopeKey(
 }
 
 export function getRoleDefinitionScopeKey(role: RoleInheritanceDefinition) {
-	return getRoleScopeKey(String(role.scopeType ?? 'global'), role.scopeId ?? null, String(role.key));
+	return getRoleScopeKey(
+		String(role.scopeType ?? 'global'),
+		role.scopeId ?? null,
+		String(role.key)
+	);
 }
 
 export function getInheritedRoleKeys(role: RoleInheritanceDefinition | null | undefined) {

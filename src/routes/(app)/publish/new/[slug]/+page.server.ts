@@ -1,6 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import Papers from '$lib/db/models/Paper.js';
 import Users from '$lib/db/models/User.js';
+import { PUBLIC_USER_FIELDS } from '$lib/server/users/userProjection';
 import '$lib/db/mongooseConnection.js';
 import { collectReusableAffiliations } from '$lib/utils/paperAuthorAffiliations';
 
@@ -20,7 +21,10 @@ function getReferenceId(value: any): string {
 async function loadKnownAffiliations(userId: string) {
 	if (!userId) return [];
 
-	const papers = await Papers.find({ 'authorAffiliations.userId': userId }, { authorAffiliations: 1 })
+	const papers = await Papers.find(
+		{ 'authorAffiliations.userId': userId },
+		{ authorAffiliations: 1 }
+	)
 		.sort({ updatedAt: -1 })
 		.limit(50)
 		.lean()
@@ -52,8 +56,10 @@ export async function load({ locals, params }) {
 
 		// Verificar se o usuário tem permissão para editar este paper
 		const userId = locals.user.id;
-		const canEdit = getReferenceId(paper.mainAuthor) === userId ||
-			(Array.isArray(paper.coAuthors) && paper.coAuthors.some((author: any) => getReferenceId(author) === userId)) ||
+		const canEdit =
+			getReferenceId(paper.mainAuthor) === userId ||
+			(Array.isArray(paper.coAuthors) &&
+				paper.coAuthors.some((author: any) => getReferenceId(author) === userId)) ||
 			getReferenceId(paper.correspondingAuthor) === userId;
 
 		if (!canEdit) {
@@ -61,7 +67,7 @@ export async function load({ locals, params }) {
 		}
 
 		// Buscar todos os usuários para as opções de autores
-		const users = await Users.find({}).lean();
+		const users = await Users.find({}, PUBLIC_USER_FIELDS).lean();
 
 		const knownAffiliations = await loadKnownAffiliations(String(locals.user.id ?? ''));
 
@@ -76,7 +82,6 @@ export async function load({ locals, params }) {
 		throw error(500, 'Internal server error');
 	}
 }
-
 
 export const actions = {
 	default: async ({ locals /* , params, request */ }) => {

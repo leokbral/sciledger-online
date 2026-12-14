@@ -17,7 +17,6 @@
 	};
 
 	let {
-		inputList,
 		input = undefined,
 		options = [],
 		limit = undefined,
@@ -30,7 +29,7 @@
 		regionButton = 'w-full flex justify-start px-4 py-2 rounded-3xl hover:bg-primary-500',
 		regionEmpty = '',
 		filter = filterOptions,
-		onSelect = (option: any) => {}
+		onSelect = () => {}
 	}: Props = $props();
 
 	let listedOptions = $state(options);
@@ -50,7 +49,9 @@
 	}
 
 	function filterOptions(): any[] {
-		const inputFormatted = String(input ?? '').toLowerCase().trim();
+		const inputFormatted = String(input ?? '')
+			.toLowerCase()
+			.trim();
 		if (!inputFormatted) return [...listedOptions];
 
 		return [...listedOptions].filter((option) => {
@@ -77,7 +78,6 @@
 	}
 
 	$effect(() => {
-	
 		filterByAllowDeny();
 	});
 
@@ -94,27 +94,24 @@
 	let classesEmpty = $derived(regionEmpty);
 </script>
 
-
 <div class="autocomplete {classesBase}" data-testid="autocomplete">
-	
 	{#if optionsFiltered.length > 0}
 		<nav class="autocomplete-nav {classesNav}">
 			<ul class="autocomplete-list {classesList}">
 				{#each optionsFiltered.slice(0, sliceLimit) as option (option)}
 					<li class="autocomplete-item {classesItem}">
-						
 						<button
 							class="autocomplete-button {classesButton}"
 							type="button"
 							onclick={() => onSelection(option)}
 						>
-							{@html option.label}
+							{option.label}
 						</button>
 					</li>
 				{/each}
 			</ul>
 		</nav>
 	{:else}
-		<div class="autocomplete-empty {classesEmpty}">{@html emptyState}</div>
+		<div class="autocomplete-empty {classesEmpty}">{emptyState}</div>
 	{/if}
 </div>

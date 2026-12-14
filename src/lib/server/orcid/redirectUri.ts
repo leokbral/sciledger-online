@@ -1,6 +1,6 @@
 import { env } from '$env/dynamic/private';
 
-const DEV_ORCID_CALLBACK_BASE = 'https://dev.sciledger.imd.ufrn.br';
+const DEV_ORCID_CALLBACK_BASE = 'https://devsciledger.imd.ufrn.br';
 
 function trimTrailingSlash(value: string) {
 	return value.replace(/\/+$/, '');
@@ -11,7 +11,7 @@ export function getOrcidRedirectUri(requestOrigin?: string) {
 	if (configured) {
 		if (
 			process.env.NODE_ENV !== 'production' &&
-			configured.includes('scideep.imd.ufrn.br')
+			(configured.includes('scideep.imd.ufrn.br') || configured.includes('sciledger.imd.ufrn.br'))
 		) {
 			return `${DEV_ORCID_CALLBACK_BASE}/orcid/callback`;
 		}

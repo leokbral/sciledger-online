@@ -2,19 +2,19 @@
 	import { goto } from '$app/navigation';
 	import { post } from '$lib/utils/index.js';
 	import type { Paper } from '$lib/types/Paper';
-	import type { PageData } from './$types';
 	import PaperPreview from '$lib/PaperList/PaperPreview.svelte';
 	import { page } from '$app/stores';
-	import AvailableReviewers from '$lib/AvailableReviewers.svelte';
 	import type { User } from '$lib/types/User';
-	import PapersImages from '$lib/components/PapersImages.svelte';
 	import Icon from '@iconify/svelte';
-	import { FileUpload } from '@skeletonlabs/skeleton-svelte';
 	import type { Hub } from '$lib/types/Hub';
 	import ReviewerModal from '$lib/components/ReviewerModal/ReviewerModal.svelte';
 	import PaperReviewerInvite from '$lib/components/PaperReviewerInvite/PaperReviewerInvite.svelte';
 	import ManageReviewerDeadline from '$lib/components/ReviewerManagement/ManageReviewerDeadline.svelte';
 	import { hasHubPublication } from '$lib/helpers/paperPublicationModel';
+	import {
+		DEFAULT_MIN_ACCEPTED_REVIEWERS,
+		countAcceptedReviewers
+	} from '$lib/helpers/reviewerRequirements';
 	import { normalizePaperCoverIds } from '$lib/utils/paperFileValidation';
 
 	interface Props {
@@ -22,7 +22,6 @@
 	}
 
 	let { data }: Props = $props();
-	let reviewers = Array.isArray(data.effectiveReviewers) ? data.effectiveReviewers : [];
 	let peer_review: string = $state('');
 	let paper: Paper | null = $state(data.paper);
 	let isHubOwner: boolean = $state(!!(data as any).isHubOwner);
@@ -31,14 +30,24 @@
 	let approvePublicationError = $state('');
 	let isHubPublication = $derived(!!paper && hasHubPublication(paper));
 	let isStandalonePaper = $derived(!!paper && !isHubPublication);
+	// Hub reviewers for the Hub invite panel.
+	let reviewers = $derived(data.effectiveReviewers ?? []);
+	// Standalone papers: the authors pick from every platform reviewer.
+	let reviewerCandidates = $derived(data.standaloneReviewerCandidates ?? []);
 	let paymentGate = $derived((data as any).paymentGate ?? null);
 	let hasPaperPaymentCaptured = $derived(
 		paymentGate?.state === 'captured' ||
-		!!paper?.paymentHold?.stripePaymentIntentId &&
-		paper?.paymentHold?.status === 'captured'
+			(!!paper?.paymentHold?.stripePaymentIntentId && paper?.paymentHold?.status === 'captured')
 	);
-	let requiresPaymentBeforeInviting = $derived(Boolean(paymentGate?.required && !paymentGate?.allowed));
+	let requiresPaymentBeforeInviting = $derived(
+		Boolean(paymentGate?.required && !paymentGate?.allowed)
+	);
 	let canEditReviewerAssignments = $derived(isStandalonePaper);
+	// Platform minimum of accepted reviewers before "Submit to Review" (enforced on the server too).
+	let minAcceptedReviewers = $derived(data.minAcceptedReviewers ?? DEFAULT_MIN_ACCEPTED_REVIEWERS);
+	let acceptedReviewerCount = $derived(countAcceptedReviewers(paper));
+	let hasEnoughReviewers = $derived(acceptedReviewerCount >= minAcceptedReviewers);
+	const SEND_TO_REVIEW_CONFIRMATION_WORD = 'SUBMIT';
 
 	interface ImageItem {
 		id?: string;
@@ -64,65 +73,6 @@
 		}
 	});
 
-	async function handleImageUpload(event: any) {
-		const file = event.acceptedFiles[0];
-		if (!file) return;
-
-		const reader = new FileReader();
-		reader.onload = (e) => {
-			imageItems = [{ file, previewUrl: e.target?.result as string }];
-		};
-		reader.readAsDataURL(file);
-	}
-
-	async function toggleReviewerSelection(reviewerId: string) {
-		try {
-			if (selectedReviewers.includes(reviewerId)) {
-				// Remove reviewer
-				selectedReviewers = selectedReviewers.filter((id) => id !== reviewerId);
-
-				// Call API to unassign reviewer
-				const response = await post(`/api/review/unassign`, {
-					paperId: paper?.id,
-					reviewerId: reviewerId
-				});
-
-				if (!response.success) {
-					console.error('Failed to unassign reviewer:', response.message);
-					// Revert the UI change if API call failed
-					selectedReviewers = [...selectedReviewers, reviewerId];
-					alert('Failed to unassign reviewer. Please try again.');
-				}
-			} else {
-				// Add reviewer
-				selectedReviewers = [...selectedReviewers, reviewerId];
-
-				// Call API to assign reviewer
-				const response = await post(`/api/review/assign`, {
-					paperId: paper?.id,
-					reviewerId: reviewerId,
-					peerReviewType: peer_review || 'selected'
-				});
-
-				if (!response.success) {
-					console.error('Failed to assign reviewer:', response.message);
-					// Revert the UI change if API call failed
-					selectedReviewers = selectedReviewers.filter((id) => id !== reviewerId);
-					alert('Failed to assign reviewer. Please try again.');
-				} else {
-					// Show success message
-					const reviewer = reviewers.find((r: User) => r.id === reviewerId);
-					alert(
-						`Reviewer ${reviewer?.firstName} ${reviewer?.lastName} has been assigned successfully!`
-					);
-				}
-			}
-		} catch (error) {
-			console.error('Error toggling reviewer selection:', error);
-			alert('An error occurred. Please try again.');
-		}
-	}
-
 	async function handleSavePaper() {
 		if (!paper) return;
 		if (paper.hubId && !canManageHub) {
@@ -137,17 +87,16 @@
 				return;
 			}
 
-			// Check if at least 3 reviewers have accepted
-			const acceptedReviewers = paper.peer_review?.responses?.filter(
-				response => response.status === 'accepted'
-			) || [];
-
-			if (acceptedReviewers.length < 3) {
-				alert(`You need at least 3 reviewers to accept before submitting to review. Currently ${acceptedReviewers.length} reviewer(s) have accepted.`);
+			if (!hasEnoughReviewers) {
+				alert(
+					`You need at least ${minAcceptedReviewers} reviewer(s) to accept before submitting to review. Currently ${acceptedReviewerCount} accepted.`
+				);
 				return;
 			}
 
-			let coverImageIds = normalizePaperCoverIds(imageItems.filter((item) => item.id).map((item) => item.id));
+			let coverImageIds = normalizePaperCoverIds(
+				imageItems.filter((item) => item.id).map((item) => item.id)
+			);
 			const newCoverImage = imageItems.find((item) => item.file);
 			if (newCoverImage?.file) {
 				const formData = new FormData();
@@ -193,7 +142,7 @@
 					alert('Failed to update price or assign reviewers');
 				}
 			} else {
-				alert(`Issue: ${JSON.stringify(response)}`);
+				alert(response.error ?? `Issue: ${JSON.stringify(response)}`);
 			}
 		} catch (error) {
 			console.error(error);
@@ -201,7 +150,7 @@
 		}
 	}
 
-	async function hdlSaveDraft(event: MouseEvent) {
+	async function hdlSaveDraft() {
 		if (!paper) return;
 		if (paper.hubId && !canManageHub) {
 			alert('Hub-linked papers must be managed by the hub manager or editor-in-chief.');
@@ -209,7 +158,9 @@
 		}
 
 		try {
-			let coverImageIds = normalizePaperCoverIds(imageItems.filter((item) => item.id).map((item) => item.id));
+			let coverImageIds = normalizePaperCoverIds(
+				imageItems.filter((item) => item.id).map((item) => item.id)
+			);
 			const newCoverImage = imageItems.find((item) => item.file);
 			if (newCoverImage?.file) {
 				const formData = new FormData();
@@ -251,28 +202,6 @@
 		}
 	}
 
-	async function deleteImage(imageId: string) {
-		try {
-			const response = await fetch(`/publish/reviewer-assignment/${paper?.id}`, {
-				method: 'DELETE',
-				headers: {
-					'Content-Type': 'application/json'
-				},
-				body: JSON.stringify({ imageId })
-			});
-
-			const data = await response.json();
-			if (data.success) {
-				paper = data.paper;
-			} else {
-				alert('Failed to delete image');
-			}
-		} catch (error) {
-			console.error('Error deleting image:', error);
-			alert('Failed to delete image');
-		}
-	}
-
 	async function loadHubs() {
 		isLoadingHubs = true;
 		try {
@@ -303,7 +232,9 @@
 		try {
 			if (!paper || !selectedHub) return;
 			if (paper.hubId && !canManageHub) {
-				alert('Only the hub manager or editor-in-chief can change reviewer assignment for this paper.');
+				alert(
+					'Only the hub manager or editor-in-chief can change reviewer assignment for this paper.'
+				);
 				return;
 			}
 
@@ -370,10 +301,10 @@
 		>
 			Save Draft
 		</button>
-		<button 
-			class="bg-primary-500 text-white rounded-lg px-4 py-2 disabled:bg-gray-400 disabled:cursor-not-allowed" 
+		<button
+			class="bg-primary-500 text-white rounded-lg px-4 py-2 disabled:bg-gray-400 disabled:cursor-not-allowed"
 			onclick={openSendToReviewConfirm}
-			disabled={(!!paper?.hubId && !canManageHub) || !paper?.peer_review?.responses || paper.peer_review.responses.filter(r => r.status === 'accepted').length < 3}
+			disabled={(!!paper?.hubId && !canManageHub) || !hasEnoughReviewers}
 		>
 			Submit to Review
 		</button>
@@ -386,11 +317,11 @@
 		<div class="w-full max-w-md rounded border border-slate-200 bg-white p-5 shadow-xl">
 			<h2 class="text-lg font-semibold text-slate-950">Confirm Review Start</h2>
 			<p class="mt-3 text-sm text-slate-700">
-				Após enviar para revisão o artigo iniciará o fluxo editorial. Deseja continuar?
+				Once submitted to review, the paper enters the editorial workflow. Do you want to continue?
 			</p>
 			<p class="mt-2 text-sm font-semibold text-red-700">This operation is irreversible.</p>
 			<label class="mt-4 block text-sm font-medium text-slate-700" for="send-review-confirmation">
-				Type ENVIAR to confirm
+				Type {SEND_TO_REVIEW_CONFIRMATION_WORD} to confirm
 			</label>
 			<input
 				id="send-review-confirmation"
@@ -410,7 +341,7 @@
 				</button>
 				<button
 					class="rounded bg-slate-900 px-3 py-2 text-sm font-semibold text-white disabled:bg-slate-400"
-					disabled={sendToReviewConfirmation !== 'ENVIAR'}
+					disabled={sendToReviewConfirmation.trim() !== SEND_TO_REVIEW_CONFIRMATION_WORD}
 					onclick={handleSavePaper}
 				>
 					Confirm
@@ -430,9 +361,7 @@
 					<Icon icon="mdi:credit-card-lock-outline" class="h-5 w-5 flex-shrink-0 text-amber-700" />
 					<div class="text-sm text-amber-900">
 						<strong>Payment required before reviewer invitations</strong>
-						<p class="mt-1">
-							Payment must be completed before inviting reviewers for this paper.
-						</p>
+						<p class="mt-1">Payment must be completed before inviting reviewers for this paper.</p>
 						<div class="mt-3">
 							<button class="btn preset-filled-primary-500" onclick={goToPaymentHold}>
 								<Icon icon="mdi:credit-card-fast-outline" class="size-5" />
@@ -463,7 +392,8 @@
 					<div class="text-sm text-blue-900">
 						<strong>Status: Reviewer Assignment (Hub)</strong>
 						<p class="mt-1">
-							This paper is linked to a hub. Reviewer assignment is handled by the hub manager or editor-in-chief.
+							This paper is linked to a hub. Reviewer assignment is handled by the hub manager or
+							editor-in-chief.
 						</p>
 						{#if !canManageHub}
 							<p class="mt-2 font-medium text-blue-950">
@@ -479,7 +409,8 @@
 					<div class="text-sm text-green-900">
 						<strong>Publication approval</strong>
 						<p class="mt-1">
-							The author requested permission to publish this paper. Approving will set the status to
+							The author requested permission to publish this paper. Approving will set the status
+							to
 							<b>published</b>.
 						</p>
 						<div class="mt-3 flex items-center gap-3">
@@ -521,70 +452,73 @@
 					<div class="space-y-4">
 						<h5 class="text-lg font-semibold">Available Hubs</h5>
 
-					{#if isLoadingHubs}
-						<div class="flex items-center justify-center p-4">
-							<div
-								class="animate-spin h-8 w-8 border-4 border-primary-500 border-t-transparent rounded-full"
-							></div>
-						</div>
-					{:else if availableHubs.length === 0}
-						<p class="text-gray-500 p-4">No available hubs found</p>
-					{:else}
-						<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-							{#each availableHubs as hub}
-								<button
-									class="relative w-full h-48 rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-200 transform hover:scale-[1.02] {selectedHub ===
-									hub.id
-										? 'ring-2 ring-primary-500'
-										: ''}"
-									onclick={() => (selectedHub = hub.id)}
-								>
-								<!-- Card image -->
-								{#if hub.cardUrl}
-									<img
-										src={`/api/images/${hub.cardUrl}`}
-										alt={`${hub.title} Card`}
-										class="absolute w-full h-full object-cover"
-									/>
-								{:else}
-									<div class="absolute w-full h-full bg-gradient-to-br from-primary-500 to-primary-700"></div>
-								{/if}									<!-- Gradient overlay -->
-									<div
-										class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"
-									></div>
-
-									<!-- Content -->
-									<div class="absolute inset-0 p-4 flex flex-col justify-between text-white">
-										<div>
-											<h3 class="text-xl font-bold mb-2">{hub.title}</h3>
-											<div class="flex items-center gap-2">
-												{#if hub.logoUrl}
-													<img
-														src={`/api/images/${hub.logoUrl}`}
-														alt={`${hub.title} Logo`}
-														class="w-8 h-8 rounded-full border-2 border-white shadow-lg object-cover"
-													/>
-												{/if}
-												<span class="text-sm text-white/90">{hub.type}</span>
-											</div>
-										</div>
-
-										{#if hub.description}
-											<p class="text-sm text-white/80 line-clamp-2">{hub.description}</p>
-										{/if}
-
-										{#if selectedHub === hub.id}
+						{#if isLoadingHubs}
+							<div class="flex items-center justify-center p-4">
+								<div
+									class="animate-spin h-8 w-8 border-4 border-primary-500 border-t-transparent rounded-full"
+								></div>
+							</div>
+						{:else if availableHubs.length === 0}
+							<p class="text-gray-500 p-4">No available hubs found</p>
+						{:else}
+							<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+								{#each availableHubs as hub}
+									<button
+										class="relative w-full h-48 rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-200 transform hover:scale-[1.02] {selectedHub ===
+										hub.id
+											? 'ring-2 ring-primary-500'
+											: ''}"
+										onclick={() => (selectedHub = hub.id)}
+									>
+										<!-- Card image -->
+										{#if hub.cardUrl}
+											<img
+												src={`/api/images/${hub.cardUrl}`}
+												alt={`${hub.title} Card`}
+												class="absolute w-full h-full object-cover"
+											/>
+										{:else}
 											<div
-												class="absolute top-2 right-2 bg-primary-500 text-white px-2 py-1 rounded-full text-sm"
-											>
-												Selected
-											</div>
+												class="absolute w-full h-full bg-gradient-to-br from-primary-500 to-primary-700"
+											></div>
 										{/if}
-									</div>
-								</button>
-							{/each}
-						</div>
-					{/if}
+										<!-- Gradient overlay -->
+										<div
+											class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"
+										></div>
+
+										<!-- Content -->
+										<div class="absolute inset-0 p-4 flex flex-col justify-between text-white">
+											<div>
+												<h3 class="text-xl font-bold mb-2">{hub.title}</h3>
+												<div class="flex items-center gap-2">
+													{#if hub.logoUrl}
+														<img
+															src={`/api/images/${hub.logoUrl}`}
+															alt={`${hub.title} Logo`}
+															class="w-8 h-8 rounded-full border-2 border-white shadow-lg object-cover"
+														/>
+													{/if}
+													<span class="text-sm text-white/90">{hub.type}</span>
+												</div>
+											</div>
+
+											{#if hub.description}
+												<p class="text-sm text-white/80 line-clamp-2">{hub.description}</p>
+											{/if}
+
+											{#if selectedHub === hub.id}
+												<div
+													class="absolute top-2 right-2 bg-primary-500 text-white px-2 py-1 rounded-full text-sm"
+												>
+													Selected
+												</div>
+											{/if}
+										</div>
+									</button>
+								{/each}
+							</div>
+						{/if}
 					</div>
 				{/if}
 				{#if selectedHub}
@@ -687,176 +621,222 @@
 				<option value="selected">Selected</option>
 			</select>
 
-		{#if peer_review === 'selected'}
-			{#if requiresPaymentBeforeInviting}
-				<div class="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-					Invitations are locked until payment is confirmed for this paper.
-				</div>
-			{/if}
-			<!-- <AvailableReviewers {reviewers} {selectedReviewers} {toggleReviewerSelection} /> -->
-			{#if !requiresPaymentBeforeInviting}
-				<ReviewerModal
-					paperId={paper.id}
-					users={reviewers}
-					assignedReviewers={selectedReviewers}
-					onReviewerChange={(newList) => (selectedReviewers = newList)}
-				/>
-			{/if}
-			
-			<!-- Invite Hub Reviewers (Only for hub owners) -->
-			{#if !requiresPaymentBeforeInviting && canManageHub && paper.hubId && typeof paper.hubId === 'object'}
-				<div class="mt-4">
-					<PaperReviewerInvite
-						paperId={paper.id}
-						hubId={typeof paper.hubId === 'object' ? paper.hubId._id || paper.hubId.id : paper.hubId}
-						hubReviewers={reviewers as User[]}
-						currentAssignedReviewers={paper.peer_review?.assignedReviewers?.map(r => typeof r === 'object' ? r._id || r.id : r) || []}
-						currentPendingReviewers={data.pendingReviewerIds || []}
-						reviewSlots={paper.reviewSlots as { slotNumber: number; reviewerId: string | null; status: 'pending' | 'declined' | 'available' | 'occupied'; }[] || []}
-						mainAuthorId={typeof paper.mainAuthor === 'object' ? paper.mainAuthor._id || paper.mainAuthor.id : paper.mainAuthor}
-						coAuthorIds={paper.coAuthors?.map(a => typeof a === 'object' ? a._id || a.id : a) || []}
-						submittedById={typeof paper.submittedBy === 'object' ? paper.submittedBy._id || paper.submittedBy.id : paper.submittedBy}
-					/>
-				</div>
-			{/if}
-			
-			<!-- Reviewer Status Display -->
-			{#if paper.peer_review?.responses}
-				{@const acceptedCount = paper.peer_review.responses.filter(r => r.status === 'accepted').length}
-				{@const pendingCount = paper.peer_review.responses.filter(r => r.status === 'pending').length}
-				{@const declinedCount = paper.peer_review.responses.filter(r => r.status === 'declined').length}
-				
-				<div class="mt-4 p-4 bg-surface-100 dark:bg-surface-700 rounded-lg">
-					<h6 class="text-lg font-semibold mb-2">Reviewer Status</h6>
-					<div class="grid grid-cols-3 gap-4 text-sm">
-						<div class="text-center">
-							<div class="text-2xl font-bold text-green-600">{acceptedCount}</div>
-							<div class="text-green-600">Accepted</div>
-						</div>
-						<div class="text-center">
-							<div class="text-2xl font-bold text-yellow-600">{pendingCount}</div>
-							<div class="text-yellow-600">Pending</div>
-						</div>
-						<div class="text-center">
-							<div class="text-2xl font-bold text-red-600">{declinedCount}</div>
-							<div class="text-red-600">Declined</div>
-						</div>
-					</div>
-					
-					{#if acceptedCount < 3}
-						<div class="mt-3 p-2 bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-300 rounded text-yellow-800 dark:text-yellow-200 text-sm">
-							⚠️ You need at least 3 reviewers to accept before submitting to review. Currently {acceptedCount}/3 accepted.
-						</div>
-					{:else}
-						<div class="mt-3 p-2 bg-green-100 dark:bg-green-900/30 border border-green-300 rounded text-green-800 dark:text-green-200 text-sm">
-							✅ You have enough reviewers to submit for review!
-						</div>
-					{/if}
-				</div>
-
-				<!-- DEBUG: Verificar dados -->
-				<div class="mt-4 p-3 bg-gray-100 dark:bg-gray-800 rounded text-xs">
-					<p><strong>Debug Info:</strong></p>
-					<p>isHubOwner: {data.isHubOwner}</p>
-					<p>Has reviewers: {paper.reviewers ? 'Yes' : 'No'}</p>
-					<p>Reviewers count: {paper.reviewers?.length || 0}</p>
-					<p>ReviewAssignments count: {data.reviewAssignments?.length || 0}</p>
-				</div>
-
-				<!-- Lista de Revisores Aceitos com Gerenciamento de Deadline -->
-				{#if data.isHubOwner && paper.reviewers && paper.reviewers.length > 0}
-					<div class="mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border-2 border-blue-500">
-						<h6 class="text-lg font-semibold mb-3 flex items-center gap-2">
-							<Icon icon="mdi:account-check" class="size-5" />
-							🎯 Manage Reviewer Deadlines (Admin Only)
-						</h6>
-						<p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
-							Set or update review deadlines for each accepted reviewer
-						</p>
-						<div class="space-y-3">
-							{#each paper.reviewers as reviewer}
-								{@const reviewerData = typeof reviewer === 'object' ? reviewer : data.users?.find((u: User) => u.id === reviewer || u._id === reviewer)}
-								{@const reviewerId = typeof reviewer === 'object' ? (reviewer._id || reviewer.id) : reviewer}
-								{@const assignment = data.reviewAssignments?.find((a: any) => {
-									const aReviewerId = typeof a.reviewerId === 'object' ? (a.reviewerId._id || a.reviewerId.id) : a.reviewerId;
-									return aReviewerId === reviewerId;
-								})}
-								
-								{#if reviewerData}
-									<div class="flex items-center justify-between p-3 bg-white dark:bg-surface-800 rounded border border-surface-200 dark:border-surface-700">
-										<div class="flex items-center gap-3">
-											{#if reviewerData.profilePictureUrl}
-												<img
-													src={reviewerData.profilePictureUrl}
-													alt={reviewerData.firstName}
-													class="w-10 h-10 rounded-full"
-												/>
-											{:else}
-												<div class="w-10 h-10 rounded-full bg-primary-500 flex items-center justify-center text-white font-bold">
-													{reviewerData.firstName?.[0]}{reviewerData.lastName?.[0]}
-												</div>
-											{/if}
-											<div>
-												<p class="font-semibold">
-													{reviewerData.firstName} {reviewerData.lastName}
-												</p>
-												<p class="text-xs text-surface-600 dark:text-surface-400">
-													{reviewerData.email}
-												</p>
-												{#if assignment?.deadline}
-													{@const deadline = new Date(assignment.deadline)}
-													{@const now = new Date()}
-													{@const daysRemaining = Math.ceil((deadline.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))}
-													<p class="text-xs mt-1 {daysRemaining > 0 ? 'text-green-600' : 'text-red-600'}">
-														<Icon icon="mdi:calendar-clock" class="inline size-3" />
-														Deadline: {deadline.toLocaleDateString()} 
-														{daysRemaining > 0 ? `(${daysRemaining} days left)` : `(${Math.abs(daysRemaining)} days overdue)`}
-													</p>
-												{:else}
-													<p class="text-xs mt-1 text-gray-500">
-														No deadline set yet
-													</p>
-												{/if}
-											</div>
-										</div>
-										<ManageReviewerDeadline
-											paperId={paper.id}
-											reviewer={reviewerData}
-											currentDeadline={assignment?.deadline}
-											reviewAssignmentId={assignment?._id || assignment?.id}
-										/>
-									</div>
-								{/if}
-							{/each}
-						</div>
-					</div>
-				{:else}
-					<div class="mt-4 p-3 bg-red-50 dark:bg-red-900/20 rounded border border-red-300 text-sm">
-						<p><strong>Section not showing because:</strong></p>
-						<ul class="list-disc ml-5">
-							{#if !data.isHubOwner}
-								<li>❌ You are not the hub owner</li>
-							{:else}
-								<li>✅ You are the hub owner</li>
-							{/if}
-							{#if !paper.reviewers}
-								<li>❌ No reviewers array in paper</li>
-							{:else if paper.reviewers.length === 0}
-								<li>❌ Reviewers array is empty (count: {paper.reviewers.length})</li>
-							{:else}
-								<li>✅ Has reviewers (count: {paper.reviewers.length})</li>
-							{/if}
-						</ul>
+			{#if peer_review === 'selected'}
+				{#if requiresPaymentBeforeInviting}
+					<div
+						class="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+					>
+						Invitations are locked until payment is confirmed for this paper.
 					</div>
 				{/if}
+				<!-- <AvailableReviewers {reviewers} {selectedReviewers} {toggleReviewerSelection} /> -->
+				{#if !requiresPaymentBeforeInviting}
+					<ReviewerModal
+						paperId={paper.id}
+						users={reviewerCandidates}
+						assignedReviewers={selectedReviewers}
+						onReviewerChange={(newList) => (selectedReviewers = newList)}
+					/>
+				{/if}
+
+				<!-- Invite Hub Reviewers (Only for hub owners) -->
+				{#if !requiresPaymentBeforeInviting && canManageHub && paper.hubId && typeof paper.hubId === 'object'}
+					<div class="mt-4">
+						<PaperReviewerInvite
+							paperId={paper.id}
+							hubId={typeof paper.hubId === 'object'
+								? paper.hubId._id || paper.hubId.id
+								: paper.hubId}
+							hubReviewers={reviewers as User[]}
+							currentAssignedReviewers={paper.peer_review?.assignedReviewers?.map((r) =>
+								typeof r === 'object' ? r._id || r.id : r
+							) || []}
+							currentPendingReviewers={data.pendingReviewerIds || []}
+							reviewSlots={(paper.reviewSlots as {
+								slotNumber: number;
+								reviewerId: string | null;
+								status: 'pending' | 'declined' | 'available' | 'occupied';
+							}[]) || []}
+							mainAuthorId={typeof paper.mainAuthor === 'object'
+								? paper.mainAuthor._id || paper.mainAuthor.id
+								: paper.mainAuthor}
+							coAuthorIds={paper.coAuthors?.map((a) =>
+								typeof a === 'object' ? a._id || a.id : a
+							) || []}
+							submittedById={typeof paper.submittedBy === 'object'
+								? paper.submittedBy._id || paper.submittedBy.id
+								: paper.submittedBy}
+						/>
+					</div>
+				{/if}
+
+				<!-- Reviewer Status Display -->
+				{#if paper.peer_review?.responses}
+					{@const pendingCount = paper.peer_review.responses.filter(
+						(r) => r.status === 'pending'
+					).length}
+					{@const declinedCount = paper.peer_review.responses.filter(
+						(r) => r.status === 'declined'
+					).length}
+
+					<div class="mt-4 p-4 bg-surface-100 dark:bg-surface-700 rounded-lg">
+						<h6 class="text-lg font-semibold mb-2">Reviewer Status</h6>
+						<div class="grid grid-cols-3 gap-4 text-sm">
+							<div class="text-center">
+								<div class="text-2xl font-bold text-green-600">{acceptedReviewerCount}</div>
+								<div class="text-green-600">Accepted</div>
+							</div>
+							<div class="text-center">
+								<div class="text-2xl font-bold text-yellow-600">{pendingCount}</div>
+								<div class="text-yellow-600">Pending</div>
+							</div>
+							<div class="text-center">
+								<div class="text-2xl font-bold text-red-600">{declinedCount}</div>
+								<div class="text-red-600">Declined</div>
+							</div>
+						</div>
+
+						{#if !hasEnoughReviewers}
+							<div
+								class="mt-3 p-2 bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-300 rounded text-yellow-800 dark:text-yellow-200 text-sm"
+							>
+								⚠️ You need at least {minAcceptedReviewers} reviewer(s) to accept before submitting to
+								review. Currently {acceptedReviewerCount}/{minAcceptedReviewers} accepted.
+							</div>
+						{:else}
+							<div
+								class="mt-3 p-2 bg-green-100 dark:bg-green-900/30 border border-green-300 rounded text-green-800 dark:text-green-200 text-sm"
+							>
+								✅ You have enough reviewers to submit for review!
+							</div>
+						{/if}
+					</div>
+
+					<!-- DEBUG: Verificar dados -->
+					<div class="mt-4 p-3 bg-gray-100 dark:bg-gray-800 rounded text-xs">
+						<p><strong>Debug Info:</strong></p>
+						<p>isHubOwner: {data.isHubOwner}</p>
+						<p>Has reviewers: {paper.reviewers ? 'Yes' : 'No'}</p>
+						<p>Reviewers count: {paper.reviewers?.length || 0}</p>
+						<p>ReviewAssignments count: {data.reviewAssignments?.length || 0}</p>
+					</div>
+
+					<!-- Lista de Revisores Aceitos com Gerenciamento de Deadline -->
+					{#if data.isHubOwner && paper.reviewers && paper.reviewers.length > 0}
+						<div
+							class="mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border-2 border-blue-500"
+						>
+							<h6 class="text-lg font-semibold mb-3 flex items-center gap-2">
+								<Icon icon="mdi:account-check" class="size-5" />
+								🎯 Manage Reviewer Deadlines (Admin Only)
+							</h6>
+							<p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+								Set or update review deadlines for each accepted reviewer
+							</p>
+							<div class="space-y-3">
+								{#each paper.reviewers as reviewer}
+									{@const reviewerData =
+										typeof reviewer === 'object'
+											? reviewer
+											: data.users?.find((u: User) => u.id === reviewer || u._id === reviewer)}
+									{@const reviewerId =
+										typeof reviewer === 'object' ? reviewer._id || reviewer.id : reviewer}
+									{@const assignment = data.reviewAssignments?.find((a: any) => {
+										const aReviewerId =
+											typeof a.reviewerId === 'object'
+												? a.reviewerId._id || a.reviewerId.id
+												: a.reviewerId;
+										return aReviewerId === reviewerId;
+									})}
+
+									{#if reviewerData}
+										<div
+											class="flex items-center justify-between p-3 bg-white dark:bg-surface-800 rounded border border-surface-200 dark:border-surface-700"
+										>
+											<div class="flex items-center gap-3">
+												{#if reviewerData.profilePictureUrl}
+													<img
+														src={reviewerData.profilePictureUrl}
+														alt={reviewerData.firstName}
+														class="w-10 h-10 rounded-full"
+													/>
+												{:else}
+													<div
+														class="w-10 h-10 rounded-full bg-primary-500 flex items-center justify-center text-white font-bold"
+													>
+														{reviewerData.firstName?.[0]}{reviewerData.lastName?.[0]}
+													</div>
+												{/if}
+												<div>
+													<p class="font-semibold">
+														{reviewerData.firstName}
+														{reviewerData.lastName}
+													</p>
+													<p class="text-xs text-surface-600 dark:text-surface-400">
+														{reviewerData.email}
+													</p>
+													{#if assignment?.deadline}
+														{@const deadline = new Date(assignment.deadline)}
+														{@const now = new Date()}
+														{@const daysRemaining = Math.ceil(
+															(deadline.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+														)}
+														<p
+															class="text-xs mt-1 {daysRemaining > 0
+																? 'text-green-600'
+																: 'text-red-600'}"
+														>
+															<Icon icon="mdi:calendar-clock" class="inline size-3" />
+															Deadline: {deadline.toLocaleDateString()}
+															{daysRemaining > 0
+																? `(${daysRemaining} days left)`
+																: `(${Math.abs(daysRemaining)} days overdue)`}
+														</p>
+													{:else}
+														<p class="text-xs mt-1 text-gray-500">No deadline set yet</p>
+													{/if}
+												</div>
+											</div>
+											<ManageReviewerDeadline
+												paperId={paper.id}
+												reviewer={reviewerData}
+												currentDeadline={assignment?.deadline}
+												reviewAssignmentId={assignment?._id || assignment?.id}
+											/>
+										</div>
+									{/if}
+								{/each}
+							</div>
+						</div>
+					{:else}
+						<div
+							class="mt-4 p-3 bg-red-50 dark:bg-red-900/20 rounded border border-red-300 text-sm"
+						>
+							<p><strong>Section not showing because:</strong></p>
+							<ul class="list-disc ml-5">
+								{#if !data.isHubOwner}
+									<li>❌ You are not the hub owner</li>
+								{:else}
+									<li>✅ You are the hub owner</li>
+								{/if}
+								{#if !paper.reviewers}
+									<li>❌ No reviewers array in paper</li>
+								{:else if paper.reviewers.length === 0}
+									<li>❌ Reviewers array is empty (count: {paper.reviewers.length})</li>
+								{:else}
+									<li>✅ Has reviewers (count: {paper.reviewers.length})</li>
+								{/if}
+							</ul>
+						</div>
+					{/if}
+				{/if}
 			{/if}
-		{/if}
 		{:else if paper?.hubId}
 			<div class="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
 				<p class="font-semibold text-slate-900">Reviewer assignment is locked</p>
 				<p class="mt-1">
-					This paper is attached to a hub. Only the hub manager or editor-in-chief can choose reviewers.
-					Please wait for them to complete the assignment.
+					This paper is attached to a hub. Only the hub manager or editor-in-chief can choose
+					reviewers. Please wait for them to complete the assignment.
 				</p>
 			</div>
 		{/if}

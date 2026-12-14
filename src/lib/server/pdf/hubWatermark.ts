@@ -37,7 +37,8 @@ const LONG_TEXT_LENGTH = 24;
 const LONG_TEXT_STAMP_COUNT = 3;
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
-const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"]/g, (c) => ESCAPES[c] ?? c);
+const escapeHtml = (value: unknown) =>
+	String(value ?? '').replace(/[&<>"]/g, (c) => ESCAPES[c] ?? c);
 
 /** Tira marcação e espaço repetido: o texto vem de um campo livre do hub. */
 function plainText(value: unknown): string {
@@ -111,9 +112,10 @@ export function buildHubWatermarkMarkup(watermark: ResolvedHubWatermark | null):
 
 	const stamps =
 		watermark.mode === 'logo'
-			? Array.from({ length: count }, () => `<img src="${escapeHtml(watermark.logo)}" alt="">`).join(
-					''
-				)
+			? Array.from(
+					{ length: count },
+					() => `<img src="${escapeHtml(watermark.logo)}" alt="">`
+				).join('')
 			: Array.from({ length: count }, () => `<span>${escapeHtml(watermark.text)}</span>`).join('');
 
 	return `<style>

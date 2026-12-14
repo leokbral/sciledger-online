@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-	buildOrcidPlaceholderEmail,
-	isOrcidPlaceholderEmail
-} from './orcidPlaceholderEmail';
+import { buildOrcidPlaceholderEmail, isOrcidPlaceholderEmail } from './orcidPlaceholderEmail';
 
 describe('buildOrcidPlaceholderEmail', () => {
 	it('builds the deterministic address the ORCID callback stores', () => {

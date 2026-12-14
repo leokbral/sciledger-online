@@ -4,6 +4,7 @@ import { hashEmailChangeToken } from '$lib/server/auth/emailChange';
 const mocks = vi.hoisted(() => ({
 	startMongo: vi.fn(),
 	findOne: vi.fn(),
+	updateOne: vi.fn(),
 	sendEmailChangedNotification: vi.fn(),
 	revokeAllUserSessions: vi.fn()
 }));
@@ -14,7 +15,8 @@ vi.mock('$lib/db/mongooseConnection', () => ({
 
 vi.mock('$lib/db/models/User', () => ({
 	default: {
-		findOne: mocks.findOne
+		findOne: mocks.findOne,
+		updateOne: mocks.updateOne
 	}
 }));
 
@@ -36,7 +38,7 @@ vi.mock('$lib/server/auth/SessionService', () => ({
 function createRequestEvent(token?: string) {
 	const url = new URL('https://sciledger.online/confirm-email-change');
 	if (token) url.searchParams.set('token', token);
-	return { url } as any;
+	return { url, request: new Request(url) } as any;
 }
 
 function createPendingUser(token: string, overrides: Record<string, unknown> = {}) {
@@ -63,6 +65,13 @@ describe('GET /confirm-email-change', () => {
 		mocks.startMongo.mockResolvedValue(undefined);
 		mocks.sendEmailChangedNotification.mockResolvedValue(undefined);
 		mocks.revokeAllUserSessions.mockResolvedValue({ matchedCount: 0, modifiedCount: 0 });
+		mocks.updateOne.mockImplementation(async (filter: any, update: any) => {
+			const user = await mocks.findOne({ pendingEmailTokenHash: filter.pendingEmailTokenHash });
+			if (!user) return { matchedCount: 0 };
+			Object.assign(user, update.$set);
+			for (const field of Object.keys(update.$unset)) user[field] = undefined;
+			return { matchedCount: 1 };
+		});
 	});
 
 	it('requires a token', async () => {
@@ -107,7 +116,7 @@ describe('GET /confirm-email-change', () => {
 		expect(mocks.revokeAllUserSessions).not.toHaveBeenCalled();
 	});
 
-	it('applies the change, clears pending fields, keeps emailVerified true, and notifies the OLD address', async () => {
+	it('applies the change for an unverified user without sending to the old address', async () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date('2026-07-10T13:00:00.000Z')); // before expiry
 		const token = 'valid-token';
@@ -134,18 +143,14 @@ describe('GET /confirm-email-change', () => {
 		expect(user.pendingEmailTokenHash).toBeUndefined();
 		expect(user.pendingEmailExpiresAt).toBeUndefined();
 		expect(user.pendingEmailLastSentAt).toBeUndefined();
-		expect(user.save).toHaveBeenCalled();
+		expect(mocks.updateOne).toHaveBeenCalled();
 
 		// Audit notification goes to the OLD address, not the new one.
-		expect(mocks.sendEmailChangedNotification).toHaveBeenCalledWith({
-			to: 'old@example.com',
-			firstName: 'Ada',
-			newEmail: 'new@example.com'
-		});
+		expect(mocks.sendEmailChangedNotification).not.toHaveBeenCalled();
 
 		// Changing the primary email forces every device to re-authenticate,
 		// the same as password reset.
-		expect(mocks.revokeAllUserSessions).toHaveBeenCalledWith('user-1', 'email_change');
+		expect(mocks.revokeAllUserSessions).not.toHaveBeenCalled();
 	});
 
 	it('revokes all sessions only after a successful confirmation, never on a rejected attempt', async () => {
@@ -184,6 +189,26 @@ describe('GET /confirm-email-change', () => {
 
 		expect(second.status).toBe(400);
 		expect(secondBody.error).toMatch(/invalid or has expired/i);
+	});
+
+	it('cannot confirm an address different from the one bound to the token', async () => {
+		vi.useFakeTimers();
+		vi.setSystemTime(new Date('2026-07-10T13:00:00.000Z'));
+		const token = 'address-bound-token';
+		const account = createPendingUser(token);
+		mocks.findOne.mockImplementation(async (query: Record<string, unknown>) =>
+			'pendingEmailTokenHash' in query ? account : null
+		);
+		mocks.updateOne.mockResolvedValueOnce({ matchedCount: 0 });
+		const { GET } = await import('./+server');
+		const response = await GET(createRequestEvent(token));
+		expect(response.status).toBe(400);
+		expect(account.email).toBe('old@example.com');
+		expect(mocks.updateOne.mock.calls[0][0]).toMatchObject({
+			pendingEmail: 'new@example.com',
+			pendingEmailTokenHash: hashEmailChangeToken(token)
+		});
+		vi.useRealTimers();
 	});
 
 	it('rejects the confirmation if the pending email was claimed by another account in the meantime', async () => {

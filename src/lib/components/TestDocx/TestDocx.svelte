@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import mammoth from 'mammoth';
 	import sanitizeHtml from 'sanitize-html';
 
@@ -48,7 +49,7 @@
 	{#if content}
 		<div class="mt-4 border rounded p-4 bg-white">
 			<h2 class="font-bold mb-2">Conteúdo extraído:</h2>
-			<div class="prose max-w-none">{@html content}</div>
+			<div class="prose max-w-none"><SafeHtml html={content} /></div>
 		</div>
 	{/if}
 </div>

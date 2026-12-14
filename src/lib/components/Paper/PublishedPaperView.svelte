@@ -1,9 +1,10 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import PaperAuthorsSection from '$lib/components/Paper/PaperAuthorsSection.svelte';
 	import SupplementaryMaterials from '$lib/components/SupplementaryMaterials.svelte';
 	import SupplementaryFiles from '$lib/components/SupplementaryFiles.svelte';
 	import { onMount } from 'svelte';
- 	import { enhancePaperReferenceLinks } from '$lib/utils/paperHtmlPresentation';
+	import { enhancePaperReferenceLinks } from '$lib/utils/paperHtmlPresentation';
 
 	interface Props {
 		paper: any;
@@ -38,9 +39,11 @@
 				{/if}
 			</div>
 
-			<h2 class="text-3xl font-semibold text-gray-800 mb-4">{@html paper.title}</h2>
+			<h2 class="text-3xl font-semibold text-gray-800 mb-4">
+				<SafeHtml html={paper.title} mode="inline" />
+			</h2>
 
-			<PaperAuthorsSection paper={paper} rootClass="mb-4" />
+			<PaperAuthorsSection {paper} rootClass="mb-4" />
 
 			<span class="text-xs">Published: {new Date(paper.createdAt).toDateString()}</span>
 
@@ -62,18 +65,22 @@
 					class="w-full h-full object-cover rounded-sm mb-4 mt-4"
 				/>
 			{:else}
-				<div class="bg-gray-300 w-full h-48 rounded-sm flex items-center justify-center text-gray-500 mb-4 mt-4">
+				<div
+					class="bg-gray-300 w-full h-48 rounded-sm flex items-center justify-center text-gray-500 mb-4 mt-4"
+				>
 					<span>No image available</span>
 				</div>
 			{/if}
 
 			<h2 class="mt-4 text-surface-900 font-bold prose text-2xl max-w-none">Abstract</h2>
 			<div class="mt-4 text-surface-950 prose prose-m max-w-none [&>p]:text-lg paper-content">
-				{@html paper.abstract}
+				<SafeHtml html={paper.abstract} />
 			</div>
 
-			<div class="mt-4 text-surface-950 prose prose-m max-w-none [&>p]:text-lg [&>ol>li]:text-base [&>ol>li]:marker:text-primary-500 paper-content">
-				{@html paper.content}
+			<div
+				class="mt-4 text-surface-950 prose prose-m max-w-none [&>p]:text-lg [&>ol>li]:text-base [&>ol>li]:marker:text-primary-500 paper-content"
+			>
+				<SafeHtml html={paper.content} />
 			</div>
 
 			{#if paper.supplementaryMaterials && paper.supplementaryMaterials.length > 0}
@@ -104,7 +111,12 @@
 						class="inline-flex items-center px-4 py-2 bg-primary-600 text-white text-sm font-medium rounded-md hover:bg-primary-700 transition-colors"
 					>
 						<svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+							/>
 						</svg>
 						View PDF
 					</a>

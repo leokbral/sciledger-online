@@ -14,6 +14,7 @@ import type {
 import { emitEvent } from '$lib/services/EventService';
 import { getPaperPaymentConfig } from './paymentConfig';
 import { getStripeClient } from './stripeClient';
+import { enforceRefundAfterPayoutPolicy } from './refundPolicyService';
 
 export const STANDALONE_SUBMISSION_PURPOSE: PaymentAttemptPurpose = 'standalone_submission';
 export const DEFAULT_HUB_PAYMENT_POLICY: PaperPaymentPolicy = 'publication';
@@ -420,8 +421,9 @@ async function findLatestAttemptForPaper(
 	purpose: PaymentAttemptPurpose,
 	options: QueryOptions = {}
 ) {
+	// Read-only lookup: a plain object, so callers can return it in page data.
 	return maybeSession(
-		PaymentAttempts.findOne({ paperId, purpose }).sort({ createdAt: -1 }),
+		PaymentAttempts.findOne({ paperId, purpose }).sort({ createdAt: -1 }).lean(),
 		options.session
 	);
 }
@@ -432,10 +434,9 @@ async function findLatestCapturedAttemptForPaper(
 	options: QueryOptions = {}
 ) {
 	return maybeSession(
-		PaymentAttempts.findOne({ paperId, purpose, status: 'captured' }).sort({
-			capturedAt: -1,
-			createdAt: -1
-		}),
+		PaymentAttempts.findOne({ paperId, purpose, status: 'captured' })
+			.sort({ capturedAt: -1, createdAt: -1 })
+			.lean(),
 		options.session
 	);
 }
@@ -590,6 +591,9 @@ async function syncAttemptFromPaymentIntent(input: {
 	if (statusChanged) {
 		await emitPaymentStatusEvent(synced, paymentIntent);
 	}
+
+	// Refund policy: a refund after a reviewer was paid is recorded and reported.
+	await enforceRefundAfterPayoutPolicy({ attempt: synced, charge: latestCharge, stripeEventId });
 
 	return synced;
 }

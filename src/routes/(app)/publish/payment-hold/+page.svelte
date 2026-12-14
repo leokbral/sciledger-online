@@ -90,7 +90,8 @@
 	}
 
 	function paymentButtonText() {
-		if (activePaymentPurpose === 'hub_review') return `Pay review fee ${formatMoney(paymentAmount)}`;
+		if (activePaymentPurpose === 'hub_review')
+			return `Pay review fee ${formatMoney(paymentAmount)}`;
 		if (activePaymentPurpose === 'hub_publication') {
 			return `Pay publication fee ${formatMoney(paymentAmount)}`;
 		}
@@ -292,7 +293,9 @@
 	async function submitPaperAfterPayment(paymentIntentId: string) {
 		const updateData = await reconcilePayment(paymentIntentId);
 		if (updateData.paymentState !== 'captured') {
-			throw new Error(updateData.error || `Payment is not complete yet. Current status: ${updateData.status}.`);
+			throw new Error(
+				updateData.error || `Payment is not complete yet. Current status: ${updateData.status}.`
+			);
 		}
 		activePaymentPurpose = updateData.purpose ?? activePaymentPurpose;
 		activePaymentPolicy = updateData.policy ?? activePaymentPolicy;
@@ -317,7 +320,9 @@
 		});
 		const submitData = await submitRes.json().catch(() => ({}));
 		if (!submitRes.ok) {
-			throw new Error(submitData.error || 'Payment succeeded, but submission could not be completed.');
+			throw new Error(
+				submitData.error || 'Payment succeeded, but submission could not be completed.'
+			);
 		}
 	}
 
@@ -348,7 +353,8 @@
 		}
 
 		if (paymentIntent.status === 'processing') {
-			statusMessage = 'Payment is processing. Your paper remains blocked until Stripe confirms capture.';
+			statusMessage =
+				'Payment is processing. Your paper remains blocked until Stripe confirms capture.';
 			await reconcilePayment(paymentIntent.id);
 			return;
 		}
@@ -360,7 +366,8 @@
 		}
 
 		if (paymentIntent.status === 'requires_payment_method') {
-			statusMessage = 'Payment was not approved. Please review the details and try another payment method.';
+			statusMessage =
+				'Payment was not approved. Please review the details and try another payment method.';
 			await reconcilePayment(paymentIntent.id);
 			return;
 		}
@@ -481,7 +488,9 @@
 		{:else if !paperId}
 			<div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6 rounded">
 				<p class="text-sm text-yellow-900 font-semibold">Draft required</p>
-				<p class="text-sm text-yellow-800 mt-1">Save your paper as a draft before starting payment.</p>
+				<p class="text-sm text-yellow-800 mt-1">
+					Save your paper as a draft before starting payment.
+				</p>
 			</div>
 		{:else}
 			<div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded">
@@ -504,7 +513,9 @@
 			</div>
 
 			{#if statusMessage}
-				<div class="bg-surface-50 border border-surface-200 p-4 mb-6 rounded text-sm text-surface-700">
+				<div
+					class="bg-surface-50 border border-surface-200 p-4 mb-6 rounded text-sm text-surface-700"
+				>
 					{statusMessage}
 				</div>
 			{/if}
@@ -578,12 +589,16 @@
 
 					<button
 						type="submit"
-						disabled={isInitializing || isProcessing || (!paymentAlreadyCaptured && (!paymentElementReady || !paymentPolicyAccepted))}
+						disabled={isInitializing ||
+							isProcessing ||
+							(!paymentAlreadyCaptured && (!paymentElementReady || !paymentPolicyAccepted))}
 						class="w-full bg-primary-600 text-white py-3 rounded-lg font-semibold hover:bg-primary-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
 					>
 						{#if isProcessing}
 							<span class="flex items-center justify-center gap-2">
-								<span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+								<span
+									class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"
+								></span>
 								Processing payment...
 							</span>
 						{:else if paymentAlreadyCaptured}

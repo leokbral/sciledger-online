@@ -2,6 +2,7 @@ import { start_mongo } from '$lib/db/mongooseConnection';
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import Users from '$lib/db/models/User';
+import { PUBLIC_USER_FIELDS } from '$lib/server/users/userProjection';
 import Papers from '$lib/db/models/Paper';
 import Hubs from '$lib/db/models/Hub';
 import Invitation from '$lib/db/models/Invitation';
@@ -69,7 +70,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 	};
 
 	const fetchUsers = async () => {
-		const users = await Users.find({}, {}).lean().exec();
+		const users = await Users.find({}, PUBLIC_USER_FIELDS).lean().exec();
 		return users;
 	};
 
@@ -342,7 +343,6 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 					reviewerId: String(invite?.reviewerId || invite?.reviewer || '').trim()
 				}))
 				.filter((invite) => invite.paperId && invite.reviewerId);
-		} else {
 		}
 
 		// Buscar convites pendentes para o usuário neste hub

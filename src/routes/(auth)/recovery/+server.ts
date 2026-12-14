@@ -61,7 +61,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 
 		// Find user by email
-		const user = await User.findOne({ email: normalizedEmail });
+		const user = await User.findOne({ email: normalizedEmail }).select('+resetPasswordTokenHash');
 
 		if (!user) {
 			// For security, always return success even if email doesn't exist
@@ -120,7 +120,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 
 		await smtpTransporter.verify();
-		const info = await smtpTransporter.sendMail({
+		await smtpTransporter.sendMail({
 			from: `"SciLedger Team" <${env.SMTP_USER}>`,
 			to: user.email,
 			subject: '🔐 Reset Password - SciLedger',

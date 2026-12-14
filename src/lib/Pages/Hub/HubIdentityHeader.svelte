@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import { Modal } from '@skeletonlabs/skeleton-svelte';
 	import Icon from '@iconify/svelte';
 	import { hubImageUrl } from './hubMetrics';
@@ -199,7 +200,7 @@
 						{#snippet trigger()}Acknowledgement{/snippet}
 						{#snippet content()}
 							<div class="prose prose-sm max-w-none text-surface-800">
-								{@html hub.acknowledgement}
+								<SafeHtml html={hub.acknowledgement} />
 							</div>
 						{/snippet}
 					</Modal>

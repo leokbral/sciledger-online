@@ -14,59 +14,12 @@
 		minHeight?: string;
 	}
 
-	let { id, content = $bindable(''), placeholder = 'Enter text...', minHeight = '200px' }: Props = $props();
-
-	function insertArticleTemplate() {
-		const templateHTML = `
-			<h2><strong>Main</strong></h2>
-			<p>Your main text goes here...</p>
-			<br/>
-
-			<h2><strong>Discussion/Conclusions</strong></h2> 
-			<p>Your discussion or conclusions go here...</p>
-			<br/>
-
-			<h2><strong>Methods</strong></h2>
-			<p>Your methods go here...</p>
-			<br/>
-
-			<h2><strong>References</strong></h2>
-			<ol>
-			    <li id="ref-1">Reference 1</li>
-			</ol>
-		`;
-
-		const range = editor.getSelection();
-		if (range) {
-			editor.clipboard.dangerouslyPasteHTML(range.index, templateHTML);
-		}
-	}
-
-	function addReference() {
-		const contentHTML = editor.root.innerHTML;
-		const refMatches = contentHTML.match(/\[\d+\]/g) || [];
-		const nextRefNumber = refMatches.length + 1;
-
-		const range = editor.getSelection();
-		if (range) {
-			editor.insertText(range.index, `[${nextRefNumber}]`);
-		}
-
-		const refContainer = editor.root.querySelector('ol');
-		if (refContainer) {
-			const newRef = document.createElement('li');
-			newRef.id = `ref-${nextRefNumber}`;
-			newRef.innerHTML = `New Reference ${nextRefNumber}`;
-			refContainer.appendChild(newRef);
-		} else {
-			const html = `
-				<h2><strong>References</strong></h2>
-				<ol>
-					<li id="ref-${nextRefNumber}">New Reference ${nextRefNumber}</li>
-				</ol>`;
-			editor.clipboard.dangerouslyPasteHTML(editor.getLength(), html);
-		}
-	}
+	let {
+		id,
+		content = $bindable(''),
+		placeholder = 'Enter text...',
+		minHeight = '200px'
+	}: Props = $props();
 
 	function processReferences(html: string): string {
 		return html.replace(/\[(\d+)\]/g, (_match, num) => {
@@ -77,33 +30,31 @@
 	onMount(async () => {
 		const Quill = (await import('quill')).default;
 
-		const toolbarConfig = id === 'title'
-			? [
-				['bold', 'italic', 'underline'],
-				['clean']
-			]
-			: id === 'response-to-reviewers'
-				? [
-					['bold', 'italic', 'underline'],
-					[{ list: 'ordered' }, { list: 'bullet' }],
-					['link', 'blockquote'],
-					['clean']
-				]
-			: [
-				[{ header: [1, 2, 3, false] }],
-				['bold', 'italic', 'underline'],
-				// Scientific notation (H2O, x^2, 10^-9) is routine in an abstract.
-				// Quill's `script` format emits <sub>/<sup>, which the sanitizer below
-				// already allows through, so only the toolbar buttons were missing.
-				...(id === 'abstract' ? [[{ script: 'sub' }, { script: 'super' }]] : []),
-				[{ list: 'ordered' }, { list: 'bullet' }],
-				['link', 'blockquote', 'code-block'],
-				[{ align: [] }],
-				[{ background: [] }],
-				['clean'],
-				[ `${id !== 'abstract' ? 'image' : '' }` ],
-				['template', 'addRef']
-			];
+		const toolbarConfig =
+			id === 'title'
+				? [['bold', 'italic', 'underline'], ['clean']]
+				: id === 'response-to-reviewers'
+					? [
+							['bold', 'italic', 'underline'],
+							[{ list: 'ordered' }, { list: 'bullet' }],
+							['link', 'blockquote'],
+							['clean']
+						]
+					: [
+							[{ header: [1, 2, 3, false] }],
+							['bold', 'italic', 'underline'],
+							// Scientific notation (H2O, x^2, 10^-9) is routine in an abstract.
+							// Quill's `script` format emits <sub>/<sup>, which the sanitizer below
+							// already allows through, so only the toolbar buttons were missing.
+							...(id === 'abstract' ? [[{ script: 'sub' }, { script: 'super' }]] : []),
+							[{ list: 'ordered' }, { list: 'bullet' }],
+							['link', 'blockquote', 'code-block'],
+							[{ align: [] }],
+							[{ background: [] }],
+							['clean'],
+							[`${id !== 'abstract' ? 'image' : ''}`],
+							['template', 'addRef']
+						];
 
 		editor = new Quill(`#${id}`, {
 			theme: 'snow',
@@ -133,7 +84,7 @@
 		}
 		editor.on('text-change', () => {
 			isInternalChange = true;
-			
+
 			const rawHTML = editor.root.innerHTML;
 
 			const safeHTML = sanitizeHtml(rawHTML, {
@@ -172,7 +123,7 @@
 
 			content = processReferences(safeHTML);
 			previousContent = content;
-			
+
 			setTimeout(() => {
 				isInternalChange = false;
 			}, 0);
@@ -187,10 +138,10 @@
 	$effect(() => {
 		if (editor && content !== previousContent && !isInternalChange) {
 			const selection = editor.getSelection();
-			
+
 			editor.root.innerHTML = content;
 			previousContent = content;
-			
+
 			if (selection) {
 				const newLength = editor.getLength();
 				const safeIndex = Math.min(selection.index, newLength - 1);

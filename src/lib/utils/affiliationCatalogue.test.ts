@@ -22,7 +22,10 @@ const IMD = { organization: 'Instituto Metrópole Digital' };
 const LAB = { organization: 'Laboratório X' };
 
 const author = (id: string, affiliations: PaperAuthorAffiliationSnapshot[] = []) => ({
-	userId: id, username: `@${id}`, name: id, affiliations
+	userId: id,
+	username: `@${id}`,
+	name: id,
+	affiliations
 });
 
 /** What the editor derives: the catalogue is assembled from the selected authors. */
@@ -45,30 +48,39 @@ describe('catalogue: the institutions this submission may draw on', () => {
 
 	it('lists a shared institution once, however many authors carry it', () => {
 		const entries = catalogue([
-			author('ada', [UFRN]), author('grace', [UFRN]),
-			author('tetsu', [UFRN]), author('leo', [UFRN])
+			author('ada', [UFRN]),
+			author('grace', [UFRN]),
+			author('tetsu', [UFRN]),
+			author('leo', [UFRN])
 		]);
 		expect(entries).toHaveLength(1);
 	});
 
 	it('gathers the union when authors carry different institutions', () => {
 		const entries = catalogue([
-			author('ada', [UFRN]), author('grace', [UFRN, IMD]), author('tetsu', [UFRN, IMD, LAB])
+			author('ada', [UFRN]),
+			author('grace', [UFRN, IMD]),
+			author('tetsu', [UFRN, IMD, LAB])
 		]);
 		expect(entries.map((e) => e.affiliation.organization).sort()).toEqual([
-			'Instituto Metrópole Digital', 'Laboratório X', 'Universidade Federal do Rio Grande do Norte'
+			'Instituto Metrópole Digital',
+			'Laboratório X',
+			'Universidade Federal do Rio Grande do Norte'
 		]);
 	});
 
 	it('takes in an affiliation typed on the page, through the same normalisation', () => {
 		const typed = normalizeAffiliationSnapshot({
-			organization: 'Universidade Nova', department: 'Departamento de Pesquisa',
-			city: 'Natal', country: 'Brasil'
+			organization: 'Universidade Nova',
+			department: 'Departamento de Pesquisa',
+			city: 'Natal',
+			country: 'Brasil'
 		});
 		const entries = catalogue([author('ada', [UFRN])], typed ? [typed] : []);
 		expect(entries.map((e) => e.affiliation.organization)).toContain('Universidade Nova');
-		expect(entries.find((e) => e.affiliation.organization === 'Universidade Nova')!.displayName)
-			.toContain('Departamento de Pesquisa');
+		expect(
+			entries.find((e) => e.affiliation.organization === 'Universidade Nova')!.displayName
+		).toContain('Departamento de Pesquisa');
 	});
 
 	it('grows when an author joins', () => {
@@ -87,8 +99,9 @@ describe('catalogue: the institutions this submission may draw on', () => {
 	});
 
 	it('drops an institution once nobody uses it any more', () => {
-		expect(catalogue([author('ada', [UFRN])]).some((e) => e.affiliation.organization === 'Laboratório X'))
-			.toBe(false);
+		expect(
+			catalogue([author('ada', [UFRN])]).some((e) => e.affiliation.organization === 'Laboratório X')
+		).toBe(false);
 	});
 
 	it('is not capped at three: the cap is per author', () => {
@@ -103,9 +116,15 @@ describe('catalogue: the institutions this submission may draw on', () => {
 	it('folds an ORCID affiliation into the same catalogue rather than a parallel list', () => {
 		const orcid = extractOrcidAffiliations({
 			'activities-summary': {
-				employments: { 'affiliation-group': [
-					{ summaries: [{ 'employment-summary': { organization: { name: 'Instituto Metrópole Digital' } } }] }
-				] }
+				employments: {
+					'affiliation-group': [
+						{
+							summaries: [
+								{ 'employment-summary': { organization: { name: 'Instituto Metrópole Digital' } } }
+							]
+						}
+					]
+				}
 			}
 		});
 		expect(catalogue([author('ada', [IMD])], orcid)).toHaveLength(1);
@@ -124,7 +143,8 @@ describe('association: which catalogue entries an author uses, in order', () => 
 
 	it('keeps the chosen order rather than the catalogue order', () => {
 		expect(assign([LAB, UFRN]).affiliations?.map((a) => a.organization)).toEqual([
-			'Laboratório X', 'Universidade Federal do Rio Grande do Norte'
+			'Laboratório X',
+			'Universidade Federal do Rio Grande do Norte'
 		]);
 	});
 
@@ -146,7 +166,8 @@ describe('association: which catalogue entries an author uses, in order', () => 
 
 describe('the editor keeps catalogue and association apart', () => {
 	const page = readFileSync(
-		fileURLToPath(new URL('../Pages/Paper/PaperPublishPage.svelte', import.meta.url)), 'utf8'
+		fileURLToPath(new URL('../Pages/Paper/PaperPublishPage.svelte', import.meta.url)),
+		'utf8'
 	);
 
 	it('derives one catalogue for the submission', () => {
@@ -155,7 +176,9 @@ describe('the editor keeps catalogue and association apart', () => {
 	});
 
 	it('assigns from that catalogue into ordered slots, capped per author', () => {
-		expect(page).toContain('function setAffiliationSlot(username: string, slot: number, key: string)');
+		expect(page).toContain(
+			'function setAffiliationSlot(username: string, slot: number, key: string)'
+		);
 		expect(page).toContain('if (next.length > MAX_AFFILIATIONS_PER_AUTHOR) return;');
 		expect(page).toContain('next.splice(slot, 1);');
 		expect(page).toContain('if (slotTaken(username, slot, key)) return;');

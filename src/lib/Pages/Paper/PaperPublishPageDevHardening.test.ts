@@ -17,7 +17,9 @@ describe('PaperPublishPage DEV hardening guardrails', () => {
 
 	it('enforces cumulative supplementary upload size in the pending batch', () => {
 		expect(paperPublishPage).toContain('SUPPLEMENTARY_FILES_MAX_TOTAL_BYTES');
-		expect(paperPublishPage).toContain('getSupplementaryFilesTotal([...supplementaryFiles, ...pendingSupplementaryFiles])');
+		expect(paperPublishPage).toContain(
+			'getSupplementaryFilesTotal([...supplementaryFiles, ...pendingSupplementaryFiles])'
+		);
 		expect(paperPublishPage).toContain('projectedTotalSize');
 		expect(paperPublishPage).toContain('validateSupplementaryFilesTotal');
 	});
@@ -55,6 +57,6 @@ describe('PaperPublishPage DEV hardening guardrails', () => {
 		expect(paperPublishPage).toContain("if (seg.script === 'sub') value = `<sub>${value}</sub>`;");
 		expect(paperPublishPage).toContain('return normalizeToInlineHtml(paragraphMatch[1]);');
 		expect(paperPublishPage).toContain('return normalizeToInlineHtml(paragraphs[i].html);');
-		expect(paperPublishPage).toContain('{@html content}');
+		expect(paperPublishPage).toContain('<SafeHtml html={content} />');
 	});
 });

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import { enhance } from '$app/forms';
 	import type { Paper } from '$lib/types/Paper';
 	import type { User } from '$lib/types/User';
@@ -35,9 +36,7 @@
 			toString?: () => string;
 		};
 
-		const aliases = [candidate.id, candidate._id]
-			.filter(Boolean)
-			.map((alias) => String(alias));
+		const aliases = [candidate.id, candidate._id].filter(Boolean).map((alias) => String(alias));
 
 		const stringified = candidate.toString?.();
 		if (stringified && stringified !== '[object Object]') {
@@ -78,7 +77,9 @@
 			return true;
 		}
 
-		if ((paper.peer_review?.assignedReviewers ?? []).some((reviewer) => matchesCurrentUser(reviewer))) {
+		if (
+			(paper.peer_review?.assignedReviewers ?? []).some((reviewer) => matchesCurrentUser(reviewer))
+		) {
 			return true;
 		}
 
@@ -246,8 +247,8 @@
 		class="w-full h-48 object-cover rounded-sm"
 	/>
 
-	<h4 class="h4 font-bold">{@html paper.title}</h4>
-	<p>{@html paper.abstract}</p>
+	<h4 class="h4 font-bold"><SafeHtml html={paper.title} mode="inline" /></h4>
+	<p><SafeHtml html={paper.abstract} /></p>
 	<div class="flex justify-between my-3">
 		{#if showReadMore}
 			<span class="text-xs"
@@ -271,12 +272,7 @@
 <!-- Barra de Progresso (apenas para papers em revisão ou correção) -->
 {#if paper.status === 'in review' || paper.status === 'needing corrections'}
 	<div class="my-4">
-		<CorrectionProgressBar 
-			{paper} 
-			currentUser={user ?? undefined}
-			showDetails={false} 
-			size="sm" 
-		/>
+		<CorrectionProgressBar {paper} currentUser={user ?? undefined} showDetails={false} size="sm" />
 	</div>
 {/if}
 

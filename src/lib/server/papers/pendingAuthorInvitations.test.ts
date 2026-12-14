@@ -130,7 +130,7 @@ describe('dispatchPendingAuthorInvitations', () => {
 			.mockRejectedValueOnce(new Error('550 mailbox unavailable'))
 			.mockResolvedValueOnce(undefined);
 
-		const { invitations, results } = await dispatchPendingAuthorInvitations({
+		const { results } = await dispatchPendingAuthorInvitations({
 			invitations: [
 				{ id: 'p1', email: 'bad@example.invalid' },
 				{ id: 'p2', email: 'good@example.com' }

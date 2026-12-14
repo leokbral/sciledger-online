@@ -60,15 +60,15 @@ export function buildEmailVerificationEmailHtml(firstName: string, verificationU
 		title: 'Verify Your Email',
 		subtitle: 'Account verification',
 		greeting: `Hello ${firstName},`,
-		message:
-			'Please confirm your email address to finish setting up your SciLedger account.',
+		message: 'Please confirm your email address to finish setting up your SciLedger account.',
 		ctaIntro: 'Click the button below to verify your email address:',
 		actionLabel: 'Verify Email',
 		actionUrl: verificationUrl,
 		fallbackUrl: verificationUrl,
 		warning: {
 			title: 'Important',
-			message: 'This verification link will expire in 24 hours.'
+			message:
+				'This verification link will expire in 24 hours. If you did not request it, you can safely ignore this email.'
 		},
 		closing: 'Thank you for joining SciLedger.'
 	});
@@ -87,14 +87,15 @@ export function buildEmailChangeConfirmationEmailHtml(firstName: string, confirm
 		fallbackUrl: confirmationUrl,
 		warning: {
 			title: 'Important',
-			message: 'This link will expire in 24 hours. If you did not request this change, you can safely ignore this email.'
+			message:
+				'This link will expire in 24 hours. If you did not request this change, you can safely ignore this email.'
 		},
 		closing: 'If you continue having problems, please contact our support team.'
 	});
 }
 
 /**
- * Sent when someone signs in with ORCID whose record exposes no public e-mail.
+ * Sent when someone signs in with ORCID, whether or not its record exposes a public e-mail.
  * No account exists yet at this point -- confirming this link is what creates
  * it, or links the ORCID iD to the account that already holds this address.
  */
@@ -104,7 +105,7 @@ export function buildOrcidSignupConfirmationEmailHtml(firstName: string, confirm
 		subtitle: 'Finish signing in with ORCID',
 		greeting: `Hello ${firstName},`,
 		message:
-			'You signed in to SciLedger with ORCID. Your ORCID record does not share an email address publicly, so we need you to confirm one before we can finish. If this address already belongs to a SciLedger account, confirming will connect your ORCID iD to it, and you will be able to sign in either way.',
+			'You signed in to SciLedger with ORCID. Please confirm this contact email before we finish. If this address already belongs to a SciLedger account, confirming will connect your ORCID iD to it, and you will be able to sign in either way.',
 		ctaIntro: 'Click the button below to confirm this email address:',
 		actionLabel: 'Confirm Email',
 		actionUrl: confirmationUrl,

@@ -2,6 +2,7 @@ import Papers from '$lib/db/models/Paper';
 import { isSuperAdmin } from '$lib/server/authorization/superAdmin';
 import { recordAdminAuditEvent } from '$lib/server/authorization/adminAudit';
 import Users from '$lib/db/models/User';
+import { PUBLIC_USER_FIELDS } from '$lib/server/users/userProjection';
 import { error, redirect } from '@sveltejs/kit';
 import { start_mongo } from '$lib/db/mongo';
 import {
@@ -21,22 +22,22 @@ function sanitize(obj: unknown): unknown {
 	if (obj === null || obj === undefined) {
 		return obj;
 	}
-	
+
 	if (Array.isArray(obj)) {
 		return obj.map(sanitize);
 	}
-	
+
 	if (obj && typeof obj === 'object') {
 		// Handle MongoDB ObjectId
 		if (obj.constructor?.name === 'ObjectId' && typeof (obj as ObjectId).toString === 'function') {
 			return (obj as ObjectId).toString();
 		}
-		
+
 		// Handle Date objects
 		if (obj instanceof Date) {
 			return obj.toISOString();
 		}
-		
+
 		// Handle regular objects
 		const clean: Record<string, unknown> = {};
 		for (const key in obj) {
@@ -47,7 +48,7 @@ function sanitize(obj: unknown): unknown {
 		}
 		return clean;
 	}
-	
+
 	return obj;
 }
 
@@ -68,9 +69,7 @@ function getIdAliases(value: unknown): string[] {
 		toString?: () => string;
 	};
 
-	const aliases = [candidate.id, candidate._id]
-		.filter(Boolean)
-		.map((alias) => String(alias));
+	const aliases = [candidate.id, candidate._id].filter(Boolean).map((alias) => String(alias));
 
 	const stringified = candidate.toString?.();
 	if (stringified && stringified !== '[object Object]') {
@@ -94,10 +93,10 @@ export async function load({ locals, params }) {
 
 		// Buscar paper pelo slug (ajuste se o campo correto for outro)
 		const paperRaw = await Papers.findOne({ id: params.slug }, {})
-			.populate("authors")
-			.populate("mainAuthor")
-			.populate("coAuthors")
-			.populate("hubId")
+			.populate('authors')
+			.populate('mainAuthor')
+			.populate('coAuthors')
+			.populate('hubId')
 			.populate({
 				path: 'peer_review.reviews',
 				model: 'Review',
@@ -150,8 +149,7 @@ export async function load({ locals, params }) {
 			status: 'accepted'
 		}).lean();
 
-		const canSubmitReview =
-			isReviewerAccepted || Boolean(hasAcceptedViaQueue) || isHubReviewer;
+		const canSubmitReview = isReviewerAccepted || Boolean(hasAcceptedViaQueue) || isHubReviewer;
 
 		const canViewSubmittedReviews =
 			!canSubmitReview && (isHubOwner || isViceManager || isPlatformAdmin || isSuperUser);
@@ -189,16 +187,16 @@ export async function load({ locals, params }) {
 					averageScore: paperRaw.peer_review.averageScore ?? 0,
 					reviewCount: paperRaw.peer_review.reviewCount ?? 0,
 					reviewStatus: paperRaw.peer_review.reviewStatus ?? 'not_started'
-			  }
+				}
 			: {
-					reviewType: "open",
+					reviewType: 'open',
 					assignedReviewers: [],
 					responses: [],
 					reviews: [],
 					averageScore: 0,
 					reviewCount: 0,
-					reviewStatus: "not_started"
-			  };
+					reviewStatus: 'not_started'
+				};
 
 		const paper = {
 			...paperRaw,
@@ -206,7 +204,7 @@ export async function load({ locals, params }) {
 		};
 
 		// Buscar usuários
-		const usersRaw = await Users.find({}, {}).lean().exec();
+		const usersRaw = await Users.find({}, PUBLIC_USER_FIELDS).lean().exec();
 
 		// Sanitizar antes de retornar
 		return {
@@ -219,7 +217,6 @@ export async function load({ locals, params }) {
 			canSubmitReview,
 			canViewSubmittedReviews
 		};
-
 	} catch (err) {
 		console.error('Error loading paper:', err);
 		throw error(500, 'Internal Server Error');

@@ -1,10 +1,4 @@
 <script>
-	
-
-	
-
-	
-
 	/** @type {{type?: string, value?: string, display?: boolean, answerKey?: boolean, children?: import('svelte').Snippet}} */
 	let {
 		type = 'alternative',

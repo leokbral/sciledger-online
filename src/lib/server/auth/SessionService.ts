@@ -83,7 +83,10 @@ function resolveExpiresAt(input: SessionInput, now: Date) {
 	return new Date(now.getTime() + getSessionDuration(input.rememberMe));
 }
 
-export function isExpired(session: Pick<SessionDocumentLike, 'expiresAt'>, options?: SessionServiceOptions) {
+export function isExpired(
+	session: Pick<SessionDocumentLike, 'expiresAt'>,
+	options?: SessionServiceOptions
+) {
 	const now = resolveNow(options);
 	return new Date(session.expiresAt).getTime() <= now.getTime();
 }

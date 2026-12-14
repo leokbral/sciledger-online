@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import type { Paper } from './types/Paper';
 	import CorrectionProgressBar from '$lib/components/CorrectionProgressBar/CorrectionProgressBar.svelte';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
@@ -19,7 +20,12 @@
 		const fallback = 'Untitled draft';
 		if (!paper?.title) return fallback;
 		if (typeof document === 'undefined') {
-			return String(paper.title).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() || fallback;
+			return (
+				String(paper.title)
+					.replace(/<[^>]*>/g, ' ')
+					.replace(/\s+/g, ' ')
+					.trim() || fallback
+			);
 		}
 
 		const container = document.createElement('div');
@@ -85,7 +91,7 @@
 						>
 							<img src="/brand/logo/sciledger-symbol.svg" alt="Paper" class="w-8 h-8" />
 							<span class="min-w-0 flex-auto">
-								<dt class="font-bold">{@html paper.title}</dt>
+								<dt class="font-bold"><SafeHtml html={paper.title} mode="inline" /></dt>
 								<p class="text-sm text-gray-600 capitalize">Status: {paper.status}</p>
 							</span>
 						</a>
@@ -98,18 +104,21 @@
 								aria-label={`Delete draft ${getPaperTitle(paper)}`}
 								title="Delete draft"
 							>
-								<Trash2 class="size-4 transition-transform group-hover:scale-105" aria-hidden="true" />
+								<Trash2
+									class="size-4 transition-transform group-hover:scale-105"
+									aria-hidden="true"
+								/>
 							</button>
 						{/if}
 					</div>
-					
+
 					<!-- Barra de Progresso (apenas para papers em revisão ou correção) -->
 					{#if paper.status === 'in review' || paper.status === 'needing corrections'}
 						<div class="ml-4">
-							<CorrectionProgressBar 
-								{paper} 
-								{currentUser} 
-								showDetails={true} 
+							<CorrectionProgressBar
+								{paper}
+								{currentUser}
+								showDetails={true}
 								size="md"
 								{reviewAssignments}
 							/>
@@ -138,11 +147,14 @@
 			>
 				<h2 id="delete-draft-title" class="text-xl font-bold text-gray-900">Delete draft?</h2>
 				<p class="mt-3 text-sm text-gray-700">
-					This will permanently delete "{getPaperTitle(draftToDelete)}". This action cannot be undone.
+					This will permanently delete "{getPaperTitle(draftToDelete)}". This action cannot be
+					undone.
 				</p>
 
 				{#if deleteDraftError}
-					<div class="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+					<div
+						class="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+					>
 						{deleteDraftError}
 					</div>
 				{/if}

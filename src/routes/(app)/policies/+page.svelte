@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { page } from '$app/stores';
 </script>
 
 <svelte:head>
@@ -10,8 +9,8 @@
 	<div class="mb-8">
 		<h1 class="text-4xl font-bold text-gray-900 mb-4">Policies & Standards</h1>
 		<p class="text-lg text-gray-600">
-			SciLedger is committed to maintaining the highest standards of research integrity, 
-			publishing ethics, and transparency in scholarly communication.
+			SciLedger is committed to maintaining the highest standards of research integrity, publishing
+			ethics, and transparency in scholarly communication.
 		</p>
 	</div>
 
@@ -19,7 +18,9 @@
 	<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 		<!-- Publishing Ethics -->
 		<a href="/policies/publishing-ethics" class="block group">
-			<div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow h-full border border-gray-200 hover:border-primary-500">
+			<div
+				class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow h-full border border-gray-200 hover:border-primary-500"
+			>
 				<div class="flex items-center gap-3 mb-4">
 					<div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-2xl">
 						📜
@@ -29,7 +30,7 @@
 					</h2>
 				</div>
 				<p class="text-gray-600 text-sm leading-relaxed">
-					Guidelines on research integrity, authorship, peer review ethics, and handling misconduct. 
+					Guidelines on research integrity, authorship, peer review ethics, and handling misconduct.
 					Learn about our commitment to ethical publishing practices.
 				</p>
 			</div>
@@ -37,7 +38,9 @@
 
 		<!-- Generative AI Policies -->
 		<a href="/policies/generative-ai" class="block group">
-			<div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow h-full border border-gray-200 hover:border-primary-500">
+			<div
+				class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow h-full border border-gray-200 hover:border-primary-500"
+			>
 				<div class="flex items-center gap-3 mb-4">
 					<div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center text-2xl">
 						🤖
@@ -47,15 +50,17 @@
 					</h2>
 				</div>
 				<p class="text-gray-600 text-sm leading-relaxed">
-					Policies regarding the use of artificial intelligence and large language models in research 
-					and manuscript preparation. Transparency requirements and disclosure guidelines.
+					Policies regarding the use of artificial intelligence and large language models in
+					research and manuscript preparation. Transparency requirements and disclosure guidelines.
 				</p>
 			</div>
 		</a>
 
 		<!-- Author Statements -->
 		<a href="/policies/author-statement" class="block group">
-			<div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow h-full border border-gray-200 hover:border-primary-500">
+			<div
+				class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow h-full border border-gray-200 hover:border-primary-500"
+			>
 				<div class="flex items-center gap-3 mb-4">
 					<div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center text-2xl">
 						✍️
@@ -65,7 +70,7 @@
 					</h2>
 				</div>
 				<p class="text-gray-600 text-sm leading-relaxed">
-					Guidelines for author contributions using the CRediT (Contributor Roles Taxonomy) system. 
+					Guidelines for author contributions using the CRediT (Contributor Roles Taxonomy) system.
 					Learn how to properly attribute contributions in your manuscript.
 				</p>
 			</div>
@@ -73,7 +78,9 @@
 
 		<!-- Data Sharing -->
 		<a href="/policies/data-sharing" class="block group">
-			<div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow h-full border border-gray-200 hover:border-primary-500">
+			<div
+				class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow h-full border border-gray-200 hover:border-primary-500"
+			>
 				<div class="flex items-center gap-3 mb-4">
 					<div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center text-2xl">
 						💾
@@ -83,15 +90,17 @@
 					</h2>
 				</div>
 				<p class="text-gray-600 text-sm leading-relaxed">
-					Requirements and best practices for sharing research data, code, and materials. 
-					Supporting open science and reproducibility.
+					Requirements and best practices for sharing research data, code, and materials. Supporting
+					open science and reproducibility.
 				</p>
 			</div>
 		</a>
 
 		<!-- Conflict of Interest -->
 		<a href="/policies/conflict-of-interest" class="block group">
-			<div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow h-full border border-gray-200 hover:border-primary-500">
+			<div
+				class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow h-full border border-gray-200 hover:border-primary-500"
+			>
 				<div class="flex items-center gap-3 mb-4">
 					<div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center text-2xl">
 						⚠️
@@ -101,15 +110,17 @@
 					</h2>
 				</div>
 				<p class="text-gray-600 text-sm leading-relaxed">
-					Guidelines for disclosing financial and non-financial conflicts of interest. 
-					Ensuring transparency and maintaining trust in published research.
+					Guidelines for disclosing financial and non-financial conflicts of interest. Ensuring
+					transparency and maintaining trust in published research.
 				</p>
 			</div>
 		</a>
 
 		<!-- Open Access -->
 		<a href="/policies/open-access" class="block group">
-			<div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow h-full border border-gray-200 hover:border-primary-500">
+			<div
+				class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow h-full border border-gray-200 hover:border-primary-500"
+			>
 				<div class="flex items-center gap-3 mb-4">
 					<div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center text-2xl">
 						🔓
@@ -119,15 +130,17 @@
 					</h2>
 				</div>
 				<p class="text-gray-600 text-sm leading-relaxed">
-					Information about our open access publishing model, licensing options, 
-					and making research freely available to the global community.
+					Information about our open access publishing model, licensing options, and making research
+					freely available to the global community.
 				</p>
 			</div>
 		</a>
 
 		<!-- Submission Withdrawal -->
 		<a href="/policies/submission-withdrawal" class="block group">
-			<div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow h-full border border-gray-200 hover:border-primary-500">
+			<div
+				class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow h-full border border-gray-200 hover:border-primary-500"
+			>
 				<div class="flex items-center gap-3 mb-4">
 					<div class="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center text-2xl">
 						↩️
@@ -137,15 +150,18 @@
 					</h2>
 				</div>
 				<p class="text-gray-600 text-sm leading-relaxed">
-					Withdrawing a manuscript while it is still in the editorial process. Covers what happens to
-					the manuscript, to reviewers already involved, and to services performed and not performed.
+					Withdrawing a manuscript while it is still in the editorial process. Covers what happens
+					to the manuscript, to reviewers already involved, and to services performed and not
+					performed.
 				</p>
 			</div>
 		</a>
 
 		<!-- Publication Withdrawal -->
 		<a href="/policies/publication-withdrawal" class="block group">
-			<div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow h-full border border-gray-200 hover:border-primary-500">
+			<div
+				class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow h-full border border-gray-200 hover:border-primary-500"
+			>
 				<div class="flex items-center gap-3 mb-4">
 					<div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center text-2xl">
 						🛑
@@ -155,8 +171,8 @@
 					</h2>
 				</div>
 				<p class="text-gray-600 text-sm leading-relaxed">
-					A separate situation: the editorial process is complete and the manuscript was accepted, but
-					the author decides not to publish. Applies up to publication, never after it.
+					A separate situation: the editorial process is complete and the manuscript was accepted,
+					but the author decides not to publish. Applies up to publication, never after it.
 				</p>
 			</div>
 		</a>
@@ -166,8 +182,8 @@
 	<div class="mt-12 bg-blue-50 border border-blue-200 rounded-lg p-6">
 		<h3 class="text-lg font-semibold text-blue-900 mb-3">Need Help?</h3>
 		<p class="text-gray-700 mb-4">
-			If you have questions about our policies or need clarification on any guidelines, 
-			please don't hesitate to contact us.
+			If you have questions about our policies or need clarification on any guidelines, please don't
+			hesitate to contact us.
 		</p>
 		<a href="/help/support" class="text-primary-500 hover:text-primary-600 font-semibold">
 			Contact Support →

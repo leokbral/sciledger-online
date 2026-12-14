@@ -37,10 +37,13 @@ export const platformEventTypes = [
 	'payment.captured',
 	'payment.failed',
 	'payment.refunded',
+	'payment.refund_after_payout',
 	'reviewer.payout.paid'
 ] as const;
 
-export type PlatformEventType = (typeof platformEventTypes)[number] | (string & {});
+export type PlatformEventType =
+	| (typeof platformEventTypes)[number]
+	| (string & NonNullable<unknown>);
 
 export type EventEntityType =
 	| 'paper'
@@ -50,7 +53,7 @@ export type EventEntityType =
 	| 'role'
 	| 'user'
 	| 'system'
-	| (string & {});
+	| (string & NonNullable<unknown>);
 
 export type EventChannel = 'activity' | 'notification' | 'email';
 

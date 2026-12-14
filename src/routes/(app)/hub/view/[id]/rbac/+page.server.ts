@@ -88,7 +88,9 @@ async function buildRoleRemovalPrompt(input: {
 	assignments: any[];
 }) {
 	const userIds = [
-		...new Set(input.assignments.map((assignment) => normalizeId(assignment.userId)).filter(Boolean))
+		...new Set(
+			input.assignments.map((assignment) => normalizeId(assignment.userId)).filter(Boolean)
+		)
 	];
 	const users = await Users.find({ $or: [{ id: { $in: userIds } }, { _id: { $in: userIds } }] })
 		.select('id _id firstName lastName email')
@@ -247,9 +249,9 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 			? 'Role assigned successfully'
 			: url.searchParams.get('covered') === '1'
 				? 'This role is already covered by a higher assignment'
-			: url.searchParams.get('revoked') === '1'
-				? 'Assignment revoked successfully'
-				: null;
+				: url.searchParams.get('revoked') === '1'
+					? 'Assignment revoked successfully'
+					: null;
 
 	await ensureHubRoles(hubId);
 
@@ -669,7 +671,8 @@ export const actions: Actions = {
 			const activeOwnerCount = await countActiveHubOwners(hubId);
 			if (activeOwnerCount <= 1) {
 				return fail(409, {
-					message: 'Every hub must keep at least one active HubOwner. Assign another HubOwner first.'
+					message:
+						'Every hub must keep at least one active HubOwner. Assign another HubOwner first.'
 				});
 			}
 		}

@@ -3,8 +3,8 @@
  */
 export function sanitizeReviewSlots(slots: any[]): any[] {
 	if (!slots || !Array.isArray(slots)) return [];
-	
-	return slots.map(slot => ({
+
+	return slots.map((slot) => ({
 		slotNumber: slot.slotNumber,
 		reviewerId: slot.reviewerId,
 		status: slot.status,
@@ -37,17 +37,18 @@ export function sanitizePaper(paper: any): any {
 				averageScore: paper.peer_review.averageScore ?? 0,
 				reviewCount: paper.peer_review.reviewCount ?? 0,
 				reviewStatus: paper.peer_review.reviewStatus ?? 'not_started'
-		  }
+			}
 		: undefined;
 
 	// Sanitize reviewSlots
 	const reviewSlots = sanitizeReviewSlots(paper.reviewSlots);
 
 	// Sanitize scopusClassifications (remove _id from subdocuments)
-	const scopusClassifications = paper.scopusClassifications?.map((classification: any) => ({
-		area: classification.area,
-		subArea: classification.subArea
-	})) ?? undefined;
+	const scopusClassifications =
+		paper.scopusClassifications?.map((classification: any) => ({
+			area: classification.area,
+			subArea: classification.subArea
+		})) ?? undefined;
 
 	return {
 		...paper,
