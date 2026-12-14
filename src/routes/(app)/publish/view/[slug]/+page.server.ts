@@ -175,6 +175,8 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		users: sanitize(usersDoc),
 		user: sanitize(locals.user),
 		canViewCorrections: isHubOwner || isHubVice,
+		/** Hub editors and platform admins can render the manuscript PDF before publication. */
+		canGeneratePdf: isHubOwner || isHubVice || isPlatformAdmin,
 		/** Somente leitura: a tela usa isto para nao oferecer acoes editoriais. */
 		isPlatformAdmin: isPlatformAdminView
 	};

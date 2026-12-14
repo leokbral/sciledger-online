@@ -1,4 +1,7 @@
 <script lang="ts">
+	import PaperPdfFrame from '$lib/components/Paper/PaperPdfFrame.svelte';
+	import EditorPaperPdfPanel from '$lib/components/Paper/EditorPaperPdfPanel.svelte';
+	import { paperPdfHref, requestPaperPdf } from '$lib/utils/paperPdf';
 	import SafeHtml from '$lib/components/SafeHtml/SafeHtml.svelte';
 	import { page } from '$app/state';
 	import { onMount, onDestroy } from 'svelte';
@@ -127,6 +130,8 @@
 		canViewSubmittedReviews?: boolean;
 		/** Inspect the reviewer PDF without enabling review submission or updating the paper. */
 		reviewerPreview?: boolean;
+		/** Editors who are not reviewing this paper: generate the manuscript PDF on demand. */
+		canGeneratePdf?: boolean;
 	}
 
 	let {
@@ -137,18 +142,20 @@
 		isHubAdmin = false,
 		canSubmitReview = false,
 		canViewSubmittedReviews = false,
-		reviewerPreview = false
+		reviewerPreview = false,
+		canGeneratePdf = false
 	}: Props = $props();
+
+	/** Reviewers (and the reviewer preview) get the PDF as soon as the page opens. */
+	let showsReviewerPdf = $derived(canSubmitReview || reviewerPreview);
+	/** Editors get it on demand, above the read-only paper view. */
+	let showsEditorPdf = $derived(canGeneratePdf && !showsReviewerPdf);
 
 	let isReviewCollapsed = $state(false);
 	let generatedPdfId = $state<string>(paper?.pdfUrl ?? '');
 	let previewPdfUrl = $state('');
 	let pdfUrl = $derived(
-		reviewerPreview
-			? previewPdfUrl
-			: generatedPdfId
-				? `/api/pdfs/${encodeURIComponent(generatedPdfId)}`
-				: ''
+		reviewerPreview ? previewPdfUrl : generatedPdfId ? paperPdfHref(generatedPdfId) : ''
 	);
 	let isGeneratingPdf = $state(false);
 	let generatePdfError = $state<string | null>(null);
@@ -265,21 +272,7 @@
 				return;
 			}
 
-			const response = await fetch(`/api/pdfs/generate/${encodeURIComponent(paperId)}`, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ force })
-			});
-
-			if (!response.ok) {
-				const payload = (await response.json().catch(() => null)) as { message?: string } | null;
-				throw new Error(payload?.message || 'Failed to generate PDF');
-			}
-
-			const payload = (await response.json()) as { pdfId?: string };
-			if (payload?.pdfId) {
-				generatedPdfId = payload.pdfId;
-			}
+			generatedPdfId = await requestPaperPdf(paperId, { force });
 		} catch (error) {
 			generatePdfError = error instanceof Error ? error.message : 'Failed to generate PDF';
 		} finally {
@@ -288,7 +281,8 @@
 	}
 
 	onMount(() => {
-		void generateServerPdf(true);
+		// Only the reviewer layout shows the PDF right away; editors generate it on demand.
+		if (showsReviewerPdf) void generateServerPdf(true);
 	});
 
 	onDestroy(() => {
@@ -296,6 +290,11 @@
 		if (previewPdfUrl) URL.revokeObjectURL(previewPdfUrl);
 	});
 </script>
+
+<!-- The generated manuscript PDF, shared by the reviewer and editor layouts. -->
+{#snippet pdfViewer()}
+	<PaperPdfFrame src={pdfUrl} isGenerating={isGeneratingPdf} />
+{/snippet}
 
 <main class="w-full max-w-none px-0 sm:px-2 md:px-4">
 	<fieldset class="py-3 md:py-6">
@@ -407,26 +406,7 @@
 							<p class="mb-2 text-sm text-red-600">{generatePdfError}</p>
 						{/if}
 
-						{#if pdfUrl}
-							<div
-								class="h-[125dvh] w-full overflow-hidden border border-gray-300 sm:h-[90dvh] lg:h-[86vh] xl:h-[calc(100vh-10rem)]"
-							>
-								<iframe
-									src={`${pdfUrl}#view=FitH&zoom=page-width`}
-									title="PDF file"
-									frameborder="1"
-									class="h-full w-full border-0"
-								></iframe>
-							</div>
-						{:else}
-							<div
-								class="border border-dashed border-gray-300 rounded-lg p-6 text-center text-sm text-slate-600"
-							>
-								{isGeneratingPdf
-									? 'Generating Paper PDF...'
-									: 'No PDF generated for this paper yet.'}
-							</div>
-						{/if}
+						{@render pdfViewer()}
 					</div>
 				</section>
 
@@ -450,6 +430,15 @@
 					</section>
 				{/if}
 			</div>
+		{/if}
+
+		{#if showsEditorPdf}
+			<EditorPaperPdfPanel
+				paperId={String(paper?.id ?? '')}
+				pdfId={paper?.pdfUrl ?? ''}
+				viewerOpen
+				class="mb-8 shadow-lg"
+			/>
 		{/if}
 
 		{#if canViewSubmittedReviews}

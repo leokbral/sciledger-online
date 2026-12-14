@@ -113,3 +113,47 @@ describe('super admin reviewer preview', () => {
 		expect((await load(event(false))).reviewerPreview).toBe(true);
 	});
 });
+
+describe('editor PDF generation', () => {
+	beforeEach(() => {
+		setPaper('in review');
+		mocks.isSuperAdmin.mockResolvedValue(false);
+	});
+
+	it('lets the Hub owner and Hub editors generate the PDF', async () => {
+		const { load } = await import('./+page.server');
+
+		mocks.member.mockReturnValue({ primaryRoleKey: 'HubOwner' });
+		expect((await load(event(false))).canGeneratePdf).toBe(true);
+
+		mocks.member.mockReturnValue({ primaryRoleKey: 'HubEditor', canAssignReviewers: true });
+		expect((await load(event(false))).canGeneratePdf).toBe(true);
+	});
+
+	it('lets platform admins generate the PDF', async () => {
+		mocks.can.mockResolvedValue(true);
+		const { load } = await import('./+page.server');
+
+		expect((await load(event(false))).canGeneratePdf).toBe(true);
+	});
+
+	it('does not give the editor action to a reviewer of the paper', async () => {
+		mocks.member.mockReturnValue({ primaryRoleKey: 'HubOwner', canReview: true });
+		const { load } = await import('./+page.server');
+
+		const result = await load(event(false));
+		expect(result.canSubmitReview).toBe(true);
+		expect(result.canGeneratePdf).toBe(false);
+	});
+
+	it('does not give it to the paper author', async () => {
+		const { load } = await import('./+page.server');
+
+		const result = await load({
+			...event(false),
+			locals: { user: { id: 'author-1' } }
+		});
+		expect(result.canViewSubmittedReviews).toBe(true);
+		expect(result.canGeneratePdf).toBe(false);
+	});
+});

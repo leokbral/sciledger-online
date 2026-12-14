@@ -49,4 +49,34 @@ describe('reviewer PDF visibility', () => {
 		expect(body).toContain('PUBLISHED_VIEW');
 		expect(body).not.toContain('REVIEW_FORM');
 	});
+
+	it('gives editors a Generate PDF action above the read-only article view', () => {
+		const { body } = render(PaperReviewPage, {
+			props: { ...props, paper: { ...props.paper, pdfUrl: '' }, canGeneratePdf: true }
+		});
+		expect(body).toContain('Paper PDF');
+		expect(body).toContain('Generate PDF');
+		// There is nothing to open until the PDF is generated.
+		expect(body).not.toContain('Open in new tab');
+		expect(body).toContain('No PDF generated for this paper yet.');
+		expect(body).toContain('PUBLISHED_VIEW');
+		expect(body).not.toContain('REVIEW_FORM');
+		expect(body.indexOf('Paper PDF')).toBeLessThan(body.indexOf('PUBLISHED_VIEW'));
+	});
+
+	it('shows editors the PDF already saved for the paper, with Regenerate', () => {
+		const { body } = render(PaperReviewPage, { props: { ...props, canGeneratePdf: true } });
+		expect(body).toContain('/api/pdfs/saved-pdf');
+		expect(body).toContain('Regenerate PDF');
+		expect(body).toContain('Open in new tab');
+	});
+
+	it('keeps a single reviewer PDF panel when an editor is also reviewing', () => {
+		const { body } = render(PaperReviewPage, {
+			props: { ...props, canGeneratePdf: true, canSubmitReview: true }
+		});
+		expect(body.split('Paper PDF').length - 1).toBe(1);
+		expect(body).toContain('REVIEW_FORM');
+		expect(body).not.toContain('Generate PDF');
+	});
 });

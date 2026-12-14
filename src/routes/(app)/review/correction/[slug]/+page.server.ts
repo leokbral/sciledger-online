@@ -215,7 +215,9 @@ export async function load({ locals, params }) {
 			/** O papel de plataforma foi o que abriu a porta: a tela avisa o usuario. */
 			isSuperUserView,
 			canSubmitReview,
-			canViewSubmittedReviews
+			canViewSubmittedReviews,
+			// Here canViewSubmittedReviews already means an editor who is not reviewing.
+			canGeneratePdf: canViewSubmittedReviews
 		};
 	} catch (err) {
 		console.error('Error loading paper:', err);
