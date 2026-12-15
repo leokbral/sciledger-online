@@ -210,6 +210,13 @@
 					class="w-full rounded-lg border border-surface-300 px-3 py-2 focus:border-primary-500 focus:outline-none dark:border-surface-600"
 				/>
 			</div>
+			{#if data.orcidOnly}
+				<p class="text-xs leading-relaxed text-surface-600 dark:text-surface-300">
+					If this address already belongs to a SciLedger account, opening the link connects your
+					ORCID iD to that account and signs you in there. Anything created while you were signed in
+					with ORCID only is not moved automatically; contact support if you need it moved.
+				</p>
+			{/if}
 			{#if error}<p role="alert" class="text-sm text-red-700 dark:text-red-300">{error}</p>{/if}
 			{#if notice}<p role="status" class="text-sm text-primary-700 dark:text-primary-300">
 					{notice}

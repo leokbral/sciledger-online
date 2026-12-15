@@ -119,6 +119,42 @@ export function buildOrcidSignupConfirmationEmailHtml(firstName: string, confirm
 	});
 }
 
+/**
+ * Sent instead of the plain change confirmation when an ORCID-only account asks
+ * to use an address that already belongs to another SciLedger account. Only the
+ * owner of that mailbox reads it, so it can say plainly what confirming does:
+ * whoever controls the ORCID iD will be able to sign in to this account.
+ */
+export function buildOrcidLinkConfirmationEmailHtml(data: {
+	requesterName: string;
+	orcid: string;
+	confirmationUrl: string;
+}) {
+	return createEmailLayout({
+		title: 'Connect an ORCID iD to Your Account',
+		subtitle: 'Account security',
+		greeting: 'Hello,',
+		message:
+			'Someone signed in to SciLedger with the ORCID iD below and asked to use this email address. This address already belongs to a SciLedger account. If you confirm, that ORCID iD will be connected to your account and whoever controls it will be able to sign in to your account with ORCID. Your papers, reviews and settings stay as they are; nothing is merged or moved.',
+		information: {
+			fields: [
+				{ label: 'Name on the ORCID sign-in', value: data.requesterName },
+				{ label: 'ORCID iD', value: data.orcid }
+			]
+		},
+		ctaIntro: 'Only confirm if this ORCID iD is yours:',
+		actionLabel: 'Connect ORCID iD',
+		actionUrl: data.confirmationUrl,
+		fallbackUrl: data.confirmationUrl,
+		warning: {
+			title: 'Not you?',
+			message:
+				'Ignore this email and nothing changes. The link expires in 24 hours. If you keep receiving these requests, contact our support team.'
+		},
+		closing: 'This message was sent to the address on your SciLedger account for your security.'
+	});
+}
+
 export function buildEmailChangedNotificationEmailHtml(firstName: string, newEmail: string) {
 	return createEmailLayout({
 		title: 'Your Account Email Has Changed',

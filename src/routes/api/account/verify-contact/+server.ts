@@ -17,8 +17,10 @@ import {
 	getEmailChangeConfirmationUrl,
 	getEmailChangeCooldownSeconds,
 	prepareEmailChange,
-	sendEmailChangeConfirmation
+	sendEmailChangeConfirmation,
+	sendOrcidLinkConfirmation
 } from '$lib/server/auth/emailChange';
+import { isOrcidOnlyAccount } from '$lib/server/orcid/orcidLink';
 
 function maskEmail(email?: string | null): string | null {
 	if (!email) return null;
@@ -115,7 +117,15 @@ export const POST: RequestHandler = async ({ locals, request, url }) => {
 	};
 	if (changing) {
 		const collision = await Users.findOne({ email, id: { $ne: user.id } });
-		if (collision) return json({ error: 'This email is unavailable.' }, { status: 409 });
+		// An ORCID-only account may claim an address that is already on another
+		// account: opening the link connects the ORCID iD to that account (see
+		// /confirm-email-change). The response stays identical to the free-address
+		// case so this form never reveals whether an address is registered; only
+		// the email, which just the mailbox owner reads, explains the link.
+		const linkToExisting = Boolean(collision) && isOrcidOnlyAccount(user);
+		if (collision && !linkToExisting) {
+			return json({ error: 'This email is unavailable.' }, { status: 409 });
+		}
 		const prepared = prepareEmailChange(email);
 		const updated = await Users.updateOne(rateLimitedUpdate, {
 			$set: {
@@ -133,11 +143,21 @@ export const POST: RequestHandler = async ({ locals, request, url }) => {
 			emailVerificationExpiresAt: undefined
 		});
 		try {
-			await sendEmailChangeConfirmation({
-				to: email,
-				firstName: user.firstName,
-				confirmationUrl: getEmailChangeConfirmationUrl(siteUrl, prepared.token)
-			});
+			const confirmationUrl = getEmailChangeConfirmationUrl(siteUrl, prepared.token);
+			if (linkToExisting) {
+				await sendOrcidLinkConfirmation({
+					to: email,
+					requesterName: [user.firstName, user.lastName].filter(Boolean).join(' ') || 'Unknown',
+					orcid: String(user.orcid),
+					confirmationUrl
+				});
+			} else {
+				await sendEmailChangeConfirmation({
+					to: email,
+					firstName: user.firstName,
+					confirmationUrl
+				});
+			}
 		} catch (error) {
 			console.error('Failed to send contact confirmation:', error);
 			await Users.updateOne(

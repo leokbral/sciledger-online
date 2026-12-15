@@ -6,7 +6,8 @@ const mocks = vi.hoisted(() => ({
 	updateOne: vi.fn(),
 	startMongo: vi.fn(),
 	sendVerification: vi.fn(),
-	sendChange: vi.fn()
+	sendChange: vi.fn(),
+	sendOrcidLink: vi.fn()
 }));
 
 vi.mock('$lib/db/mongooseConnection', () => ({ start_mongo: mocks.startMongo }));
@@ -26,7 +27,11 @@ vi.mock('$lib/server/auth/emailChange', async () => {
 	const actual = await vi.importActual<typeof import('$lib/server/auth/emailChange')>(
 		'$lib/server/auth/emailChange'
 	);
-	return { ...actual, sendEmailChangeConfirmation: mocks.sendChange };
+	return {
+		...actual,
+		sendEmailChangeConfirmation: mocks.sendChange,
+		sendOrcidLinkConfirmation: mocks.sendOrcidLink
+	};
 });
 
 function user(overrides: Record<string, unknown> = {}): any {
@@ -60,6 +65,7 @@ describe('required contact verification', () => {
 		mocks.updateOne.mockResolvedValue({ matchedCount: 1 });
 		mocks.sendVerification.mockResolvedValue(undefined);
 		mocks.sendChange.mockResolvedValue(undefined);
+		mocks.sendOrcidLink.mockResolvedValue(undefined);
 	});
 
 	it('sends a hashed one-time link to the current unverified address', async () => {
@@ -124,6 +130,89 @@ describe('required contact verification', () => {
 		);
 		expect(response.status).toBe(409);
 		expect(mocks.sendChange).not.toHaveBeenCalled();
+	});
+
+	describe('ORCID-only account asking for an address that is already registered', () => {
+		const ORCID = '0000-0001-0002-0003';
+		const orcidOnly = () =>
+			user({
+				email: `${ORCID}@orcid.placeholder`,
+				orcid: ORCID,
+				firstName: 'Tetsu',
+				lastName: 'Sakamoto'
+			});
+
+		async function request(addressIsTaken: boolean) {
+			const account = orcidOnly();
+			mocks.findOne.mockImplementation(async (query: { email?: string }) =>
+				query.email ? (addressIsTaken ? user({ id: 'existing' }) : null) : account
+			);
+			const { POST } = await import('./+server');
+			const response = await POST(
+				event({ email: 'tetsu@example.edu', confirmEmail: 'tetsu@example.edu' })
+			);
+			return { account, response, body: await response.json() };
+		}
+
+		it('sends the link-specific confirmation instead of refusing', async () => {
+			const { account, response } = await request(true);
+
+			expect(response.status).toBe(200);
+			expect(account.pendingEmail).toBe('tetsu@example.edu');
+			expect(account.orcid).toBe(ORCID);
+			expect(mocks.sendChange).not.toHaveBeenCalled();
+			expect(mocks.sendOrcidLink).toHaveBeenCalledWith({
+				to: 'tetsu@example.edu',
+				requesterName: 'Tetsu Sakamoto',
+				orcid: ORCID,
+				confirmationUrl: expect.stringContaining('/confirm-email-change?token=')
+			});
+		});
+
+		it('answers exactly as for a free address, so the form reveals nothing', async () => {
+			const taken = await request(true);
+			vi.clearAllMocks();
+			mocks.updateOne.mockResolvedValue({ matchedCount: 1 });
+			mocks.sendChange.mockResolvedValue(undefined);
+			mocks.sendOrcidLink.mockResolvedValue(undefined);
+			const free = await request(false);
+
+			expect(taken.response.status).toBe(free.response.status);
+			const withoutTimes = ({ expiresAt: _expiresAt, ...rest }: Record<string, unknown>) => rest;
+			expect(withoutTimes(taken.body)).toEqual(withoutTimes(free.body));
+			expect(mocks.sendChange).toHaveBeenCalledTimes(1);
+		});
+
+		it('keeps the 60-second rate limit', async () => {
+			mocks.findOne.mockImplementation(async (query: { email?: string }) =>
+				query.email
+					? user({ id: 'existing' })
+					: user({
+							email: `${ORCID}@orcid.placeholder`,
+							orcid: ORCID,
+							pendingEmailLastSentAt: new Date()
+						})
+			);
+			const { POST } = await import('./+server');
+			const response = await POST(
+				event({ email: 'tetsu@example.edu', confirmEmail: 'tetsu@example.edu' })
+			);
+
+			expect(response.status).toBe(429);
+			expect(mocks.sendOrcidLink).not.toHaveBeenCalled();
+		});
+
+		it('clears the staged link when the email cannot be sent', async () => {
+			mocks.sendOrcidLink.mockRejectedValue(new Error('SMTP down'));
+			const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+			const { response } = await request(true);
+
+			expect(response.status).toBe(502);
+			expect(mocks.updateOne.mock.calls.at(-1)[1].$unset).toMatchObject({
+				pendingEmailTokenHash: ''
+			});
+			consoleError.mockRestore();
+		});
 	});
 
 	it('rate limits repeated requests even when the address changes', async () => {

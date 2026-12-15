@@ -73,6 +73,8 @@ export type User = {
 	orcid?: string; // User's ORCID iD (e.g. 0000-0001-2345-6789)
 	orcidAccessToken?: string; // ORCID access token for APIs
 	orcidRefreshToken?: string; // ORCID refresh token for renewal
+	orcidLinkedToUserId?: string; // Set when this ORCID-only account's iD moved to an existing account
+	orcidLinkedAt?: Date | string;
 	affiliations?: PaperAuthorAffiliationSnapshot[]; // Transient paper-author affiliation suggestions
 	createdAt: Date; // Creation date
 	updatedAt: Date; // Last update date

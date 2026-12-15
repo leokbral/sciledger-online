@@ -13,6 +13,7 @@ import {
 	serializeExpiredOrcidSignupCookie
 } from '$lib/server/auth/orcidSignupClaim';
 import { hasVerifiedContact } from '$lib/server/auth/verifiedContact';
+import { buildOrcidLinkFields, canLinkOrcidTo } from '$lib/server/orcid/orcidLink';
 
 /**
  * Finishes an ORCID sign-up whose e-mail had to be confirmed.
@@ -72,16 +73,12 @@ async function finishSignup(request: Request, url: URL): Promise<Response> {
 	const existingUser = await Users.findOne({ email });
 
 	if (existingUser) {
-		if (existingUser.orcid && existingUser.orcid !== orcid) {
+		if (!canLinkOrcidTo(existingUser, orcid)) {
 			throw redirect(302, '/login?error=orcid_confirm_email_in_use');
 		}
-		existingUser.orcid = orcid;
 		// The address was already theirs; confirming it here proves they still
 		// control it, so it counts as verified from now on.
-		existingUser.emailVerified = true;
-		existingUser.emailVerifiedAt = existingUser.emailVerifiedAt || new Date();
-		existingUser.verificationSource = 'orcid_email_confirmed';
-		existingUser.updatedAt = new Date().toISOString();
+		Object.assign(existingUser, buildOrcidLinkFields(existingUser, orcid));
 		await existingUser.save();
 		await OrcidSignupClaim.deleteOne({ id: claim.id });
 

@@ -35,6 +35,10 @@ export const UserSchema: Schema = new Schema({
 	orcidAccessToken: { type: String, select: false }, // ORCID access token
 	orcidRefreshToken: { type: String, select: false }, // ORCID refresh token
 	orcidTokenExpiry: { type: Date }, // ORCID token expiry date
+	// Set on an ORCID-only account whose iD was moved to an existing account that
+	// confirmed the address; kept so an admin can reconcile what stayed behind.
+	orcidLinkedToUserId: { type: String },
+	orcidLinkedAt: { type: Date },
 	profileCompletedAt: { type: Date }, // When user completed their profile (especially after ORCID login)
 	darkMode: { type: Boolean, default: false }, // Dark mode
 	roles: {

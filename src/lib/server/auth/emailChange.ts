@@ -3,7 +3,8 @@ import nodemailer from 'nodemailer';
 import { env } from '$env/dynamic/private';
 import {
 	buildEmailChangeConfirmationEmailHtml,
-	buildEmailChangedNotificationEmailHtml
+	buildEmailChangedNotificationEmailHtml,
+	buildOrcidLinkConfirmationEmailHtml
 } from '$lib/services/platformEmailTemplates';
 
 export const EMAIL_CHANGE_TOKEN_BYTES = 32;
@@ -118,6 +119,33 @@ export async function sendEmailChangeConfirmation(input: SendEmailChangeConfirma
 		to: input.to,
 		subject: 'Confirm your new email - SciLedger',
 		html: buildEmailChangeConfirmationEmailHtml(input.firstName, input.confirmationUrl)
+	});
+}
+
+export type SendOrcidLinkConfirmationInput = {
+	to: string;
+	requesterName: string;
+	orcid: string;
+	confirmationUrl: string;
+};
+
+/**
+ * Confirmation for an ORCID-only account asking to use an address that is
+ * already on another account. Same link and lifetime as a normal change; only
+ * the wording differs, because confirming connects the ORCID iD to that account.
+ */
+export async function sendOrcidLinkConfirmation(input: SendOrcidLinkConfirmationInput) {
+	const smtpTransporter = getTransporter();
+	if (!smtpTransporter) {
+		throw new Error('Email service is not configured');
+	}
+
+	await smtpTransporter.verify();
+	await smtpTransporter.sendMail({
+		from: `"SciLedger Team" <${env.SMTP_USER}>`,
+		to: input.to,
+		subject: 'Connect an ORCID iD to your SciLedger account',
+		html: buildOrcidLinkConfirmationEmailHtml(input)
 	});
 }
 
