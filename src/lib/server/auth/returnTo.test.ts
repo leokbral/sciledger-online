@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { safeReturnTo, hubSubmissionHref, hubSubmissionLoginHref } from '$lib/helpers/authReturnTo';
-import { getAuthReturnTo, AUTH_RETURN_TO_COOKIE, profileReturnTo } from './returnTo';
+import {
+	getAuthReturnTo,
+	AUTH_RETURN_TO_COOKIE,
+	profileReturnTo,
+	signupContinueDestination,
+	signupSuccessLocation
+} from './returnTo';
 import { load } from '../../../routes/(auth)/login/+page.server';
 
 vi.mock('$lib/db/models/User', () => ({ default: {} }));
@@ -115,4 +121,43 @@ describe('submission continuation after authentication', () => {
 		});
 		expect(getAuthReturnTo(request)).toBe('/');
 	});
+});
+
+describe('ORCID sign-up success page', () => {
+	it('lands on the success page with no query when nothing is pending', () => {
+		expect(signupSuccessLocation('/')).toBe('/verify-email/success');
+		expect(signupSuccessLocation('/', { completeProfile: true })).toBe(
+			'/verify-email/success?next=complete-profile'
+		);
+	});
+
+	it('carries a pending Hub submission to the success page', () => {
+		const location = new URL(signupSuccessLocation(target), 'https://sciledger.online');
+		expect(location.searchParams.get('returnTo')).toBe(target);
+	});
+
+	it.each(['//evil.example', 'https://evil.example', '/admin', '/publish/new?hubId=a&x=1'])(
+		'never carries a destination outside the allow-list (%s)',
+		(returnTo) => {
+			expect(signupSuccessLocation(returnTo)).toBe('/verify-email/success');
+		}
+	);
+
+	it('sends Continue to the pending destination, or through the profile step first', () => {
+		expect(signupContinueDestination(new URLSearchParams({ returnTo: target }))).toBe(target);
+		expect(
+			signupContinueDestination(new URLSearchParams({ returnTo: target, next: 'complete-profile' }))
+		).toBe(profileReturnTo(target));
+		expect(signupContinueDestination(new URLSearchParams({ next: 'complete-profile' }))).toBe(
+			'/complete-profile'
+		);
+		expect(signupContinueDestination(new URLSearchParams())).toBe('/');
+	});
+
+	it.each(['//evil.example', 'https://evil.example/x', '/admin', 'javascript:alert(1)'])(
+		'sends Continue home when the returnTo query was tampered with (%s)',
+		(returnTo) => {
+			expect(signupContinueDestination(new URLSearchParams({ returnTo }))).toBe('/');
+		}
+	);
 });

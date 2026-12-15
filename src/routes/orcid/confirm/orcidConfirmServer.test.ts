@@ -197,6 +197,55 @@ describe('GET /orcid/confirm', () => {
 		expect(mocks.claimFindOne).not.toHaveBeenCalled();
 	});
 
+	describe('a destination saved before sign-in', () => {
+		const HUB_SUBMISSION = '/publish/new?hubId=hub-1';
+
+		function eventWithReturnTo(returnTo: string) {
+			const url = new URL(`https://sciledger.online/orcid/confirm?token=${TOKEN}`);
+			const request = new Request(url, {
+				headers: { cookie: `auth_return_to=${encodeURIComponent(returnTo)}` }
+			});
+			return { url, request };
+		}
+
+		it('travels to the success page and the return-to cookie is cleared', async () => {
+			mocks.claimFindOne.mockResolvedValue(makeClaim());
+			mocks.userFindOne.mockResolvedValueOnce(null).mockResolvedValueOnce({
+				id: 'user-1',
+				email: 'ada@example.com',
+				save: vi.fn().mockResolvedValue(undefined)
+			});
+
+			const { response } = await callGet(eventWithReturnTo(HUB_SUBMISSION));
+
+			const location = new URL(response.headers.get('location'), 'https://sciledger.online');
+			expect(location.pathname).toBe('/verify-email/success');
+			expect(location.searchParams.get('returnTo')).toBe(HUB_SUBMISSION);
+			expect(location.searchParams.has('next')).toBe(false);
+			expect(response.headers.get('set-cookie')).toContain('auth_return_to=;');
+		});
+
+		it('is kept alongside the profile step for a brand-new account', async () => {
+			mocks.claimFindOne.mockResolvedValue(makeClaim());
+			mocks.userFindOne.mockResolvedValue(null);
+
+			const { response } = await callGet(eventWithReturnTo(HUB_SUBMISSION));
+
+			const location = new URL(response.headers.get('location'), 'https://sciledger.online');
+			expect(location.searchParams.get('next')).toBe('complete-profile');
+			expect(location.searchParams.get('returnTo')).toBe(HUB_SUBMISSION);
+		});
+
+		it('is dropped when it is not an allowed destination', async () => {
+			mocks.claimFindOne.mockResolvedValue(makeClaim());
+			mocks.userFindOne.mockResolvedValue(null);
+
+			const { response } = await callGet(eventWithReturnTo('https://evil.example/phish'));
+
+			expect(response.headers.get('location')).toBe('/verify-email/success?next=complete-profile');
+		});
+	});
+
 	it('just signs the person in when the ORCID iD was linked meanwhile', async () => {
 		const alreadyLinked = {
 			id: 'user-9',

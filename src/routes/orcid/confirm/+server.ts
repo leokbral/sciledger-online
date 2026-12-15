@@ -6,7 +6,11 @@ import OrcidSignupClaim from '$lib/db/models/OrcidSignupClaim';
 import { respondWithSession } from '$lib/server/auth/authResponse';
 import { createOrcidUser } from '$lib/server/orcid/createOrcidUser';
 import { isSecureRequest } from '$lib/server/auth/sessionCookie';
-import { getAuthReturnTo, clearAuthReturnTo, profileReturnTo } from '$lib/server/auth/returnTo';
+import {
+	clearAuthReturnTo,
+	getAuthReturnTo,
+	signupSuccessLocation
+} from '$lib/server/auth/returnTo';
 import {
 	hashOrcidSignupToken,
 	isOrcidSignupExpired,
@@ -67,7 +71,7 @@ async function finishSignup(request: Request, url: URL): Promise<Response> {
 			await alreadyLinked.save();
 		}
 		await OrcidSignupClaim.deleteOne({ id: claim.id });
-		return respondWithRedirect(alreadyLinked, request, url, '/verify-email/success');
+		return respondWithRedirect(alreadyLinked, request, url);
 	}
 
 	const existingUser = await Users.findOne({ email });
@@ -82,7 +86,7 @@ async function finishSignup(request: Request, url: URL): Promise<Response> {
 		await existingUser.save();
 		await OrcidSignupClaim.deleteOne({ id: claim.id });
 
-		return respondWithRedirect(existingUser, request, url, '/verify-email/success');
+		return respondWithRedirect(existingUser, request, url);
 	}
 
 	const newUser = await createOrcidUser({
@@ -97,20 +101,25 @@ async function finishSignup(request: Request, url: URL): Promise<Response> {
 
 	// A brand-new account still has no country or birthday, so it goes through
 	// the profile screen once.
-	return respondWithRedirect(newUser, request, url, '/verify-email/success?next=complete-profile');
+	return respondWithRedirect(newUser, request, url, { completeProfile: true });
 }
 
+/**
+ * Signs the person in and sends them to the success page. A destination saved
+ * before sign-in (the return-to cookie, cleared here) is carried to the page's
+ * 'Continue' button; a brand-new account goes through the profile screen first.
+ */
 async function respondWithRedirect(
 	user: any,
 	request: Request,
 	url: URL,
-	location: string
+	options: { completeProfile?: boolean } = {}
 ): Promise<Response> {
 	const response = await respondWithSession({ user }, { request, url });
 	const returnTo = getAuthReturnTo(request);
 	clearAuthReturnTo(response, isSecureRequest(url, request));
 	const headers = new Headers(response.headers);
-	headers.set('Location', location === '/complete-profile' ? profileReturnTo(returnTo) : returnTo);
+	headers.set('Location', signupSuccessLocation(returnTo, options));
 	// The claim is consumed; drop the browser's pointer to it.
 	headers.append(
 		'set-cookie',
