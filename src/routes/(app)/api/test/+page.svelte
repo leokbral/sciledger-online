@@ -40,7 +40,7 @@
 		if (response.ok) {
 			//location.reload(); descomente para atualizar a pagina depois de salvar
 		} else {
-			console.error('Erro ao fazer upload do arquivo:', response.statusText);
+			console.error('File upload failed:', response.statusText);
 		}
 
 		return;
@@ -52,8 +52,8 @@
 		<!-- <img src={imageUrl || ''} class="bg-black/50 w-full aspect-21/9" alt="Post" /> -->
 		<div>
 			<label class="block">
-				<span class="font-bold text-surface-900-100">Selecione um pdf</span>
-				<span class="block text-surface-900-100">Ou selecione os arquivos aqui</span>
+				<span class="font-bold text-surface-900-100">Select a PDF</span>
+				<span class="block text-surface-900-100">Or choose files here</span>
 				<input
 					type="file"
 					name="files"

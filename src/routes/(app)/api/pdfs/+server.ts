@@ -24,7 +24,7 @@ export const GET: RequestHandler = async () => {
 			}
 		});
 	} catch (error) {
-		console.error('Erro ao recuperar PDFs:', error);
-		return new Response('Erro ao recuperar PDFs', { status: 500 });
+		console.error('Error retrieving PDFs:', error);
+		return new Response('Failed to retrieve PDFs', { status: 500 });
 	}
 };

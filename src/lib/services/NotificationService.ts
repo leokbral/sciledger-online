@@ -331,10 +331,10 @@ export class NotificationService {
 		const notifications = [];
 
 		const decisionText = {
-			accept: 'recomendou a aceitação',
-			reject: 'recomendou a rejeição',
-			minor_revision: 'solicitou revisões menores',
-			major_revision: 'solicitou revisões maiores'
+			accept: 'recommended acceptance',
+			reject: 'recommended rejection',
+			minor_revision: 'requested minor revisions',
+			major_revision: 'requested major revisions'
 		};
 
 		// Notify the editor that the review has been completed

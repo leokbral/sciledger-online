@@ -22,7 +22,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			return json(
 				{
 					success: false,
-					message: 'Primeiro nome e sobrenome são obrigatórios'
+					message: 'First and last name are required'
 				},
 				{ status: 400 }
 			);
@@ -50,7 +50,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			return json(
 				{
 					success: false,
-					message: 'Não foi possível identificar o usuário'
+					message: 'Could not identify the user'
 				},
 				{ status: 401 }
 			);
@@ -62,7 +62,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			return json(
 				{
 					success: false,
-					message: 'Usuário não encontrado'
+					message: 'User not found'
 				},
 				{ status: 404 }
 			);
@@ -80,7 +80,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		return json(
 			{
 				success: true,
-				message: 'Perfil atualizado com sucesso'
+				message: 'Profile updated successfully'
 			},
 			{ status: 200 }
 		);
@@ -89,7 +89,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		return json(
 			{
 				success: false,
-				message: 'Erro ao atualizar perfil. Tente novamente.'
+				message: 'Failed to update profile. Please try again.'
 			},
 			{ status: 500 }
 		);

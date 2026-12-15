@@ -100,7 +100,7 @@
 					id="firstName"
 					bind:value={firstName}
 					required
-					placeholder="João"
+					placeholder="Jane"
 					class="w-full px-4 py-2 rounded-lg border border-surface-300 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-surface-600"
 				/>
 			</div>
@@ -118,7 +118,7 @@
 					id="lastName"
 					bind:value={lastName}
 					required
-					placeholder="Silva"
+					placeholder="Doe"
 					class="w-full px-4 py-2 rounded-lg border border-surface-300 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-surface-600"
 				/>
 			</div>
@@ -175,7 +175,7 @@
 					type="text"
 					id="country"
 					bind:value={country}
-					placeholder="Brasil"
+					placeholder="Brazil"
 					class="w-full px-4 py-2 rounded-lg border border-surface-300 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-surface-600"
 				/>
 			</div>

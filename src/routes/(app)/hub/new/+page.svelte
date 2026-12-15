@@ -349,7 +349,7 @@
 				// Mostrar notificação de sucesso
 				notification = {
 					type: 'success',
-					message: '✅ Hub criado com sucesso!'
+					message: '✅ Hub created successfully.'
 				};
 				showNotification = true;
 
@@ -365,7 +365,7 @@
 			} else {
 				notification = {
 					type: 'error',
-					message: `❌ Erro ao criar hub: ${data.error || 'Erro desconhecido'}`
+					message: `❌ Failed to create hub: ${data.error || 'Unknown error'}`
 				};
 				showNotification = true;
 
@@ -377,7 +377,7 @@
 			console.error(error);
 			notification = {
 				type: 'error',
-				message: '❌ Erro ao processar a criação. Tente novamente.'
+				message: '❌ Could not create the hub. Please try again.'
 			};
 			showNotification = true;
 

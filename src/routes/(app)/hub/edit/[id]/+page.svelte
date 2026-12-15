@@ -215,7 +215,7 @@
 				// Mostrar notificação de sucesso
 				notification = {
 					type: 'success',
-					message: '✅ Hub alterado com sucesso!'
+					message: '✅ Hub updated successfully.'
 				};
 				showNotification = true;
 
@@ -231,7 +231,7 @@
 			} else {
 				notification = {
 					type: 'error',
-					message: `❌ Erro ao alterar hub: ${data.error || 'Erro desconhecido'}`
+					message: `❌ Failed to update hub: ${data.error || 'Unknown error'}`
 				};
 				showNotification = true;
 
@@ -243,7 +243,7 @@
 			console.error(error);
 			notification = {
 				type: 'error',
-				message: '❌ Erro ao processar a alteração. Tente novamente.'
+				message: '❌ Could not save the changes. Please try again.'
 			};
 			showNotification = true;
 

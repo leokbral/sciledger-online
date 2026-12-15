@@ -14,7 +14,7 @@
 
 	async function handleSubmit() {
 		if (password !== confirmPassword) {
-			alert('As senhas não coincidem!');
+			alert('Passwords do not match.');
 			return;
 		}
 
@@ -34,29 +34,29 @@
 		});
 
 		if (response.ok) {
-			alert('Usuário criado com sucesso!');
+			alert('User created successfully.');
 		} else {
 			const errorData = await response.json();
-			alert(`Erro ao criar usuário: ${errorData.error}`);
+			alert(`Failed to create user: ${errorData.error}`);
 		}
 	}
 </script>
 
 <form onsubmit={preventDefault(handleSubmit)}>
-	<label for="name">Nome de Usuário:</label>
+	<label for="name">Name:</label>
 	<input id="name" type="text" bind:value={name} required />
 
 	<label for="email">Email:</label>
 	<input id="email" type="email" bind:value={email} required />
 
-	<label for="handle">UserId:</label>
-	<input id="handle" type="text" bind:value={handle} placeholder="Nome de usuário" required />
+	<label for="handle">Username:</label>
+	<input id="handle" type="text" bind:value={handle} placeholder="username" required />
 
-	<label for="password">Senha:</label>
+	<label for="password">Password:</label>
 	<input id="password" type="password" bind:value={password} required />
 
-	<label for="confirmPassword">Confirme a Senha:</label>
+	<label for="confirmPassword">Confirm password:</label>
 	<input id="confirmPassword" type="password" bind:value={confirmPassword} required />
 
-	<button type="submit">Criar Usuário</button>
+	<button type="submit">Create user</button>
 </form>

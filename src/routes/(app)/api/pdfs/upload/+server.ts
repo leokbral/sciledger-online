@@ -30,7 +30,7 @@ async function savePDF(file: File) {
 		stream
 			.pipe(uploadStream)
 			.on('error', (error) => {
-				console.error('Erro ao salvar o arquivo:', error);
+				console.error('Error saving the file:', error);
 			})
 			.on('finish', () => {});
 		return customId;

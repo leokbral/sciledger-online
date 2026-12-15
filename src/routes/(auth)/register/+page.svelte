@@ -365,7 +365,7 @@
 					Start
 					<img
 						src="https://raw.githubusercontent.com/AulaZero/icons/main/icons/loginarrow.svg"
-						alt="Entrar"
+						alt="Sign up"
 						width="20"
 						height="20"
 						class="ml-2 inline [filter:invert(36%)_sepia(93%)_saturate(1826%)_hue-rotate(202deg)_brightness(97%)_contrast(92%)] group-hover:[filter:brightness(0)_invert(1)]"

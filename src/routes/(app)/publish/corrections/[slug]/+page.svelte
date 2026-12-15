@@ -441,10 +441,10 @@
 			if (response.ok) {
 				lastSaved = new Date();
 			} else {
-				console.error('Erro ao salvar progresso:', responseData);
+				console.error('Error saving progress:', responseData);
 			}
 		} catch (error) {
-			console.error('Erro na requisição de salvamento:', error);
+			console.error('Save request failed:', error);
 		} finally {
 			isSaving = false;
 		}

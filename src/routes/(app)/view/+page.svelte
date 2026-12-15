@@ -16,24 +16,24 @@
 	<h1><SafeHtml html={paper.title} mode="inline" /></h1>
 	<p>{paper.abstract}</p>
 
-	<h2>Autores</h2>
-	<p>Autor Principal: {paper.mainAuthor}<!-- {paper.mainAuthor?.name} --></p>
-	<p>Autor Correspondente: {paper.correspondingAuthor}<!-- {paper.correspondingAuthor?.name} --></p>
-	<h3>Coautores:</h3>
+	<h2>Authors</h2>
+	<p>Main author: {paper.mainAuthor}<!-- {paper.mainAuthor?.name} --></p>
+	<p>Corresponding author: {paper.correspondingAuthor}<!-- {paper.correspondingAuthor?.name} --></p>
+	<h3>Co-authors:</h3>
 	<ul>
 		{#each paper.coAuthors as _coAuthor}
 			<li>{paper.correspondingAuthor}<!-- {coAuthor.name} --></li>
 		{/each}
 	</ul>
 
-	<h3>Revisores:</h3>
+	<h3>Reviewers:</h3>
 	<ul>
 		{#each paper.reviewers as reviewer}
 			<li>{reviewer}<!-- {reviewer.name} --></li>
 		{/each}
 	</ul>
 
-	<h2>Conteúdo</h2>
+	<h2>Content</h2>
 	<p>{paper.content}</p>
 
 	<h2>PDF</h2>
@@ -41,7 +41,7 @@
 		<div class="mb-8">
 			<!-- <h2 class="text-xl font-semibold mb-2"></h2> -->
 			<div class="border border-gray-300 p-4 h-[80vh] w-full dark:border-surface-600">
-				<iframe {src} title="Arquivo" frameborder="1" class="h-full w-full"></iframe>
+				<iframe {src} title="PDF file" frameborder="1" class="h-full w-full"></iframe>
 			</div>
 		</div>
 	</div>

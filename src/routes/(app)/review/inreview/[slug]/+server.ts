@@ -22,7 +22,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 		const { newMessage, id } = await request.json();
 		if (!newMessage) {
-			return json({ error: 'Todos os campos são obrigatórios.' }, { status: 400 });
+			return json({ error: 'All fields are required.' }, { status: 400 });
 		}
 		const updMessageFeed = await MessageFeeds.findByIdAndUpdate(
 			id,
@@ -46,8 +46,8 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		}
 		return json({ updMessageFeed }, { status: 201 });
 	} catch (error) {
-		console.error('Erro ao registrar usuário:', error);
-		return json({ error: 'Erro interno do servidor.' }, { status: 500 });
+		console.error('Error saving review:', error);
+		return json({ error: 'Internal server error.' }, { status: 500 });
 	}
 };
 

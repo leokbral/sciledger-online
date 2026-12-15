@@ -24,7 +24,7 @@ export const GET: RequestHandler = async () => {
 			}
 		});
 	} catch (error) {
-		console.error('Erro ao recuperar imagens:', error);
-		return new Response('Erro ao recuperar imagens', { status: 500 });
+		console.error('Error retrieving images:', error);
+		return new Response('Failed to retrieve images', { status: 500 });
 	}
 };

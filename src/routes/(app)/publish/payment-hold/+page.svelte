@@ -31,7 +31,7 @@
 	let paymentAlreadyCaptured = $state(data.paymentState?.state === 'captured');
 
 	function formatMoney(valueInCents: number): string {
-		return new Intl.NumberFormat('pt-BR', {
+		return new Intl.NumberFormat('en-US', {
 			style: 'currency',
 			currency: paymentCurrency
 		}).format(valueInCents / 100);
@@ -567,7 +567,7 @@
 									bind:checked={paymentPolicyAccepted}
 									class="mt-1 h-4 w-4 rounded border-gray-300 text-primary-600 dark:border-surface-600"
 								/>
-								<span>Li e aceito as regras de pagamento aplicaveis a este Paper.</span>
+								<span>I have read and accept the payment rules that apply to this paper.</span>
 							</label>
 							{#if !paymentElementReady && !isInitializing}
 								<button

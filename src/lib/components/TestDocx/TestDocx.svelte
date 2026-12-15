@@ -12,7 +12,7 @@
 		content = '';
 
 		if (!file) {
-			error = 'Selecione um arquivo .docx';
+			error = 'Select a .docx file';
 			return;
 		}
 
@@ -21,7 +21,7 @@
 			const result = await mammoth.convertToHtml({ arrayBuffer });
 			content = sanitizeHtml(result.value);
 		} catch (err) {
-			error = 'Erro ao processar o arquivo';
+			error = 'Failed to process the file';
 			console.error(err);
 		}
 	}
@@ -39,7 +39,7 @@
 	/>
 
 	<button onclick={handleUpload} class="bg-blue-600 text-white px-4 py-2 rounded">
-		Testar Extração
+		Test extraction
 	</button>
 
 	{#if error}
@@ -48,7 +48,7 @@
 
 	{#if content}
 		<div class="mt-4 border rounded p-4 bg-white dark:bg-surface-900">
-			<h2 class="font-bold mb-2">Conteúdo extraído:</h2>
+			<h2 class="font-bold mb-2">Extracted content:</h2>
 			<div class="prose max-w-none dark:prose-invert"><SafeHtml html={content} /></div>
 		</div>
 	{/if}

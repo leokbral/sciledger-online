@@ -8,14 +8,14 @@ const bucket = new GridFSBucket(db);
 export const GET: RequestHandler = async ({ params }) => {
 	const { id } = params;
 	if (!id) {
-		return new Response('ID do PDF não fornecido', { status: 400 });
+		return new Response('PDF ID not provided', { status: 400 });
 	}
 
 	try {
 		const file = await fsFiles.findOne({ 'metadata.id': id });
 
 		if (!file) {
-			return new Response('Arquivo não encontrado', { status: 404 });
+			return new Response('File not found', { status: 404 });
 		}
 
 		const downloadStream = bucket.openDownloadStream(file._id);
@@ -28,7 +28,7 @@ export const GET: RequestHandler = async ({ params }) => {
 			}
 		});
 	} catch (error) {
-		console.error('Erro ao recuperar o arquivo:', error);
-		return new Response('Erro ao recuperar o arquivo', { status: 500 });
+		console.error('Error retrieving the file:', error);
+		return new Response('Failed to retrieve the file', { status: 500 });
 	}
 };

@@ -11,6 +11,6 @@ export async function fetchOrcidProfile(orcidId: string) {
 		}
 	});
 
-	if (!res.ok) throw new Error(`Erro ${res.status}`);
+	if (!res.ok) throw new Error(`Error ${res.status}`);
 	return await res.json();
 }

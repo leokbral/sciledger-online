@@ -158,7 +158,7 @@ function pickVersion(byteLen: number, ecc: EccLevel): number {
 		const needed = Math.ceil((4 + countBits + byteLen * 8) / 8);
 		if (needed <= dataCapacityBytes(v, ecc)) return v;
 	}
-	throw new Error('QR: conteúdo grande demais para as versões 1..10.');
+	throw new Error('QR: content too large for versions 1..10.');
 }
 
 function buildCodewords(bytes: Uint8Array, version: number, ecc: EccLevel): Uint8Array {

@@ -104,7 +104,7 @@
 	async function saveProfile() {
 		if (isEditing) {
 			if (isUploadingProfilePicture) {
-				alert('Aguarde o upload da foto terminar.');
+				alert('Please wait for the photo upload to finish.');
 				return;
 			}
 
@@ -342,7 +342,7 @@
 			{#if isEditing && (isUploadingProfilePicture || profilePictureError)}
 				<div class="mt-2 text-sm">
 					{#if isUploadingProfilePicture}
-						<p class="text-blue-600">Enviando foto...</p>
+						<p class="text-blue-600">Uploading photo...</p>
 					{/if}
 					{#if profilePictureError}
 						<p class="text-red-600">{profilePictureError}</p>
