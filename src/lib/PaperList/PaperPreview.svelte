@@ -131,10 +131,10 @@
 
 <div class="flex flex-col gap-3">
 	<div class="flex gap-3 items-center">
-		<div>
+		<div class="min-w-0">
 			<div class="flex gap-3 items-center">
 				<!-- <a href="/profile/{paper.mainAuthor?.username}"> -->
-				<div class="flex gap-3 items-center">
+				<div class="flex flex-wrap gap-x-3 gap-y-2 items-center">
 					{#if paper.mainAuthor?.profilePictureUrl}
 						<Avatar
 							src={paper.mainAuthor.profilePictureUrl}
@@ -156,9 +156,9 @@
 							<span class="text-sm font-bold text-gray-600 dark:text-surface-200">N/A</span>
 						</div>
 					{/if}
-					<div class="flex items-center">
+					<div class="flex min-w-0 items-center">
 						<a
-							class="text-primary-500 whitespace-nowrap dark:text-primary-400"
+							class="text-primary-500 break-words dark:text-primary-400"
 							href="/profile/{paper.mainAuthor?.username}"
 						>
 							{paper.mainAuthor.firstName}
@@ -168,7 +168,7 @@
 
 					<!-- Coautores -->
 					{#each paper.coAuthors as ca}
-						<div class="flex items-center gap-2">
+						<div class="flex min-w-0 items-center gap-2">
 							{#if ca.profilePictureUrl}
 								<Avatar
 									src={ca.profilePictureUrl}
@@ -192,7 +192,7 @@
 							{/if}
 							<div class="flex items-center">
 								<a
-									class="text-primary-500 whitespace-nowrap dark:text-primary-400"
+									class="text-primary-500 break-words dark:text-primary-400"
 									href="/profile/{ca.username}"
 								>
 									{ca.firstName}
@@ -262,7 +262,7 @@
 		{:else}
 			<div></div>
 		{/if}
-		<div class="tag-list flex gap-1">
+		<div class="tag-list flex min-w-0 flex-wrap justify-end gap-1">
 			{#each paper.keywords as tag}
 				<span class="badge preset-outlined-primary-500 text-primary-500 dark:text-primary-400"
 					><a href="/?tag={tag}">{tag}</a></span

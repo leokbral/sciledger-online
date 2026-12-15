@@ -235,6 +235,10 @@
 		);
 	}
 
+	:global(.dark) .hub-hero {
+		background: linear-gradient(135deg, var(--color-surface-900) 0%, var(--color-primary-950) 100%);
+	}
+
 	.hub-card {
 		opacity: 0;
 		transform: translateY(10px);

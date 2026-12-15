@@ -31,13 +31,14 @@
 
 	<Tabs value={tabSet} onValueChange={(e) => (tabSet = e.value)}>
 		{#snippet list()}
-			<div class="flex justify-center w-full">
+			<!-- Scrolls horizontally on narrow screens instead of widening the page -->
+			<div class="flex w-full min-w-0 overflow-x-auto sm:justify-center">
 				{#each tabs as tab, value}
 					<Tabs.Control value="tab{value}">
 						<div class="flex justify-center">
 							<Icon icon={tab.icon} style="font-size: 2rem;" />
 						</div>
-						<span>{tab.name}</span>
+						<span class="whitespace-nowrap">{tab.name}</span>
 					</Tabs.Control>
 				{/each}
 			</div>

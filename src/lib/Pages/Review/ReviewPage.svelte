@@ -29,13 +29,14 @@
 
 	<Tabs value={tabSet} onValueChange={(e) => (tabSet = e.value)}>
 		{#snippet list()}
-			<div class="flex justify-center w-full">
+			<!-- Scrolls horizontally on narrow screens instead of widening the page -->
+			<div class="flex w-full min-w-0 overflow-x-auto sm:justify-center">
 				{#each tabs as tab, value}
 					<Tabs.Control value="tab{value}">
 						<div class="flex justify-center">
 							<Icon icon={tab.icon} style="font-size: 2rem;" />
 						</div>
-						<span>{tab.name}</span>
+						<span class="whitespace-nowrap">{tab.name}</span>
 					</Tabs.Control>
 				{/each}
 			</div>
@@ -43,10 +44,11 @@
 		<!-- Tab Panels --->
 		{#snippet content()}
 			<!-- <div class="grid gap-3 md:grid-cols-[1fr_auto_1fr]"> -->
-			<div class="grid gap-3 w-full">
+			<!-- minmax(0,1fr) keeps the track from growing to the content's min-width on mobile -->
+			<div class="grid w-full grid-cols-[minmax(0,1fr)] gap-3">
 				{#each papers as papersData, i}
 					{#if tabSet === 'tab' + i.toString()}
-						<div class="card page p-4 m-auto">
+						<div class="card page p-4 m-auto min-w-0 max-w-full">
 							{#if tabs[i].name === 'Papers Pool'}
 								{@render requested?.()}
 							{:else}

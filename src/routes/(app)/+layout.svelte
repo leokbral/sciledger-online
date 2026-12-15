@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { AppBar, Navigation } from '@skeletonlabs/skeleton-svelte';
+	import { AppBar } from '@skeletonlabs/skeleton-svelte';
+	import MainNav from '$lib/components/Navigation/MainNav.svelte';
 	import Nav from '$lib/Nav.svelte';
 	import type { PageData } from './$types';
 	import { Toaster } from '@skeletonlabs/skeleton-svelte';
@@ -57,62 +58,11 @@
 
 			{#snippet trail()}
 				{#if page.data.user}
-					<Navigation.Bar height="h-10" background="">
-						<Navigation.Tile
-							label="Publish"
-							href="/publish"
-							selected={page.url.pathname === '/publish'}
-							active="bg-transparent border-b-2 border-primary-500 rounded-none"
-							width="w-24"
-						></Navigation.Tile>
-						<Navigation.Tile
-							label="Review"
-							href="/review"
-							selected={page.url.pathname === '/review'}
-							active="bg-transparent border-b-2 border-primary-500 rounded-none"
-							width="w-24"
-						></Navigation.Tile>
-						<Navigation.Tile
-							label="Hub"
-							href="/hub"
-							selected={page.url.pathname === '/hub'}
-							active="bg-transparent border-b-2 border-primary-500 rounded-none"
-							width="w-24"
-						></Navigation.Tile>
-						{#if data.isSuperAdmin}
-							<Navigation.Tile
-								label="Admin"
-								href="/admin"
-								selected={page.url.pathname.startsWith('/admin') &&
-									!page.url.pathname.startsWith('/admin/rbac')}
-								active="bg-transparent border-b-2 border-primary-500 rounded-none"
-								width="w-24"
-							></Navigation.Tile>
-						{/if}
-						{#if data.canManageRbac}
-							<Navigation.Tile
-								label="RBAC"
-								href="/admin/rbac"
-								selected={page.url.pathname.startsWith('/admin/rbac')}
-								active="bg-transparent border-b-2 border-primary-500 rounded-none"
-								width="w-24"
-							></Navigation.Tile>
-						{/if}
-						<Navigation.Tile
-							label="Help"
-							href="/help"
-							selected={page.url.pathname.startsWith('/help')}
-							active="bg-transparent border-b-2 border-primary-500 rounded-none"
-							width="w-24"
-						></Navigation.Tile>
-						<Navigation.Tile
-							label="Policies"
-							href="/policies"
-							selected={page.url.pathname.startsWith('/policies')}
-							active="bg-transparent border-b-2 border-primary-500 rounded-none"
-							width="w-24"
-						></Navigation.Tile>
-					</Navigation.Bar>
+					<MainNav
+						pathname={page.url.pathname}
+						isSuperAdmin={data.isSuperAdmin}
+						canManageRbac={data.canManageRbac}
+					/>
 				{:else}
 					<a href="/hub" class="btn preset-tonal-primary rounded-full px-4 text-sm">Explore Hubs</a>
 				{/if}

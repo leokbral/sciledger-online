@@ -130,7 +130,7 @@
 								</h3>
 
 								<div
-									class="flex items-center gap-4 mt-2 text-sm text-gray-600 dark:text-surface-300"
+									class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-sm text-gray-600 dark:text-surface-300"
 								>
 									<!-- Creation Date -->
 									<span class="flex items-center gap-1">
@@ -153,7 +153,7 @@
 										class="flex flex-wrap items-center gap-4 mt-2 text-sm text-gray-600 dark:text-surface-300"
 									>
 										<!-- Main Author -->
-										<div class="flex items-center gap-2">
+										<div class="flex min-w-0 items-center gap-2">
 											{#if paper.mainAuthor.profilePictureUrl}
 												<Avatar
 													src={paper.mainAuthor.profilePictureUrl}
@@ -171,7 +171,7 @@
 											{/if}
 											<a
 												href={`/profile/${paper.mainAuthor?.username}`}
-												class="text-primary-500 font-medium whitespace-nowrap hover:underline dark:text-primary-400"
+												class="text-primary-500 font-medium break-words hover:underline dark:text-primary-400"
 											>
 												{paper.mainAuthor.firstName}
 												{paper.mainAuthor.lastName}
@@ -181,7 +181,7 @@
 										<!-- Co-authors -->
 										{#if paper.coAuthors?.length}
 											{#each paper.coAuthors as ca}
-												<div class="flex items-center gap-2">
+												<div class="flex min-w-0 items-center gap-2">
 													{#if ca.profilePictureUrl}
 														<Avatar
 															src={ca.profilePictureUrl}
@@ -199,7 +199,7 @@
 													{/if}
 													<a
 														href={`/profile/${ca.username}`}
-														class="text-primary-500 font-medium whitespace-nowrap hover:underline dark:text-primary-400"
+														class="text-primary-500 font-medium break-words hover:underline dark:text-primary-400"
 													>
 														{ca.firstName}
 														{ca.lastName}
@@ -234,8 +234,8 @@
 						</div>
 
 						<!-- Bottom section with keywords and actions -->
-						<div class="flex justify-between items-end mt-4">
-							<div>
+						<div class="flex flex-wrap justify-between items-end gap-3 mt-4">
+							<div class="min-w-0">
 								{#if paper.keywords?.length}
 									<div class="flex gap-2 mt-2 flex-wrap">
 										{#each paper.keywords as keyword}
