@@ -83,7 +83,7 @@
 					<input
 						type="checkbox"
 						bind:checked={rememberMe}
-						class="h-4 w-4 rounded border-surface-400 text-primary-600 focus:ring-primary-500"
+						class="h-4 w-4 rounded border-surface-400 text-primary-600 focus:ring-primary-500 dark:text-primary-400"
 					/>
 					Remember me
 				</label>
@@ -127,8 +127,12 @@
 					Sign in with ORCID
 				</a>
 				<div class="flex flex-col">
-					<a href="/recovery" class="text-center text-primary-500 mt-4">Forgotten your password?</a>
-					<a href="/register" class="text-center text-primary-500 mt-4">Sign up</a>
+					<a href="/recovery" class="text-center text-primary-500 mt-4 dark:text-primary-400"
+						>Forgotten your password?</a
+					>
+					<a href="/register" class="text-center text-primary-500 mt-4 dark:text-primary-400"
+						>Sign up</a
+					>
 				</div>
 			</div>
 		</form>

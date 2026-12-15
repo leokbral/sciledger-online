@@ -477,7 +477,10 @@
 				<div
 					class="w-14 h-14 bg-primary-100 rounded-full flex items-center justify-center dark:bg-primary-900/40"
 				>
-					<Icon icon="mdi:credit-card-check-outline" class="w-7 h-7 text-primary-600" />
+					<Icon
+						icon="mdi:credit-card-check-outline"
+						class="w-7 h-7 text-primary-600 dark:text-primary-400"
+					/>
 				</div>
 			</div>
 			<h1 class="text-2xl font-bold text-gray-900 mb-2 dark:text-surface-50">{paymentTitle()}</h1>
@@ -565,7 +568,7 @@
 								<input
 									type="checkbox"
 									bind:checked={paymentPolicyAccepted}
-									class="mt-1 h-4 w-4 rounded border-gray-300 text-primary-600 dark:border-surface-600"
+									class="mt-1 h-4 w-4 rounded border-gray-300 text-primary-600 dark:border-surface-600 dark:text-primary-400"
 								/>
 								<span>I have read and accept the payment rules that apply to this paper.</span>
 							</label>

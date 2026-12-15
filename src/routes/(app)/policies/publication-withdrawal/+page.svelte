@@ -4,7 +4,12 @@
 
 <main class="max-w-4xl mx-auto px-4 py-8">
 	<nav class="mb-6">
-		<a href="/policies" class="text-primary-500 hover:text-primary-600"> ← Back to Policies </a>
+		<a
+			href="/policies"
+			class="text-primary-500 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-300"
+		>
+			← Back to Policies
+		</a>
 	</nav>
 
 	<article class="prose prose-lg max-w-none dark:prose-invert">
@@ -47,7 +52,7 @@
 					<code>needing corrections</code> or <code>under correction</code>, the
 					<a
 						href="/policies/submission-withdrawal"
-						class="text-primary-600 hover:text-primary-700 font-semibold dark:hover:text-primary-300"
+						class="text-primary-600 hover:text-primary-700 font-semibold dark:hover:text-primary-300 dark:text-primary-400"
 						>Submission Withdrawal Policy</a
 					>
 					is the one that applies to you.
@@ -67,7 +72,7 @@
 				<li>
 					Contact <a
 						href="/help/support"
-						class="text-primary-600 hover:text-primary-700 font-semibold dark:hover:text-primary-300"
+						class="text-primary-600 hover:text-primary-700 font-semibold dark:hover:text-primary-300 dark:text-primary-400"
 						>Support</a
 					> with the manuscript identifier.
 				</li>
@@ -185,7 +190,7 @@
 					retraction, under the applicable
 					<a
 						href="/policies/publishing-ethics"
-						class="text-primary-600 hover:text-primary-700 font-semibold dark:hover:text-primary-300"
+						class="text-primary-600 hover:text-primary-700 font-semibold dark:hover:text-primary-300 dark:text-primary-400"
 						>publishing ethics</a
 					>
 					process, and are assessed on the integrity of the record rather than on the author's preference.
@@ -201,13 +206,13 @@
 				Check your manuscript's current state in your workspace. Before acceptance, use the
 				<a
 					href="/policies/submission-withdrawal"
-					class="text-primary-600 hover:text-primary-700 font-semibold dark:hover:text-primary-300"
+					class="text-primary-600 hover:text-primary-700 font-semibold dark:hover:text-primary-300 dark:text-primary-400"
 					>Submission Withdrawal Policy</a
 				>. After acceptance and before publication, this one. After publication, neither applies, so
 				contact
 				<a
 					href="/help/support"
-					class="text-primary-600 hover:text-primary-700 font-semibold dark:hover:text-primary-300"
+					class="text-primary-600 hover:text-primary-700 font-semibold dark:hover:text-primary-300 dark:text-primary-400"
 					>Support</a
 				>.
 			</p>

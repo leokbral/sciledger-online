@@ -2590,7 +2590,7 @@
 														href={`https://orcid.org/${authorAffiliations[username].orcid}`}
 														target="_blank"
 														rel="noopener"
-														class="mt-1 inline-flex text-xs font-medium text-primary-600 hover:text-primary-700 hover:underline dark:hover:text-primary-300"
+														class="mt-1 inline-flex text-xs font-medium text-primary-600 hover:text-primary-700 hover:underline dark:hover:text-primary-300 dark:text-primary-400"
 													>
 														ORCID {authorAffiliations[username].orcid}
 													</a>
@@ -2605,7 +2605,7 @@
 														checked={authorAffiliations[username].isCorresponding}
 														disabled={correspondingLimitReached(username)}
 														onchange={() => toggleCorrespondingAuthor(username)}
-														class="h-4 w-4 rounded text-primary-500 disabled:cursor-not-allowed"
+														class="h-4 w-4 rounded text-primary-500 disabled:cursor-not-allowed dark:text-primary-400"
 													/>
 													Corresponding Author
 												</label>
@@ -3491,7 +3491,7 @@
 								<input
 									type="checkbox"
 									bind:checked={confirmInformationAccurate}
-									class="mt-1 w-4 h-4 text-primary-500 rounded"
+									class="mt-1 w-4 h-4 text-primary-500 rounded dark:text-primary-400"
 								/>
 								<span class="text-sm text-gray-700 dark:text-surface-200">
 									I confirm that all information submitted in this article is accurate and truthful.
@@ -3506,13 +3506,13 @@
 								<input
 									type="checkbox"
 									bind:checked={confirmPoliciesAgreed}
-									class="mt-1 w-4 h-4 text-primary-500 rounded"
+									class="mt-1 w-4 h-4 text-primary-500 rounded dark:text-primary-400"
 								/>
 								<span class="text-sm text-gray-700 dark:text-surface-200">
 									I have read and agree to the <a
 										href="/policies"
 										target="_blank"
-										class="text-primary-500 hover:text-primary-600 underline font-semibold"
+										class="text-primary-500 hover:text-primary-600 underline font-semibold dark:text-primary-400 dark:hover:text-primary-300"
 										>platform policies</a
 									>, including publishing ethics, data sharing, and conflict of interest guidelines.
 								</span>

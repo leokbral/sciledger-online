@@ -445,7 +445,7 @@
 									</div>
 									<input
 										type="checkbox"
-										class="form-checkbox h-5 w-5 text-primary-600"
+										class="form-checkbox h-5 w-5 text-primary-600 dark:text-primary-400"
 										checked={selectedUsers.includes(user._id)}
 										onchange={() => {
 											if (selectedUsers.includes(user._id)) {
@@ -490,7 +490,10 @@
 							class="bg-primary-50 dark:bg-primary-900/20 border-l-4 border-primary-500 p-4 rounded"
 						>
 							<div class="flex items-start gap-3">
-								<Icon icon="mdi:information" class="size-6 text-primary-500 flex-shrink-0 mt-0.5" />
+								<Icon
+									icon="mdi:information"
+									class="size-6 text-primary-500 flex-shrink-0 mt-0.5 dark:text-primary-400"
+								/>
 								<div>
 									<p class="font-semibold text-primary-900 dark:text-primary-100 mb-1">
 										Invite a Reviewer by Email

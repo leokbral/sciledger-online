@@ -28,7 +28,7 @@
 <article
 	class="flex h-full min-h-28 flex-col justify-between rounded-lg border border-surface-200/70 bg-surface-50/60 transition duration-150 hover:border-surface-300 hover:bg-white {compact
 		? 'p-4 sm:p-5'
-		: 'p-6'} {className}"
+		: 'p-6'} {className} dark:border-surface-700/70 dark:bg-surface-900/60 dark:hover:border-surface-600 dark:hover:bg-surface-900"
 >
 	{#if label}
 		<p

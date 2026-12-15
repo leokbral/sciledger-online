@@ -41,7 +41,7 @@
 				href="./{item.name}"
 				aria-current={lastPathitem === item.name ? 'page' : undefined}
 				class="text-3xl tab-anchor px-3.5! {lastPathitem === item.name
-					? 'text-primary-500 font-semibold'
+					? 'text-primary-500 font-semibold dark:text-primary-400'
 					: ''}"
 				id={`tabAnchor-${i}`}
 			>

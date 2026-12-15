@@ -90,7 +90,7 @@
 					</div>
 
 					{#if processing}
-						<div class="text-center text-primary-600 mb-4">
+						<div class="text-center text-primary-600 mb-4 dark:text-primary-400">
 							<div class="flex items-center justify-center space-x-2">
 								<div class="animate-spin rounded-full h-4 w-4 border-b-2 border-primary-600"></div>
 								<span>Sending recovery email...</span>
@@ -109,7 +109,7 @@
 
 						<a
 							href="/login"
-							class="text-center text-primary-600 hover:text-primary-800 underline dark:hover:text-primary-200"
+							class="text-center text-primary-600 hover:text-primary-800 underline dark:hover:text-primary-200 dark:text-primary-400"
 						>
 							Remember your password? Sign in
 						</a>
@@ -158,7 +158,7 @@
 					<div class="flex flex-col space-y-3 mt-6">
 						<button
 							onclick={resetForm}
-							class="text-primary-600 hover:text-primary-800 underline dark:hover:text-primary-200"
+							class="text-primary-600 hover:text-primary-800 underline dark:hover:text-primary-200 dark:text-primary-400"
 						>
 							Try with a different email
 						</button>

@@ -219,7 +219,10 @@
 			If you have questions about our policies or need clarification on any guidelines, please don't
 			hesitate to contact us.
 		</p>
-		<a href="/help/support" class="text-primary-500 hover:text-primary-600 font-semibold">
+		<a
+			href="/help/support"
+			class="text-primary-500 hover:text-primary-600 font-semibold dark:text-primary-400 dark:hover:text-primary-300"
+		>
 			Contact Support →
 		</a>
 	</div>

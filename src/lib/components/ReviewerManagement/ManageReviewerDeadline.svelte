@@ -95,7 +95,7 @@
 			<div
 				class="px-8 pt-8 pb-4 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3"
 			>
-				<Icon icon="mdi:calendar-clock" class="size-7 text-primary-500" />
+				<Icon icon="mdi:calendar-clock" class="size-7 text-primary-500 dark:text-primary-400" />
 				<h3 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
 					Manage Review Deadline
 				</h3>

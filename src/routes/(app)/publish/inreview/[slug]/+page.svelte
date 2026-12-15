@@ -145,7 +145,7 @@
 
 		<div class="row">
 			<div class="col-md-9">
-				<h4 class="h4 px-4 text-primary-500 font font-semibold">In Review</h4>
+				<h4 class="h4 px-4 text-primary-500 font font-semibold dark:text-primary-400">In Review</h4>
 				<hr class="mt-2 mb-4 border-t-2!" />
 				<PaperPreview {paper} user={$page.data.user} />
 			</div>
@@ -169,7 +169,7 @@
 				</div>
 				<div class="flex items-center gap-2">
 					{#if lastRefreshTime}
-						<span class="text-xs text-surface-400">
+						<span class="text-xs text-surface-500 dark:text-surface-400">
 							Last updated: {lastRefreshTime.toLocaleTimeString()}
 						</span>
 					{/if}

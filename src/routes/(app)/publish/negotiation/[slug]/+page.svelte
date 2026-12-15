@@ -362,7 +362,9 @@
 
 {#if paper}
 	<div class="container page max-w-[700px] p-4 m-auto">
-		<h4 class="h4 px-4 text-primary-500 font font-semibold">Reviewer Assignment</h4>
+		<h4 class="h4 px-4 text-primary-500 font font-semibold dark:text-primary-400">
+			Reviewer Assignment
+		</h4>
 		<hr class="mt-2 mb-4 border-t-2!" />
 		{#if requiresPaymentBeforeInviting}
 			<div class="mb-4 rounded-lg border-l-4 border-amber-500 bg-amber-50 p-4 dark:bg-amber-950/40">

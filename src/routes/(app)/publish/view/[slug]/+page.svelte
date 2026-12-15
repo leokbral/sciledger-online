@@ -209,7 +209,7 @@
 					<span class="text-xs text-gray-600 ml-2 dark:text-surface-300">
 						<a
 							href={`/hub/view/${typeof paper.hubId === 'object' && paper.hubId !== null && '_id' in paper.hubId ? paper.hubId._id : paper.hubId}`}
-							class="text-primary-500 hover:text-primary-700 dark:hover:text-primary-300"
+							class="text-primary-500 hover:text-primary-700 dark:hover:text-primary-300 dark:text-primary-400"
 						>
 							{typeof paper.hubId === 'object' && paper.hubId !== null && 'title' in paper.hubId
 								? paper.hubId.title

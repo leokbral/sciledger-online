@@ -418,7 +418,7 @@
                 <span class="text-sm font-medium text-surface-600 dark:text-surface-300">Acceptance Rate</span>
                 <div class="flex items-end justify-between">
                     <span class="text-3xl font-light text-surface-900 dark:text-surface-50">{acceptanceRate.toFixed(1)}%</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary-500" viewBox="0 0 24 24">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary-500 dark:text-primary-400" viewBox="0 0 24 24">
                         <path fill="currentColor" d="m9.55 17.308l-4.97-4.97l.714-.713l4.256 4.256l9.156-9.156l.713.714z"/>
                     </svg>
                 </div>

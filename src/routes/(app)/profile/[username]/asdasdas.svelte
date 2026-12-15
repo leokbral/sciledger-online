@@ -168,7 +168,7 @@ profilePictureUrl}
 				<Icon class="size-5" icon="material-symbols-light:kid-star-outline-sharp" />
 				<div class="font-bold">Performance Reviews:</div>
 				<div class="mt-0 flex items-center">
-					<a href="s" class="text-primary-500">4.5/5</a>
+					<a href="s" class="text-primary-500 dark:text-primary-400">4.5/5</a>
 				</div>
 			</div>
 
@@ -181,7 +181,7 @@ profilePictureUrl}
 			<div class="flex gap-2 items-center">
 				<Icon class="size-6" icon="material-symbols-light:person-check-outline" />
 				<div class="font-bold">Recommendations:</div>
-				<div class="mt-0"><a href="s" class="text-primary-500">17</a></div>
+				<div class="mt-0"><a href="s" class="text-primary-500 dark:text-primary-400">17</a></div>
 			</div>
 
 			<div class="flex gap-2 items-center">

@@ -122,7 +122,7 @@
 								<h3 class="text-lg font-medium text-gray-900 mt-4 dark:text-surface-50">
 									<a
 										href="{rota}/{paper.id}"
-										class="hover:text-primary-600 transition-colors"
+										class="hover:text-primary-600 transition-colors dark:hover:text-primary-300"
 										data-sveltekit-reload
 									>
 										<SafeHtml html={paper.title} mode="inline" />
@@ -171,7 +171,7 @@
 											{/if}
 											<a
 												href={`/profile/${paper.mainAuthor?.username}`}
-												class="text-primary-500 font-medium whitespace-nowrap hover:underline"
+												class="text-primary-500 font-medium whitespace-nowrap hover:underline dark:text-primary-400"
 											>
 												{paper.mainAuthor.firstName}
 												{paper.mainAuthor.lastName}
@@ -199,7 +199,7 @@
 													{/if}
 													<a
 														href={`/profile/${ca.username}`}
-														class="text-primary-500 font-medium whitespace-nowrap hover:underline"
+														class="text-primary-500 font-medium whitespace-nowrap hover:underline dark:text-primary-400"
 													>
 														{ca.firstName}
 														{ca.lastName}
@@ -211,7 +211,7 @@
 								</div>
 								<div class="my-4">
 									<div
-										class="bg-surface-200 w-full h-48 rounded-sm flex items-center justify-center text-surface-600 mb-4 overflow-hidden dark:bg-surface-800 dark:text-surface-300"
+										class="bg-surface-200 w-full h-48 rounded-sm flex items-center justify-center text-surface-700 mb-4 overflow-hidden dark:bg-surface-800 dark:text-surface-300"
 									>
 										{#if paper.paperPictures?.[0]}
 											<img
@@ -250,7 +250,9 @@
 							</div>
 
 							<div class="flex items-center gap-2">
-								<span class="font-bold text-green-600">US$ {paper.price}</span>
+								<span class="font-bold text-success-700 dark:text-success-300"
+									>US$ {paper.price}</span
+								>
 								<a
 									href="{rota}/{paper.id}"
 									class="btn btn-sm bg-primary-100-700 text-primary-700-100 hover:bg-primary-200-600 hover:text-primary-800-50 transition-colors duration-200 flex items-center gap-1"
