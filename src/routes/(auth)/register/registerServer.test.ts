@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { hashEmailVerificationToken } from '$lib/server/auth/emailVerification';
 
@@ -235,5 +236,47 @@ describe('traditional registration email verification', () => {
 		});
 		expect(mocks.instances[0].emailVerificationLastSentAt).toBeUndefined();
 		expect(mocks.instances[0].save).toHaveBeenCalled();
+	});
+});
+
+describe('registration password hashing', () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+		mocks.instances.length = 0;
+		mocks.startMongo.mockResolvedValue(undefined);
+		mocks.findOne.mockResolvedValue(null);
+		mocks.generateEmailVerificationToken.mockReturnValue('plain-token');
+		mocks.getEmailVerificationExpiresAt.mockReturnValue(new Date('2026-07-11T12:00:00.000Z'));
+		mocks.sendEmailVerification.mockResolvedValue(undefined);
+		mocks.findValidEmailReviewerInvitation.mockResolvedValue(null);
+	});
+
+	it('stores new passwords as bcrypt hashes, never in plain text', async () => {
+		const { POST } = await import('./+server');
+
+		const response = await POST({
+			request: createRequest(),
+			url: new URL('https://sciledger.online/register')
+		} as Parameters<typeof POST>[0]);
+
+		expect(response.status).toBe(201);
+		const user = mocks.instances[0];
+		expect(user.password).toMatch(/^\$2[aby]\$12\$/);
+		expect(user.password).not.toContain('strong-password');
+		await expect(bcrypt.compare('strong-password', user.password)).resolves.toBe(true);
+	});
+
+	it('refuses passwords longer than bcrypt can read', async () => {
+		const tooLong = 'x'.repeat(73);
+		const { POST } = await import('./+server');
+
+		const response = await POST({
+			request: createRequest({ password: tooLong, confirmPassword: tooLong }),
+			url: new URL('https://sciledger.online/register')
+		} as Parameters<typeof POST>[0]);
+
+		expect(response.status).toBe(400);
+		expect((await response.json()).error).toMatch(/at most 72 bytes/i);
+		expect(mocks.instances).toHaveLength(0);
 	});
 });

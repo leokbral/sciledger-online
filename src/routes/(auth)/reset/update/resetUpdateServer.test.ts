@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import bcrypt from 'bcryptjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { selectable } from '$lib/testing/selectableQuery';
 import { hashPasswordResetToken } from '$lib/server/auth/passwordReset';
@@ -35,7 +36,7 @@ vi.mock('mongoose', () => ({
 	}
 }));
 
-function hashPassword(password: string) {
+function legacyHash(password: string) {
 	return crypto.pbkdf2Sync(password, 'test-secret', 1000, 64, 'sha512').toString('hex');
 }
 
@@ -63,7 +64,7 @@ describe('password reset session revocation', () => {
 			_id: 'user-1',
 			email: 'user@example.com',
 			firstName: 'Ada',
-			password: hashPassword('old-password1'),
+			password: legacyHash('old-password1'),
 			save: mocks.save
 		});
 		mocks.save.mockResolvedValue(undefined);
@@ -125,7 +126,7 @@ describe('password reset session revocation', () => {
 			_id: 'user-1',
 			email: 'user@example.com',
 			firstName: 'Ada',
-			password: hashPassword('old-password1'),
+			password: legacyHash('old-password1'),
 			resetPasswordTokenHash: hashPasswordResetToken('a'.repeat(64)),
 			resetPasswordExpiresAt: new Date(Date.now() + 60 * 60 * 1000),
 			save: mocks.save
@@ -139,5 +140,61 @@ describe('password reset session revocation', () => {
 
 		expect(user.resetPasswordTokenHash).toBeUndefined();
 		expect(user.resetPasswordExpiresAt).toBeUndefined();
+	});
+
+	it('stores the new password as a bcrypt hash', async () => {
+		const user = {
+			id: 'user-1',
+			_id: 'user-1',
+			email: 'user@example.com',
+			password: legacyHash('old-password1'),
+			save: mocks.save
+		};
+		mocks.findOne.mockResolvedValue(user);
+		const { POST } = await import('./+server');
+
+		const response = await POST({
+			request: createResetRequest('new-password1')
+		} as Parameters<typeof POST>[0]);
+
+		expect(response.status).toBe(200);
+		expect(user.password).toMatch(/^\$2[aby]\$12\$/);
+		await expect(bcrypt.compare('new-password1', user.password)).resolves.toBe(true);
+	});
+
+	it.each([
+		['a legacy hash', () => legacyHash('same-password1')],
+		['a bcrypt hash', () => bcrypt.hash('same-password1', 4)]
+	])('refuses to reuse the current password stored as %s', async (_label, makeHash) => {
+		mocks.findOne.mockResolvedValue({
+			id: 'user-1',
+			_id: 'user-1',
+			email: 'user@example.com',
+			password: await makeHash(),
+			save: mocks.save
+		});
+		const { POST } = await import('./+server');
+
+		const response = await POST({
+			request: createResetRequest('same-password1')
+		} as Parameters<typeof POST>[0]);
+		const body = await response.json();
+
+		expect(response.status).toBe(400);
+		expect(body.error).toMatch(/different from your current password/i);
+		expect(mocks.save).not.toHaveBeenCalled();
+	});
+
+	it('refuses passwords longer than bcrypt can read', async () => {
+		const { POST } = await import('./+server');
+
+		const response = await POST({
+			request: createResetRequest(`Aa1${'x'.repeat(70)}`)
+		} as Parameters<typeof POST>[0]);
+		const body = await response.json();
+
+		expect(response.status).toBe(400);
+		expect(body.error).toMatch(/at most 72 bytes/i);
+		expect(mocks.findOne).not.toHaveBeenCalled();
 	});
 });

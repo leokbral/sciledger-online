@@ -1,10 +1,12 @@
 import crypto from 'crypto';
+import bcrypt from 'bcryptjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
 	startMongo: vi.fn(),
 	findOne: vi.fn(),
 	select: vi.fn(),
+	updateOne: vi.fn(),
 	respondWithSession: vi.fn()
 }));
 
@@ -18,14 +20,16 @@ vi.mock('$lib/db/mongooseConnection', () => ({
 
 vi.mock('$lib/db/models/User', async () => {
 	const { selectable } = await import('$lib/testing/selectableQuery');
-	return { default: { findOne: selectable(mocks.findOne, mocks.select) } };
+	return {
+		default: { findOne: selectable(mocks.findOne, mocks.select), updateOne: mocks.updateOne }
+	};
 });
 
 vi.mock('$lib/server/auth/authResponse', () => ({
 	respondWithSession: mocks.respondWithSession
 }));
 
-function hashPassword(password: string) {
+function legacyHash(password: string) {
 	return crypto.pbkdf2Sync(password, 'test-secret', 1000, 64, 'sha512').toString('hex');
 }
 
@@ -47,11 +51,12 @@ describe('login route persistent sessions', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		mocks.startMongo.mockResolvedValue(undefined);
+		mocks.updateOne.mockResolvedValue({ acknowledged: true });
 		mocks.findOne.mockResolvedValue({
 			id: 'user-1',
 			email: 'user@example.com',
 			emailVerified: true,
-			password: hashPassword('correct-password')
+			password: legacyHash('correct-password')
 		});
 		mocks.respondWithSession.mockResolvedValue(
 			new Response(JSON.stringify({ user: { id: 'user-1' } }))
@@ -108,7 +113,7 @@ describe('login route persistent sessions', () => {
 			email: 'user@example.com',
 			emailVerified: false,
 			verificationSource: 'register',
-			password: hashPassword('correct-password')
+			password: legacyHash('correct-password')
 		});
 		const { POST } = await import('./+server');
 		const request = createLoginRequest(false);
@@ -151,7 +156,7 @@ describe('login route persistent sessions', () => {
 			id: 'user-1',
 			email: 'user@example.com',
 			emailVerified: false,
-			password: hashPassword('correct-password')
+			password: legacyHash('correct-password')
 		});
 		const { POST } = await import('./+server');
 		const request = createLoginRequest(false);
@@ -160,5 +165,92 @@ describe('login route persistent sessions', () => {
 		await POST({ request, url } as Parameters<typeof POST>[0]);
 
 		expect(mocks.respondWithSession).toHaveBeenCalled();
+	});
+});
+
+describe('login route password hash upgrade', () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+		mocks.startMongo.mockResolvedValue(undefined);
+		mocks.updateOne.mockResolvedValue({ acknowledged: true });
+		mocks.respondWithSession.mockResolvedValue(
+			new Response(JSON.stringify({ user: { id: 'user-1' } }))
+		);
+	});
+
+	async function login(password = 'correct-password') {
+		const { POST } = await import('./+server');
+		const request = new Request('https://sciledger.online/login', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ login: 'user@example.com', password, rememberMe: false })
+		});
+		return POST({ request, url: new URL(request.url) } as Parameters<typeof POST>[0]);
+	}
+
+	it('replaces a legacy PBKDF2 hash with bcrypt after a successful login', async () => {
+		mocks.findOne.mockResolvedValue({
+			_id: 'mongo-id-1',
+			id: 'user-1',
+			email: 'user@example.com',
+			emailVerified: true,
+			password: legacyHash('correct-password')
+		});
+
+		await login();
+
+		expect(mocks.respondWithSession).toHaveBeenCalled();
+		expect(mocks.updateOne).toHaveBeenCalledTimes(1);
+		const [filter, update] = mocks.updateOne.mock.calls[0];
+		expect(filter).toEqual({ _id: 'mongo-id-1' });
+		const upgraded = update.$set.password as string;
+		expect(upgraded).toMatch(/^\$2[aby]\$12\$/);
+		await expect(bcrypt.compare('correct-password', upgraded)).resolves.toBe(true);
+	});
+
+	it('does not touch a bcrypt hash that is already current', async () => {
+		mocks.findOne.mockResolvedValue({
+			id: 'user-1',
+			email: 'user@example.com',
+			emailVerified: true,
+			password: await bcrypt.hash('correct-password', 12)
+		});
+
+		await login();
+
+		expect(mocks.respondWithSession).toHaveBeenCalled();
+		expect(mocks.updateOne).not.toHaveBeenCalled();
+	});
+
+	it('does not upgrade or sign in when the password is wrong', async () => {
+		mocks.findOne.mockResolvedValue({
+			id: 'user-1',
+			email: 'user@example.com',
+			emailVerified: true,
+			password: legacyHash('correct-password')
+		});
+
+		const response = await login('wrong-password');
+
+		expect(response.status).toBe(401);
+		expect(mocks.updateOne).not.toHaveBeenCalled();
+		expect(mocks.respondWithSession).not.toHaveBeenCalled();
+	});
+
+	it('still signs the user in when saving the upgraded hash fails', async () => {
+		mocks.findOne.mockResolvedValue({
+			id: 'user-1',
+			email: 'user@example.com',
+			emailVerified: true,
+			password: legacyHash('correct-password')
+		});
+		mocks.updateOne.mockRejectedValue(new Error('database unavailable'));
+		const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		await login();
+
+		expect(mocks.updateOne).toHaveBeenCalledWith({ id: 'user-1' }, expect.anything());
+		expect(mocks.respondWithSession).toHaveBeenCalled();
+		consoleError.mockRestore();
 	});
 });
