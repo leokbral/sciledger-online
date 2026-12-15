@@ -394,7 +394,9 @@
 				<div class="flex flex-col items-center justify-center gap-2 px-6 py-16 text-center">
 					<Icon icon="mdi:account-search-outline" class="size-9 text-surface-300" />
 					<p class="text-sm font-medium text-surface-600 dark:text-surface-300">No members found</p>
-					<p class="text-xs text-surface-400">Try a different search or filter.</p>
+					<p class="text-xs text-surface-500 dark:text-surface-400">
+						Try a different search or filter.
+					</p>
 				</div>
 			{/if}
 		</div>

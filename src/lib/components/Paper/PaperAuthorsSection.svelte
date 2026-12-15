@@ -193,7 +193,7 @@
 
 							{#if snapshot.orcid}
 								<a
-									class="mt-1 inline-flex break-all text-[11px] font-medium text-primary-600 hover:text-primary-700 hover:underline dark:hover:text-primary-300"
+									class="mt-1 inline-flex break-all text-[11px] font-medium text-primary-600 hover:text-primary-700 hover:underline dark:hover:text-primary-300 dark:text-primary-400"
 									href={`https://orcid.org/${snapshot.orcid}`}
 									target="_blank"
 									rel="noopener"

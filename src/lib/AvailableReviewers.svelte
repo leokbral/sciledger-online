@@ -45,7 +45,10 @@
 						<div class="flex text-xl font-bold">
 							{reviewer.firstName}
 							{reviewer.lastName}
-							<Icon class="text-primary-500 size-6" icon="bitcoin-icons:verify-filled" />
+							<Icon
+								class="text-primary-500 size-6 dark:text-primary-400"
+								icon="bitcoin-icons:verify-filled"
+							/>
 						</div>
 						<div class="flex text-base font-semi-bold">{reviewer.username}</div>
 						<div class="text-lg mt-4">
@@ -58,7 +61,7 @@
 								<Icon class="size-5" icon="material-symbols-light:kid-star-outline-sharp" />
 								<div class="font-bold">Performance Reviews:</div>
 								<div class="mt-0 flex items-center">
-									<a href="#asd" class="text-primary-500">{reviewer.performanceReviews?.averageReviewDays}</a>
+									<a href="#asd" class="text-primary-500 dark:text-primary-400">{reviewer.performanceReviews?.averageReviewDays}</a>
 								</div>
 							</div>
 
@@ -88,7 +91,7 @@
 							<div class="flex gap-2 items-center">
 								<Icon class="size-6" icon="material-symbols-light:person-check-outline" />
 								<div class="font-bold">Recommendations:</div>
-								<div class="mt-0"><a href="#asd" class="text-primary-500">{reviewer.performanceReviews?.recommendations}</a></div>
+								<div class="mt-0"><a href="#asd" class="text-primary-500 dark:text-primary-400">{reviewer.performanceReviews?.recommendations}</a></div>
 							</div> -->
 						<!-- </div> -->
 					</div>

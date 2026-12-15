@@ -4,7 +4,12 @@
 
 <main class="max-w-4xl mx-auto px-4 py-8">
 	<nav class="mb-6">
-		<a href="/policies" class="text-primary-500 hover:text-primary-600"> ← Back to Policies </a>
+		<a
+			href="/policies"
+			class="text-primary-500 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-300"
+		>
+			← Back to Policies
+		</a>
 	</nav>
 
 	<article class="prose prose-lg max-w-none dark:prose-invert">
@@ -136,7 +141,8 @@
 				If you have concerns about the ethical conduct of research published on SciLedger, please
 				contact us at <a
 					href="mailto:ethics@sciledger.org"
-					class="text-primary-500 hover:text-primary-600">ethics@sciledger.org</a
+					class="text-primary-500 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-300"
+					>ethics@sciledger.org</a
 				>
 			</p>
 		</div>

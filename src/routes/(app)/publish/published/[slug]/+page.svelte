@@ -43,7 +43,7 @@
 					<span class="text-xs text-gray-600 ml-2 dark:text-surface-300">
 						<a
 							href={`/hub/view/${typeof paper.hubId === 'object' && paper.hubId !== null && '_id' in paper.hubId ? paper.hubId._id : paper.hubId}`}
-							class="text-primary-500 hover:text-primary-700 dark:hover:text-primary-300"
+							class="text-primary-500 hover:text-primary-700 dark:hover:text-primary-300 dark:text-primary-400"
 						>
 							{typeof paper.hubId === 'object' && paper.hubId !== null && 'title' in paper.hubId
 								? paper.hubId.title
@@ -59,7 +59,9 @@
 			</h2>
 			{#if paper.doi}
 				<div class="text-sm text-primary-700 font-medium mb-3 dark:text-primary-300">
-					<span class="uppercase text-xs tracking-wide text-primary-500 mr-2">DOI</span>
+					<span class="uppercase text-xs tracking-wide text-primary-500 mr-2 dark:text-primary-400"
+						>DOI</span
+					>
 					<a
 						class="hover:underline break-words"
 						href={`https://doi.org/${paper.doi}`}

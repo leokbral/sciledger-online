@@ -482,7 +482,10 @@
 									class="p-4 bg-primary-50 dark:bg-primary-900/20 rounded-xl border border-primary-200 dark:border-primary-700"
 								>
 									<div class="flex items-start gap-3">
-										<Icon icon="mdi:information-outline" class="size-5 text-primary-600 mt-0.5" />
+										<Icon
+											icon="mdi:information-outline"
+											class="size-5 text-primary-600 mt-0.5 dark:text-primary-400"
+										/>
 										<p class="text-primary-900 dark:text-primary-100">
 											The platform automatically extracts structure from the document. Correct
 											formatting is required.

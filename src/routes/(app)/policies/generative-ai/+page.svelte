@@ -4,7 +4,12 @@
 
 <main class="max-w-4xl mx-auto px-4 py-8">
 	<nav class="mb-6">
-		<a href="/policies" class="text-primary-500 hover:text-primary-600"> ← Back to Policies </a>
+		<a
+			href="/policies"
+			class="text-primary-500 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-300"
+		>
+			← Back to Policies
+		</a>
 	</nav>
 
 	<article class="prose prose-lg max-w-none dark:prose-invert">
@@ -158,7 +163,9 @@
 			<h3 class="font-semibold text-gray-900 mb-2 dark:text-surface-50">Questions?</h3>
 			<p class="text-gray-700 dark:text-surface-200">
 				If you have questions about using AI tools in your research or manuscript, please contact us
-				at <a href="mailto:sciledger@imd.ufrn.br" class="text-primary-500 hover:text-primary-600"
+				at <a
+					href="mailto:sciledger@imd.ufrn.br"
+					class="text-primary-500 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-300"
 					>sciledger@imd.ufrn.br</a
 				>
 			</p>

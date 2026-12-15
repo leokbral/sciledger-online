@@ -930,9 +930,9 @@
 									/>
 								{:else}
 									<div
-										class="w-9 h-9 rounded-full bg-gray-300 flex items-center justify-center dark:bg-surface-700"
+										class="w-9 h-9 rounded-full bg-gray-300 flex items-center justify-center dark:bg-surface-800"
 									>
-										<span class="text-xs font-bold text-gray-600 dark:text-surface-300">
+										<span class="text-xs font-bold text-gray-600 dark:text-surface-200">
 											{getInitials(authorItem.firstName, authorItem.lastName)}
 										</span>
 									</div>
@@ -1087,7 +1087,7 @@
 			<div class="flex border-b border-surface-300 mb-6 dark:border-surface-600">
 				<button
 					class="px-4 py-2 flex items-center gap-2 transition-colors {inviteTab === 'hub'
-						? 'border-b-2 border-primary-500 text-primary-500 font-semibold'
+						? 'border-b-2 border-primary-500 text-primary-500 font-semibold dark:text-primary-400'
 						: 'text-surface-600 hover:text-surface-900 dark:text-surface-300 dark:hover:text-surface-50'}"
 					onclick={() => (inviteTab = 'hub')}
 				>
@@ -1096,7 +1096,7 @@
 				</button>
 				<button
 					class="px-4 py-2 flex items-center gap-2 transition-colors {inviteTab === 'email'
-						? 'border-b-2 border-primary-500 text-primary-500 font-semibold'
+						? 'border-b-2 border-primary-500 text-primary-500 font-semibold dark:text-primary-400'
 						: 'text-surface-600 hover:text-surface-900 dark:text-surface-300 dark:hover:text-surface-50'}"
 					onclick={() => (inviteTab = 'email')}
 				>
@@ -1198,7 +1198,7 @@
 										</div>
 										<input
 											type="checkbox"
-											class="form-checkbox h-5 w-5 text-primary-600"
+											class="form-checkbox h-5 w-5 text-primary-600 dark:text-primary-400"
 											checked={selectedReviewers.includes(rev._id || rev.id)}
 											onchange={() => toggleReviewer(rev._id || rev.id)}
 										/>
@@ -1228,7 +1228,10 @@
 						class="bg-primary-50 border-l-4 border-primary-500 p-4 rounded dark:bg-primary-950/40"
 					>
 						<div class="flex items-start gap-3">
-							<Icon icon="mdi:information" class="size-6 text-primary-500 flex-shrink-0 mt-0.5" />
+							<Icon
+								icon="mdi:information"
+								class="size-6 text-primary-500 flex-shrink-0 mt-0.5 dark:text-primary-400"
+							/>
 							<div>
 								<p class="font-semibold text-primary-900 mb-1 dark:text-primary-100">
 									Invite a Reviewer by Email

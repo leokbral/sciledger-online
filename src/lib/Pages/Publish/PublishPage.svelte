@@ -50,7 +50,7 @@
 					<a
 						href="/paper-template.docx"
 						download="SciLedger_Paper_Template.docx"
-						class="btn preset-outlined-primary-500 text-primary-500 border-2 flex items-center gap-2 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors text-sm px-4 py-2 whitespace-nowrap"
+						class="btn preset-outlined-primary-500 text-primary-500 border-2 flex items-center gap-2 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors text-sm px-4 py-2 whitespace-nowrap dark:text-primary-400"
 					>
 						<Icon icon="mdi:download" style="font-size: 1.25rem;" />
 						<span>Download Paper Template</span>

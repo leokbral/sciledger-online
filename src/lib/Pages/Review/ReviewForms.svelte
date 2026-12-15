@@ -1003,7 +1003,7 @@
 											rows="4"
 											class="w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 {hasSubmittedInCurrentRound
 												? 'bg-gray-100 cursor-not-allowed dark:bg-surface-800'
-												: ''}"
+												: ''} dark:border-surface-600"
 											placeholder="Describe the strengths of the article..."
 										></textarea>
 									</div>
@@ -1025,7 +1025,7 @@
 											rows="4"
 											class="w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 {hasSubmittedInCurrentRound
 												? 'bg-gray-100 cursor-not-allowed dark:bg-surface-800'
-												: ''}"
+												: ''} dark:border-surface-600"
 											placeholder="Describe the corrections and suggestions for improvement..."
 										></textarea>
 									</div>
@@ -1207,7 +1207,7 @@
 										<label
 											class="flex items-center space-x-3 {hasSubmittedInCurrentRound
 												? 'cursor-not-allowed opacity-60'
-												: 'cursor-pointer hover:bg-gray-50 dark:hover:bg-surface-900'} p-3 border border-gray-200 rounded-lg"
+												: 'cursor-pointer hover:bg-gray-50 dark:hover:bg-surface-900'} p-3 border border-gray-200 rounded-lg dark:border-surface-700"
 										>
 											<input
 												type="radio"
@@ -1221,7 +1221,7 @@
 										<label
 											class="flex items-center space-x-3 {hasSubmittedInCurrentRound
 												? 'cursor-not-allowed opacity-60'
-												: 'cursor-pointer hover:bg-gray-50 dark:hover:bg-surface-900'} p-3 border border-gray-200 rounded-lg"
+												: 'cursor-pointer hover:bg-gray-50 dark:hover:bg-surface-900'} p-3 border border-gray-200 rounded-lg dark:border-surface-700"
 										>
 											<input
 												type="radio"
@@ -1235,7 +1235,7 @@
 										<label
 											class="flex items-center space-x-3 {hasSubmittedInCurrentRound
 												? 'cursor-not-allowed opacity-60'
-												: 'cursor-pointer hover:bg-gray-50 dark:hover:bg-surface-900'} p-3 border border-gray-200 rounded-lg"
+												: 'cursor-pointer hover:bg-gray-50 dark:hover:bg-surface-900'} p-3 border border-gray-200 rounded-lg dark:border-surface-700"
 										>
 											<input
 												type="radio"
@@ -1249,7 +1249,7 @@
 										<label
 											class="flex items-center space-x-3 {hasSubmittedInCurrentRound
 												? 'cursor-not-allowed opacity-60'
-												: 'cursor-pointer hover:bg-gray-50 dark:hover:bg-surface-900'} p-3 border border-gray-200 rounded-lg"
+												: 'cursor-pointer hover:bg-gray-50 dark:hover:bg-surface-900'} p-3 border border-gray-200 rounded-lg dark:border-surface-700"
 										>
 											<input
 												type="radio"

@@ -4,7 +4,12 @@
 
 <main class="max-w-4xl mx-auto px-4 py-8">
 	<nav class="mb-6">
-		<a href="/policies" class="text-primary-500 hover:text-primary-600"> ← Back to Policies </a>
+		<a
+			href="/policies"
+			class="text-primary-500 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-300"
+		>
+			← Back to Policies
+		</a>
 	</nav>
 
 	<article class="prose prose-lg max-w-none dark:prose-invert">
@@ -20,7 +25,7 @@
 				covered by the
 				<a
 					href="/policies/publication-withdrawal"
-					class="text-primary-600 hover:text-primary-700 font-semibold dark:hover:text-primary-300"
+					class="text-primary-600 hover:text-primary-700 font-semibold dark:hover:text-primary-300 dark:text-primary-400"
 					>Publication Withdrawal Policy</a
 				>, and it does not cover an article that is already published.
 			</p>
@@ -51,7 +56,7 @@
 					progress. Contact
 					<a
 						href="/help/support"
-						class="text-primary-600 hover:text-primary-700 font-semibold dark:hover:text-primary-300"
+						class="text-primary-600 hover:text-primary-700 font-semibold dark:hover:text-primary-300 dark:text-primary-400"
 						>Support</a
 					>
 					and the editorial team will confirm how the request is processed.
@@ -68,7 +73,7 @@
 				<li>
 					Request the withdrawal, or contact <a
 						href="/help/support"
-						class="text-primary-600 hover:text-primary-700 font-semibold dark:hover:text-primary-300"
+						class="text-primary-600 hover:text-primary-700 font-semibold dark:hover:text-primary-300 dark:text-primary-400"
 						>Support</a
 					> if the option is not available at the manuscript's current state.
 				</li>
@@ -354,7 +359,7 @@
 				<li>
 					A manuscript that has completed the editorial process and been accepted, covered by the <a
 						href="/policies/publication-withdrawal"
-						class="text-primary-600 hover:text-primary-700 font-semibold dark:hover:text-primary-300"
+						class="text-primary-600 hover:text-primary-700 font-semibold dark:hover:text-primary-300 dark:text-primary-400"
 						>Publication Withdrawal Policy</a
 					>.
 				</li>
@@ -372,7 +377,7 @@
 				manuscript, check its current state in your workspace or contact
 				<a
 					href="/help/support"
-					class="text-primary-600 hover:text-primary-700 font-semibold dark:hover:text-primary-300"
+					class="text-primary-600 hover:text-primary-700 font-semibold dark:hover:text-primary-300 dark:text-primary-400"
 					>Support</a
 				>
 				before requesting anything.

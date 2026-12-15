@@ -354,7 +354,7 @@
 			</a>
 
 			<div class="flex items-center justify-between mt-6">
-				<a href="/login" class="text-sm text-primary-600 hover:underline"
+				<a href="/login" class="text-sm text-primary-600 hover:underline dark:text-primary-400"
 					>Already have an account?</a
 				>
 				<button

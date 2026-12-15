@@ -59,7 +59,7 @@
 				<h2 class="text-2xl font-semibold text-gray-800 mb-3 dark:text-surface-100">
 					<a
 						href={`/review/published/${paper.id}`}
-						class="hover:text-primary-600 transition-colors"
+						class="hover:text-primary-600 transition-colors dark:hover:text-primary-300"
 					>
 						<SafeHtml html={paper.title} mode="inline" />
 					</a>
@@ -82,7 +82,7 @@
 					{/if}
 					<div class="flex items-center">
 						<a
-							class="text-primary-500 text-sm hover:text-primary-700 dark:hover:text-primary-300"
+							class="text-primary-500 text-sm hover:text-primary-700 dark:hover:text-primary-300 dark:text-primary-400"
 							href="/profile/{paper.mainAuthor?.username}"
 						>
 							{paper.mainAuthor.firstName}
@@ -107,7 +107,7 @@
 								/>
 							{/if}
 							<a
-								class="text-primary-500 text-sm hover:text-primary-700 dark:hover:text-primary-300"
+								class="text-primary-500 text-sm hover:text-primary-700 dark:hover:text-primary-300 dark:text-primary-400"
 								href="/profile/{ca.username}"
 							>
 								{ca.firstName}
@@ -167,7 +167,7 @@
 				<div class="mt-4">
 					<a
 						href={`/review/published/${paper.id}`}
-						class="inline-flex items-center text-primary-600 hover:text-primary-800 text-sm font-medium dark:hover:text-primary-200"
+						class="inline-flex items-center text-primary-600 hover:text-primary-800 text-sm font-medium dark:hover:text-primary-200 dark:text-primary-400"
 					>
 						Read full paper
 						<svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">

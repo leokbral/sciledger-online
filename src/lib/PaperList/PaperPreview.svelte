@@ -143,22 +143,22 @@
 						/>
 					{:else if paper.mainAuthor?.firstName && paper.mainAuthor?.lastName}
 						<div
-							class="w-9 h-9 flex items-center justify-center bg-gray-300 text-white rounded-full dark:bg-surface-700"
+							class="w-9 h-9 flex items-center justify-center bg-gray-300 text-white rounded-full dark:bg-surface-800"
 						>
-							<span class="text-xs font-bold text-gray-600 dark:text-surface-300">
+							<span class="text-xs font-bold text-gray-600 dark:text-surface-200">
 								{getInitials(paper.mainAuthor.firstName, paper.mainAuthor.lastName)}</span
 							>
 						</div>
 					{:else}
 						<div
-							class="w-9 h-9 flex items-center justify-center bg-gray-300 text-white rounded-full dark:bg-surface-700"
+							class="w-9 h-9 flex items-center justify-center bg-gray-300 text-white rounded-full dark:bg-surface-800"
 						>
-							<span class="text-sm font-bold">N/A</span>
+							<span class="text-sm font-bold text-gray-600 dark:text-surface-200">N/A</span>
 						</div>
 					{/if}
 					<div class="flex items-center">
 						<a
-							class="text-primary-500 whitespace-nowrap"
+							class="text-primary-500 whitespace-nowrap dark:text-primary-400"
 							href="/profile/{paper.mainAuthor?.username}"
 						>
 							{paper.mainAuthor.firstName}
@@ -177,21 +177,24 @@
 								/>
 							{:else if ca.firstName && ca.lastName}
 								<div
-									class="w-9 h-9 flex items-center justify-center bg-gray-300 text-white rounded-full dark:bg-surface-700"
+									class="w-9 h-9 flex items-center justify-center bg-gray-300 text-white rounded-full dark:bg-surface-800"
 								>
-									<span class="text-xs font-bold text-gray-600 dark:text-surface-300">
+									<span class="text-xs font-bold text-gray-600 dark:text-surface-200">
 										{getInitials(ca.firstName, ca.lastName)}
 									</span>
 								</div>
 							{:else}
 								<div
-									class="w-9 h-9 flex items-center justify-center bg-gray-300 text-white rounded-full dark:bg-surface-700"
+									class="w-9 h-9 flex items-center justify-center bg-gray-300 text-white rounded-full dark:bg-surface-800"
 								>
-									<span class="text-sm font-bold">N/A</span>
+									<span class="text-sm font-bold text-gray-600 dark:text-surface-200">N/A</span>
 								</div>
 							{/if}
 							<div class="flex items-center">
-								<a class="text-primary-500 whitespace-nowrap" href="/profile/{ca.username}">
+								<a
+									class="text-primary-500 whitespace-nowrap dark:text-primary-400"
+									href="/profile/{ca.username}"
+								>
 									{ca.firstName}
 									{ca.lastName}
 								</a>
@@ -261,7 +264,7 @@
 		{/if}
 		<div class="tag-list flex gap-1">
 			{#each paper.keywords as tag}
-				<span class="badge preset-outlined-primary-500 text-primary-500"
+				<span class="badge preset-outlined-primary-500 text-primary-500 dark:text-primary-400"
 					><a href="/?tag={tag}">{tag}</a></span
 				>
 			{/each}

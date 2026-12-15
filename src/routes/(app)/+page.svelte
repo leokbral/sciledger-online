@@ -216,7 +216,9 @@
 	<div class="container page max-w-[900px] p-4 m-auto">
 		<div class="row">
 			<div class="col-md-9 w-full">
-				<h4 class="h4 px-1 text-primary-500 font font-semibold">Published Articles</h4>
+				<h4 class="h4 px-1 text-primary-500 font font-semibold dark:text-primary-400">
+					Published Articles
+				</h4>
 				<hr class="mt-2 mb-4 border-t-2!" />
 				<PaperList {papers} />
 			</div>
