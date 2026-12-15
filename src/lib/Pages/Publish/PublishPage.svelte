@@ -31,8 +31,12 @@
 
 	<Tabs value={tabSet} onValueChange={(e) => (tabSet = e.value)}>
 		{#snippet list()}
-			<!-- Scrolls horizontally on narrow screens instead of widening the page -->
-			<div class="flex w-full min-w-0 overflow-x-auto sm:justify-center">
+			<!-- Scrolls horizontally on narrow screens instead of widening the page. Each tab is
+			     shifted 1px down so the active underline covers the list border: pb-px keeps that
+			     pixel inside the box (no vertical scrollbar) and -mb-px gives the space back. -->
+			<div
+				class="-mb-px flex w-full min-w-0 overflow-x-auto overflow-y-hidden pb-px sm:justify-center"
+			>
 				{#each tabs as tab, value}
 					<Tabs.Control value="tab{value}">
 						<div class="flex justify-center">
