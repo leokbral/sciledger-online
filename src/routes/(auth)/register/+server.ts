@@ -3,8 +3,8 @@ import { json } from '@sveltejs/kit';
 import * as crypto from 'crypto';
 import Users from '$lib/db/models/User';
 import { start_mongo } from '$lib/db/mongooseConnection';
-import { AUTH_CONFIG_SECRET } from '$env/static/private';
 import { normalizeEmail } from '$lib/server/auth/normalizeEmail';
+import { MAX_PASSWORD_BYTES, fitsBcrypt, hashPassword } from '$lib/server/auth/password';
 import { findValidEmailReviewerInvitation } from '$lib/server/auth/emailReviewerInvitation';
 import {
 	generateEmailVerificationToken,
@@ -54,7 +54,14 @@ export const POST: RequestHandler = async ({ request, url }) => {
 			return json({ error: 'Terms and Privacy Policy acceptance is required.' }, { status: 400 });
 		}
 
-		// Verifica se as senhas coincidem
+		// bcrypt ignores anything past 72 bytes, so longer passwords are refused outright.
+		if (typeof password !== 'string' || !fitsBcrypt(password)) {
+			return json(
+				{ error: `Password must be at most ${MAX_PASSWORD_BYTES} bytes long.` },
+				{ status: 400 }
+			);
+		}
+
 		if (password !== confirmPassword) {
 			return json({ error: 'Passwords do not match.' }, { status: 400 });
 		}
@@ -79,9 +86,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
 			return json({ error: 'This username is already taken.' }, { status: 409 });
 		}
 
-		// Cria um hash para a senha usando o crypto
-		const salt = AUTH_CONFIG_SECRET; //crypto.randomBytes(32).toString('hex');
-		const hashedPassword = crypto.pbkdf2Sync(password, salt, 1000, 64, 'sha512').toString('hex');
+		const hashedPassword = await hashPassword(password);
 
 		const id = crypto.randomUUID();
 

@@ -2,10 +2,14 @@ import { json } from '@sveltejs/kit';
 import { start_mongo } from '$lib/db/mongooseConnection';
 import mongoose from 'mongoose';
 import { UserSchema } from '$lib/db/schemas/UserSchema.js';
-import * as crypto from 'crypto';
-import { AUTH_CONFIG_SECRET } from '$env/static/private';
 import { revokeAllUserSessions } from '$lib/server/auth/SessionService';
 import { hashPasswordResetToken } from '$lib/server/auth/passwordReset';
+import {
+	MAX_PASSWORD_BYTES,
+	fitsBcrypt,
+	hashPassword,
+	verifyPassword
+} from '$lib/server/auth/password';
 import type { RequestHandler } from './$types';
 
 const User = mongoose.models.User || mongoose.model('User', UserSchema);
@@ -16,7 +20,7 @@ export const POST: RequestHandler = async ({ request }) => {
 
 		const { token, newPassword } = await request.json();
 
-		if (!token || !newPassword) {
+		if (!token || typeof newPassword !== 'string' || !newPassword) {
 			return json({ error: 'Token and new password are required' }, { status: 400 });
 		}
 
@@ -31,8 +35,12 @@ export const POST: RequestHandler = async ({ request }) => {
 			return json({ error: 'Password must be at least 6 characters long' }, { status: 400 });
 		}
 
-		if (newPassword.length > 128) {
-			return json({ error: 'Password must be less than 128 characters' }, { status: 400 });
+		// bcrypt ignores anything past 72 bytes, so longer passwords are refused outright.
+		if (!fitsBcrypt(newPassword)) {
+			return json(
+				{ error: `Password must be at most ${MAX_PASSWORD_BYTES} bytes long` },
+				{ status: 400 }
+			);
 		}
 
 		// Verificar se a senha contém pelo menos uma letra e um número
@@ -55,13 +63,9 @@ export const POST: RequestHandler = async ({ request }) => {
 			return json({ error: 'Invalid or expired token' }, { status: 400 });
 		}
 
-		// Verificar se a nova senha é diferente da atual
-		const salt = AUTH_CONFIG_SECRET;
-		const newHashedPassword = crypto
-			.pbkdf2Sync(newPassword, salt, 1000, 64, 'sha512')
-			.toString('hex');
-
-		if (user.password === newHashedPassword) {
+		// The new password must differ from the current one (bcrypt or legacy hash).
+		const reusesCurrentPassword = (await verifyPassword(newPassword, user.password)).valid;
+		if (reusesCurrentPassword) {
 			return json(
 				{
 					error: 'New password must be different from your current password'
@@ -71,7 +75,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 
 		// Atualizar senha e limpar tokens de reset
-		user.password = newHashedPassword;
+		user.password = await hashPassword(newPassword);
 		user.resetPasswordTokenHash = undefined;
 		user.resetPasswordExpiresAt = undefined;
 		user.updatedAt = new Date().toISOString();

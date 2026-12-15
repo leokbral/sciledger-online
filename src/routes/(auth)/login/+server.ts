@@ -1,13 +1,12 @@
 import type { RequestHandler } from './$types';
-import crypto from 'crypto';
 import { json } from '@sveltejs/kit';
-import { AUTH_CONFIG_SECRET } from '$env/static/private';
 import { start_mongo } from '$lib/db/mongooseConnection';
 import Users from '$lib/db/models/User';
 import { respondWithSession } from '$lib/server/auth/authResponse';
 import { normalizeEmail } from '$lib/server/auth/normalizeEmail';
 import { clearAuthReturnTo } from '$lib/server/auth/returnTo';
 import { isSecureRequest } from '$lib/server/auth/sessionCookie';
+import { hashPassword, verifyPassword } from '$lib/server/auth/password';
 
 export const POST: RequestHandler = async ({ request, url }) => {
 	try {
@@ -36,11 +35,21 @@ export const POST: RequestHandler = async ({ request, url }) => {
 			return json({ errors: 'Invalid credentials.', status: 401 }, { status: 401 });
 		}
 
-		// Verifica a senha
-		const salt = AUTH_CONFIG_SECRET;
-		const hashedPassword = crypto.pbkdf2Sync(password, salt, 1000, 64, 'sha512').toString('hex');
-		if (hashedPassword !== user.password) {
+		const verification = await verifyPassword(String(password), user.password);
+		if (!verification.valid) {
 			return json({ errors: 'Invalid credentials.', status: 401 }, { status: 401 });
+		}
+
+		// Replace legacy PBKDF2 hashes (or weaker bcrypt costs) now that we know the password.
+		if (verification.needsRehash) {
+			try {
+				const upgradedHash = await hashPassword(String(password));
+				const filter = user._id ? { _id: user._id } : { id: user.id };
+				await Users.updateOne(filter, { $set: { password: upgradedHash } });
+			} catch (upgradeError) {
+				// The user is authenticated either way; the upgrade is retried on the next login.
+				console.error('Password hash upgrade failed:', upgradeError);
+			}
 		}
 
 		// Usuário autenticado com sucesso
