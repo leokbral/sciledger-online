@@ -108,7 +108,7 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 		if (!mainAuthor || !title || !abstract || !keywords || !pdfUrl || !submittedBy) {
 			return json(
 				{
-					error: `Todos os campos sao obrigatorios. ${mainAuthor}, ${title}, ${abstract}, ${keywords}, ${pdfUrl}, ${submittedBy}`
+					error: `All fields are required. ${mainAuthor}, ${title}, ${abstract}, ${keywords}, ${pdfUrl}, ${submittedBy}`
 				},
 				{ status: 400 }
 			);
@@ -288,7 +288,7 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 
 		return json({ paper: { id: newPaper.id } }, { status: 201 });
 	} catch (error) {
-		console.error('Erro ao registrar paper:', error);
-		return json({ error: 'Erro interno do servidor.' }, { status: 500 });
+		console.error('Error registering paper:', error);
+		return json({ error: 'Internal server error.' }, { status: 500 });
 	}
 };

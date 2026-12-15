@@ -81,7 +81,7 @@
 	function workSummary(work: any): { title: string; url: string | null } {
 		const summary = work['work-summary']?.[0];
 		return {
-			title: String(summary?.title?.title?.value ?? 'Sem título'),
+			title: String(summary?.title?.title?.value ?? 'Untitled'),
 			url: safeHttpUrl(summary?.url?.value)
 		};
 	}

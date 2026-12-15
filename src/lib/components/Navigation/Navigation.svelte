@@ -17,7 +17,7 @@
 					class:!preset-filled-primary-500={lastPathitem === item.name}
 					class="w-56 px-8 py-3 m-1 text-xl chip rounded-lg font-Nunito font-bold uppercase card-hover preset-tonal-primary border border-primary-500"
 					href="./{item.name}"
-					>{item.name === 'configuracoes' ? 'configurações' : item.name}
+					>{item.name === 'configuracoes' ? 'settings' : item.name}
 				</a>
 			</li>
 		{/each}

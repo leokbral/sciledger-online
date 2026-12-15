@@ -178,7 +178,7 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 		try {
 			downloadFilename = await resolveDownloadFilename(id, originalFilename);
 		} catch (filenameError) {
-			console.error('Erro ao montar nome padronizado do PDF:', filenameError);
+			console.error('Error building the standardized PDF filename:', filenameError);
 		}
 
 		const safeFilename = sanitizeHeaderFilename(downloadFilename);
@@ -193,7 +193,7 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 			}
 		});
 	} catch (error) {
-		console.error('Erro ao recuperar o arquivo:', error);
-		return new Response('Erro ao recuperar o arquivo', { status: 500 });
+		console.error('Error retrieving the file:', error);
+		return new Response('Failed to retrieve the file', { status: 500 });
 	}
 };

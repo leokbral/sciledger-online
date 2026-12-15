@@ -119,6 +119,6 @@ describe('POST /complete-profile', () => {
 		const body = await response.json();
 
 		expect(response.status).toBe(400);
-		expect(body.message).toMatch(/nome e sobrenome/i);
+		expect(body.message).toMatch(/first and last name/i);
 	});
 });

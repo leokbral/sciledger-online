@@ -38,7 +38,7 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 			};
 		}
 	} catch (error) {
-		console.error('Erro ao sincronizar usuário do banco no layout:', error);
+		console.error('Error syncing user from the database in layout:', error);
 	}
 
 	let notifications: Notification[] = [];
@@ -83,7 +83,7 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 			})
 		);
 	} catch (error) {
-		console.error('Erro ao buscar notificações:', error);
+		console.error('Error fetching notifications:', error);
 	}
 
 	try {
@@ -93,7 +93,7 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 		isReviewer = await hasReviewerCapability(user);
 		superAdmin = await isSuperAdmin(user);
 	} catch (error) {
-		console.error('Erro ao resolver permissao RBAC:', error);
+		console.error('Error resolving RBAC permission:', error);
 	}
 
 	return {

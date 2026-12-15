@@ -29,7 +29,7 @@ export async function load({ locals, params }) {
 			.lean()
 			.exec();
 
-		if (!paperRaw) throw error(404, 'Paper não encontrado');
+		if (!paperRaw) throw error(404, 'Paper not found');
 
 		// Verificar permissões: revisor do hub ou dono do hub
 		let isHubReviewer = false;

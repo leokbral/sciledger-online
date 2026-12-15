@@ -47,7 +47,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
 			!password ||
 			!confirmPassword
 		) {
-			return json({ error: 'Todos os campos são obrigatórios.' }, { status: 400 });
+			return json({ error: 'All fields are required.' }, { status: 400 });
 		}
 
 		if (termsAccepted !== true || privacyAccepted !== true) {
@@ -56,7 +56,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
 
 		// Verifica se as senhas coincidem
 		if (password !== confirmPassword) {
-			return json({ error: 'As senhas não coincidem.' }, { status: 400 });
+			return json({ error: 'Passwords do not match.' }, { status: 400 });
 		}
 
 		const normalizedEmail = normalizeEmail(email);
@@ -64,19 +64,19 @@ export const POST: RequestHandler = async ({ request, url }) => {
 		// Verifica se o usuário já existe
 		const existingUser = await Users.findOne({ email: normalizedEmail });
 		if (existingUser) {
-			return json({ error: 'Usuário já cadastrado.' }, { status: 409 });
+			return json({ error: 'A user with this email already exists.' }, { status: 409 });
 		}
 
 		// Validação do handle: deve ser único, sem espaços e começar com "@"
 		const usernamePattern = /^@[A-Za-z0-9_]{3,}$/;
 		if (!usernamePattern.test(username)) {
-			return json({ error: 'Username inválido. Não conter espaços.' }, { status: 400 });
+			return json({ error: 'Invalid username. It must not contain spaces.' }, { status: 400 });
 		}
 
 		// Verifica se o usuário já existe
 		const existingUsername = await Users.findOne({ username });
 		if (existingUsername) {
-			return json({ error: 'Username já cadastrado.' }, { status: 409 });
+			return json({ error: 'This username is already taken.' }, { status: 409 });
 		}
 
 		// Cria um hash para a senha usando o crypto
@@ -141,7 +141,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
 					verificationUrl: getEmailVerificationUrl(url.origin, emailVerificationToken)
 				});
 			} catch (error) {
-				console.error('Falha ao enviar email de verificação:', error);
+				console.error('Failed to send verification email:', error);
 				newUser.emailVerificationLastSentAt = undefined;
 				await newUser.save();
 				return json(
@@ -172,7 +172,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
 			{ status: 201 }
 		);
 	} catch (error) {
-		console.error('Erro ao registrar usuário:', error);
-		return json({ error: 'Erro interno do servidor.' }, { status: 500 });
+		console.error('Error registering user:', error);
+		return json({ error: 'Internal server error.' }, { status: 500 });
 	}
 };

@@ -27,7 +27,7 @@ export class EditorialTransitionError extends Error {
 
 export class EditorialConflictError extends EditorialTransitionError {
 	constructor(currentStatus?: string) {
-		super('O artigo foi alterado por outro usuario.', 409, 'status_conflict');
+		super('This paper was changed by another user.', 409, 'status_conflict');
 		this.currentStatus = currentStatus;
 	}
 }

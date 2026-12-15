@@ -26,10 +26,10 @@
 		if (response.user) {
 			goto('/');
 		} else {
-			formWarning = 'Credênciais não encontradas!';
+			formWarning = 'Credentials not found.';
 		}
 		if (password != newPassword) {
-			formWarning = 'as senhas são diferentes';
+			formWarning = 'Passwords do not match.';
 		}
 	}
 </script>
@@ -50,7 +50,7 @@
 					class="input-fields"
 					type="text"
 					required
-					placeholder="Código de Verificação"
+					placeholder="Verification code"
 					bind:value={verificationCode}
 				/>
 			</fieldset>
@@ -59,7 +59,7 @@
 					class="input-fields"
 					type="password"
 					required
-					placeholder="Senha nova"
+					placeholder="New password"
 					bind:value={password}
 				/>
 			</fieldset>
@@ -68,7 +68,7 @@
 					class="input-fields"
 					type="password"
 					required
-					placeholder="Confirmar senha nova"
+					placeholder="Confirm new password"
 					bind:value={newPassword}
 				/>
 			</fieldset>
@@ -79,7 +79,7 @@
 			{/if}
 		</div>
 		{#if processing}
-			<span style="color: var(--washed-purple);">Processando...</span>
+			<span style="color: var(--washed-purple);">Processing...</span>
 		{/if}
 		<div class="form-bottom">
 			<!-- <a class="formLink" href="/register">Criar conta</a>
@@ -88,7 +88,7 @@
 				<span style="color: #7e0cf5;font-weight: bold;">Go! </span>
 				<img
 					src="https://raw.githubusercontent.com/AulaZero/icons/main/icons/loginarrow.svg"
-					alt="Entrar"
+					alt="Submit"
 					width="20"
 					height="20"
 				/>

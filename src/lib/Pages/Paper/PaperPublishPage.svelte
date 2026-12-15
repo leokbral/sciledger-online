@@ -2413,7 +2413,7 @@
 						options={authorCatalogue}
 						denylist={inputAuthorList}
 						emptyState="Author not found."
-						regionEmpty="Não sei o que faz!!!!"
+						regionEmpty="px-3 py-2 text-sm text-surface-500 dark:text-surface-300"
 						onSelect={(option) => {
 							inputAuthorList = [...inputAuthorList, option.username];
 							syncAuthorAffiliationsForUsernames(inputAuthorList);

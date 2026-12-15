@@ -37,7 +37,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			!pdfUrl ||
 			!submittedBy
 		) {
-			return json({ error: 'Todos os campos são obrigatórios.' }, { status: 400 });
+			return json({ error: 'All fields are required.' }, { status: 400 });
 		}
 
 		const _coAuthors = coAuthors.map((a: User) => a.id);
@@ -70,7 +70,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 		return json({ paper }, { status: 201 });
 	} catch (error) {
-		console.error('Erro ao registrar usuário:', error);
-		return json({ error: 'Erro interno do servidor.' }, { status: 500 });
+		console.error('Error saving correction review:', error);
+		return json({ error: 'Internal server error.' }, { status: 500 });
 	}
 };

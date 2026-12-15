@@ -24,7 +24,9 @@ describe('paper payment page', () => {
 
 	it('requires explicit payment policy acceptance before creating a PaymentIntent', () => {
 		expect(pageSource).toContain('acceptPaymentPolicy: paymentPolicyAccepted');
-		expect(pageSource).toContain('Li e aceito as regras de pagamento aplicaveis a este Paper.');
+		expect(pageSource).toContain(
+			'I have read and accept the payment rules that apply to this paper.'
+		);
 		expect(pageSource).toContain('!paymentPolicyAccepted');
 	});
 });

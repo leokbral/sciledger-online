@@ -78,7 +78,7 @@
 			{#if paper.paperPictures && paper.paperPictures.length > 0}
 				<img
 					src={`/api/images/${paper.paperPictures[0]}`}
-					alt="Imagem do artigo"
+					alt="Paper cover"
 					class="w-full h-full object-cover rounded-sm mb-4"
 				/>
 			{:else}

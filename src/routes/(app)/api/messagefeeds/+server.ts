@@ -19,9 +19,9 @@ export const POST: RequestHandler = async ({ request }) => {
 		if (!color) missingFields.push('color');
 
 		if (missingFields.length > 0) {
-			console.warn('Campos obrigatórios faltando:', missingFields);
+			console.warn('Missing required fields:', missingFields);
 			return json(
-				{ error: `Campos obrigatórios faltando: ${missingFields.join(', ')}` },
+				{ error: `Missing required fields: ${missingFields.join(', ')}` },
 				{ status: 400 }
 			);
 		}
@@ -64,7 +64,7 @@ export const POST: RequestHandler = async ({ request }) => {
 
 		return json({ newMessage }, { status: 201 });
 	} catch (error) {
-		console.error('Erro ao registrar mensagem:', error);
-		return json({ error: 'Erro interno do servidor.' }, { status: 500 });
+		console.error('Error saving message:', error);
+		return json({ error: 'Internal server error.' }, { status: 500 });
 	}
 };
