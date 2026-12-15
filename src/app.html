@@ -2,12 +2,29 @@
 <html lang="en" data-theme="sciLedger">
 	<head>
 		<script>
-			// Check theme on page load or when changing themes
-			document.documentElement.classList.toggle(
-				'dark',
-				localStorage.theme === 'dark' ||
-					(!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)
-			);
+			// Applies the theme before first paint (no flash). Mirrors readStoredTheme in
+			// src/lib/theme.ts, including the migration from the legacy 'dark' key;
+			// src/lib/theme.test.ts runs this script to keep both in sync.
+			(function () {
+				var theme = null;
+				try {
+					theme = localStorage.getItem('theme');
+					if (theme !== 'light' && theme !== 'dark') {
+						var legacy = localStorage.getItem('dark');
+						theme = legacy === 'true' ? 'dark' : legacy === 'false' ? 'light' : null;
+						if (theme) {
+							localStorage.setItem('theme', theme);
+							localStorage.removeItem('dark');
+						}
+					}
+				} catch (e) {
+					theme = null;
+				}
+				var dark = theme
+					? theme === 'dark'
+					: window.matchMedia('(prefers-color-scheme: dark)').matches;
+				document.documentElement.classList.toggle('dark', dark);
+			})();
 		</script>
 		<meta charset="utf-8" />
 		<link

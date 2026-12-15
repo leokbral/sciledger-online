@@ -6,6 +6,7 @@
 	import type { PageData } from './$types';
 	import { Toaster } from '@skeletonlabs/skeleton-svelte';
 	import { toaster } from '$lib/toaster-svelte';
+	import { followSystemTheme, toggleTheme } from '$lib/theme';
 
 	interface Props {
 		data: PageData;
@@ -14,16 +15,9 @@
 
 	let { data, children }: Props = $props();
 
-	function toggleDarkMode() {
-		//document.documentElement.classList.toggle('dark');
-		if (document.documentElement.classList.contains('dark')) {
-			document.documentElement.classList.remove('dark');
-			localStorage.setItem('dark', 'false');
-		} else {
-			document.documentElement.classList.add('dark');
-			localStorage.setItem('dark', 'true');
-		}
-	}
+	// The initial theme is applied by the inline script in app.html; this keeps
+	// following the OS theme until the user picks one with the toggle.
+	$effect(() => followSystemTheme());
 </script>
 
 <svelte:head>
@@ -72,7 +66,7 @@
 						class="btn-icon hover:preset-tonal"
 						title="Toggle dark mode."
 						data-lightswitch=""
-						onclick={toggleDarkMode}
+						onclick={toggleTheme}
 					>
 						<svg
 							xmlns="http://www.w3.org/2000/svg"
