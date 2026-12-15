@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
 	import { post } from '$lib/utils/index.js';
 	import type { Paper } from '$lib/types/Paper';
 	import PaperPreview from '$lib/PaperList/PaperPreview.svelte';
@@ -16,6 +16,10 @@
 		countAcceptedReviewers
 	} from '$lib/helpers/reviewerRequirements';
 	import { normalizePaperCoverIds } from '$lib/utils/paperFileValidation';
+	import {
+		countReviewerInvitations,
+		type ReviewerInvitationRow
+	} from '$lib/helpers/reviewerInvitationSummary';
 
 	interface Props {
 		data: any;
@@ -47,6 +51,22 @@
 	let minAcceptedReviewers = $derived(data.minAcceptedReviewers ?? DEFAULT_MIN_ACCEPTED_REVIEWERS);
 	let acceptedReviewerCount = $derived(countAcceptedReviewers(paper));
 	let hasEnoughReviewers = $derived(acceptedReviewerCount >= minAcceptedReviewers);
+	// Invitations come from their own collection (see the page load); the paper only
+	// lists reviewers once they accept.
+	let reviewerInvitations: ReviewerInvitationRow[] = $derived(data.reviewerInvitations ?? []);
+	let invitationCounts = $derived(countReviewerInvitations(reviewerInvitations));
+	const INVITATION_STATUS_LABELS: Record<ReviewerInvitationRow['status'], string> = {
+		pending: 'Pending',
+		accepted: 'Accepted',
+		declined: 'Declined',
+		expired: 'Expired'
+	};
+	const INVITATION_STATUS_CLASSES: Record<ReviewerInvitationRow['status'], string> = {
+		pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-200',
+		accepted: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200',
+		declined: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200',
+		expired: 'bg-surface-200 text-surface-700 dark:bg-surface-800 dark:text-surface-300'
+	};
 	const SEND_TO_REVIEW_CONFIRMATION_WORD = 'SUBMIT';
 
 	interface ImageItem {
@@ -656,7 +676,11 @@
 						paperId={paper.id}
 						users={reviewerCandidates}
 						assignedReviewers={selectedReviewers}
-						onReviewerChange={(newList) => (selectedReviewers = newList)}
+						onReviewerChange={(newList) => {
+							selectedReviewers = newList;
+							// Reload the invitations so the status below shows who was just invited.
+							void invalidateAll();
+						}}
 					/>
 				{/if}
 
@@ -692,56 +716,69 @@
 				{/if}
 
 				<!-- Reviewer Status Display -->
-				{#if paper.peer_review?.responses}
-					{@const pendingCount = paper.peer_review.responses.filter(
-						(r) => r.status === 'pending'
-					).length}
-					{@const declinedCount = paper.peer_review.responses.filter(
-						(r) => r.status === 'declined'
-					).length}
-
-					<div class="mt-4 p-4 bg-surface-100 dark:bg-surface-700 rounded-lg">
-						<h6 class="text-lg font-semibold mb-2">Reviewer Status</h6>
-						<div class="grid grid-cols-3 gap-4 text-sm">
-							<div class="text-center">
-								<div class="text-2xl font-bold text-green-600">{acceptedReviewerCount}</div>
-								<div class="text-green-600">Accepted</div>
-							</div>
-							<div class="text-center">
-								<div class="text-2xl font-bold text-yellow-600">{pendingCount}</div>
-								<div class="text-yellow-600">Pending</div>
-							</div>
-							<div class="text-center">
-								<div class="text-2xl font-bold text-red-600">{declinedCount}</div>
-								<div class="text-red-600">Declined</div>
-							</div>
+				<div class="mt-4 p-4 bg-surface-100 dark:bg-surface-700 rounded-lg">
+					<h6 class="text-lg font-semibold mb-2">Reviewer Status</h6>
+					<div class="grid grid-cols-3 gap-4 text-sm">
+						<div class="text-center">
+							<div class="text-2xl font-bold text-green-600">{acceptedReviewerCount}</div>
+							<div class="text-green-600">Accepted</div>
 						</div>
-
-						{#if !hasEnoughReviewers}
-							<div
-								class="mt-3 p-2 bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-300 rounded text-yellow-800 dark:text-yellow-200 text-sm dark:border-yellow-800"
-							>
-								⚠️ You need at least {minAcceptedReviewers} reviewer(s) to accept before submitting to
-								review. Currently {acceptedReviewerCount}/{minAcceptedReviewers} accepted.
-							</div>
-						{:else}
-							<div
-								class="mt-3 p-2 bg-green-100 dark:bg-green-900/30 border border-green-300 rounded text-green-800 dark:text-green-200 text-sm dark:border-green-800"
-							>
-								✅ You have enough reviewers to submit for review!
-							</div>
-						{/if}
+						<div class="text-center">
+							<div class="text-2xl font-bold text-yellow-600">{invitationCounts.pending}</div>
+							<div class="text-yellow-600">Pending</div>
+						</div>
+						<div class="text-center">
+							<div class="text-2xl font-bold text-red-600">{invitationCounts.declined}</div>
+							<div class="text-red-600">Declined</div>
+						</div>
 					</div>
 
-					<!-- DEBUG: Verificar dados -->
-					<div class="mt-4 p-3 bg-gray-100 dark:bg-gray-800 rounded text-xs">
-						<p><strong>Debug Info:</strong></p>
-						<p>isHubOwner: {data.isHubOwner}</p>
-						<p>Has reviewers: {paper.reviewers ? 'Yes' : 'No'}</p>
-						<p>Reviewers count: {paper.reviewers?.length || 0}</p>
-						<p>ReviewAssignments count: {data.reviewAssignments?.length || 0}</p>
-					</div>
+					{#if reviewerInvitations.length > 0}
+						<div class="mt-4">
+							<p class="text-sm font-semibold">Invited reviewers</p>
+							<ul class="mt-2 divide-y divide-surface-200 dark:divide-surface-600">
+								{#each reviewerInvitations as invitation (invitation.reviewerId)}
+									<li class="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+										<span class="min-w-0 break-words">{invitation.reviewerName}</span>
+										<span class="flex items-center gap-2">
+											{#if invitation.invitedAt}
+												<span class="text-xs text-surface-600 dark:text-surface-300">
+													Invited {new Date(invitation.invitedAt).toLocaleDateString()}
+												</span>
+											{/if}
+											<span
+												class="rounded-full px-2 py-0.5 text-xs font-medium {INVITATION_STATUS_CLASSES[
+													invitation.status
+												]}">{INVITATION_STATUS_LABELS[invitation.status]}</span
+											>
+										</span>
+									</li>
+								{/each}
+							</ul>
+						</div>
+					{:else}
+						<p class="mt-3 text-sm text-surface-600 dark:text-surface-300">
+							No reviewers invited yet. Use "Manage Article Reviewers" to invite them.
+						</p>
+					{/if}
 
+					{#if !hasEnoughReviewers}
+						<div
+							class="mt-3 p-2 bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-300 rounded text-yellow-800 dark:text-yellow-200 text-sm dark:border-yellow-800"
+						>
+							⚠️ You need at least {minAcceptedReviewers} reviewer(s) to accept before submitting to
+							review. Currently {acceptedReviewerCount}/{minAcceptedReviewers} accepted.
+						</div>
+					{:else}
+						<div
+							class="mt-3 p-2 bg-green-100 dark:bg-green-900/30 border border-green-300 rounded text-green-800 dark:text-green-200 text-sm dark:border-green-800"
+						>
+							✅ You have enough reviewers to submit for review!
+						</div>
+					{/if}
+				</div>
+
+				{#if paper.peer_review?.responses}
 					<!-- Lista de Revisores Aceitos com Gerenciamento de Deadline -->
 					{#if data.isHubOwner && paper.reviewers && paper.reviewers.length > 0}
 						<div
@@ -830,26 +867,6 @@
 									{/if}
 								{/each}
 							</div>
-						</div>
-					{:else}
-						<div
-							class="mt-4 p-3 bg-red-50 dark:bg-red-900/20 rounded border border-red-300 text-sm dark:border-red-800"
-						>
-							<p><strong>Section not showing because:</strong></p>
-							<ul class="list-disc ml-5">
-								{#if !data.isHubOwner}
-									<li>❌ You are not the hub owner</li>
-								{:else}
-									<li>✅ You are the hub owner</li>
-								{/if}
-								{#if !paper.reviewers}
-									<li>❌ No reviewers array in paper</li>
-								{:else if paper.reviewers.length === 0}
-									<li>❌ Reviewers array is empty (count: {paper.reviewers.length})</li>
-								{:else}
-									<li>✅ Has reviewers (count: {paper.reviewers.length})</li>
-								{/if}
-							</ul>
 						</div>
 					{/if}
 				{/if}

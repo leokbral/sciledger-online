@@ -17,6 +17,11 @@ import {
 	resolveEffectiveHubRoles
 } from '$lib/server/authorization/effectiveHubRoles';
 import { getReviewerInvitationPaymentGate } from '$lib/server/payments/paperPaymentService';
+import {
+	VISIBLE_INVITATION_STATUSES,
+	summarizeReviewerInvitations,
+	type ReviewerInvitationInput
+} from '$lib/helpers/reviewerInvitationSummary';
 interface ObjectId {
 	toString(): string;
 	constructor: { name: string };
@@ -171,22 +176,53 @@ export async function load({ locals, params }) {
 			.exec();
 	}
 
-	const pendingPaperReviewInvitations = await PaperReviewInvitation.find({
-		$or: [{ paperId: params.slug }, { paper: params.slug }],
-		status: 'pending'
+	// Invitations are stored apart from the paper: a reviewer only reaches
+	// peer_review.responses after accepting, so pending and declined invitations
+	// have to be read here.
+	const paperAliases = [
+		...new Set([params.slug, paperDoc.id, String(paperDoc._id || '')].filter(Boolean))
+	];
+	const paperReviewInvitations: ReviewerInvitationInput[] = await PaperReviewInvitation.find({
+		$or: [{ paperId: { $in: paperAliases } }, { paper: { $in: paperAliases } }],
+		status: { $in: [...VISIBLE_INVITATION_STATUSES] }
 	})
-		.select('reviewer reviewerId')
+		.select('reviewer reviewerId status invitedAt respondedAt')
 		.lean()
 		.exec();
 
-	const pendingReviewerIds = pendingPaperReviewInvitations
-		.map((invitation: any) => String(invitation?.reviewerId || invitation?.reviewer || '').trim())
-		.filter(Boolean);
+	const pendingReviewerIds = [
+		...new Set(
+			paperReviewInvitations
+				.filter((invitation) => invitation.status === 'pending')
+				.map((invitation) => String(invitation.reviewerId || invitation.reviewer || '').trim())
+				.filter(Boolean)
+		)
+	];
 	const paymentGate = await getReviewerInvitationPaymentGate(paperDoc);
 
 	// Standalone papers: their authors pick from every platform reviewer without a
 	// conflict of interest. Hub papers invite from the Hub's reviewers instead.
 	const canAssignReviewers = (await authorizeReviewerAssignment(locals.user, paperDoc)).allowed;
+
+	// Who was invited is shown only to someone who may invite reviewers for this paper.
+	const userNames = new Map<string, string>();
+	for (const user of usersDoc as Array<{
+		id?: string;
+		_id?: unknown;
+		firstName?: string;
+		lastName?: string;
+		username?: string;
+	}>) {
+		const name = [user.firstName, user.lastName].filter(Boolean).join(' ') || user.username || '';
+		for (const alias of [user.id, user._id].filter(Boolean)) userNames.set(String(alias), name);
+	}
+	const reviewerInvitations =
+		canAssignReviewers || canManageHub
+			? summarizeReviewerInvitations(
+					paperReviewInvitations,
+					(reviewerId) => userNames.get(reviewerId) || 'Unknown reviewer'
+				)
+			: [];
 	const standaloneReviewerCandidates =
 		canAssignReviewers && !hasHubPublication(paperDoc)
 			? await loadReviewerCandidatesForPaper(paperDoc)
@@ -212,7 +248,8 @@ export async function load({ locals, params }) {
 		assignmentLockedForAuthor,
 		paymentGate: sanitize(paymentGate),
 		reviewAssignments: sanitize(reviewAssignments),
-		pendingReviewerIds
+		pendingReviewerIds,
+		reviewerInvitations
 	};
 }
 
