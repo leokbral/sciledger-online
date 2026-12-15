@@ -15,3 +15,37 @@
 @import './sciLedger.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * @tailwindcss/forms paints text fields and selects white but leaves the text colour inherited,
+ * so in dark mode a field without its own background showed light text on white. Give those
+ * fields the dark surface instead; explicit bg-* / border-* utilities on a field still win.
+ */
+@layer base {
+	.dark
+		:is(
+			[type='text'],
+			input:where(:not([type])),
+			[type='email'],
+			[type='url'],
+			[type='password'],
+			[type='number'],
+			[type='date'],
+			[type='datetime-local'],
+			[type='month'],
+			[type='search'],
+			[type='tel'],
+			[type='time'],
+			[type='week'],
+			[multiple],
+			textarea,
+			select
+		) {
+		background-color: var(--color-surface-900);
+		border-color: var(--color-surface-600);
+	}
+
+	.dark :is(input, textarea)::placeholder {
+		color: var(--color-surface-400);
+	}
+}

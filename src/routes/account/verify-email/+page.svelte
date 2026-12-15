@@ -115,13 +115,15 @@
 
 <svelte:head><title>Verify your email | SciLedger</title></svelte:head>
 
-<main class="min-h-screen bg-surface-50 px-4 py-10 flex items-center justify-center">
+<main
+	class="min-h-screen bg-surface-50 px-4 py-10 flex items-center justify-center dark:bg-surface-950"
+>
 	<section
-		class="w-full max-w-lg rounded-2xl border border-surface-200 bg-white p-6 shadow-lg sm:p-9"
+		class="w-full max-w-lg rounded-2xl border border-surface-200 bg-white p-6 shadow-lg sm:p-9 dark:border-surface-700 dark:bg-surface-900"
 	>
 		{#if data.preview}
 			<div
-				class="mb-6 rounded-lg border border-primary-200 bg-primary-50 p-3 text-xs text-primary-800"
+				class="mb-6 rounded-lg border border-primary-200 bg-primary-50 p-3 text-xs text-primary-800 dark:border-primary-800 dark:bg-primary-950/40 dark:text-primary-200"
 			>
 				<strong>Local preview:</strong> No email or database changes.
 				<div class="mt-2 flex flex-wrap gap-3 font-medium">
@@ -132,23 +134,32 @@
 				</div>
 			</div>
 		{/if}
-		<img src="/brand/logo/sciledger-logo.svg" alt="SciLedger" class="mb-8 w-40" />
-		<h1 class="text-2xl font-semibold text-surface-900">Verify your contact email</h1>
-		<p class="mt-3 text-surface-600">
+		<img src="/brand/logo/sciledger-logo.svg" alt="SciLedger" class="mb-8 w-40 dark:hidden" />
+		<img
+			src="/brand/logo/sciledger-logo-dark.svg"
+			alt="SciLedger"
+			class="mb-8 hidden w-40 dark:block"
+		/>
+		<h1 class="text-2xl font-semibold text-surface-900 dark:text-surface-50">
+			Verify your contact email
+		</h1>
+		<p class="mt-3 text-surface-600 dark:text-surface-300">
 			{#if data.firstName}Hi {data.firstName},{' '}{/if}we need a verified email address for paper
 			updates, review notifications and account recovery. Confirming your ORCID identity does not
 			confirm which email address you want SciLedger to use.
 		</p>
 
 		{#if currentEmail}
-			<p class="mt-5 rounded-lg bg-surface-50 p-3 text-sm text-surface-700">
+			<p
+				class="mt-5 rounded-lg bg-surface-50 p-3 text-sm text-surface-700 dark:bg-surface-800 dark:text-surface-200"
+			>
 				Current address: <strong>{currentEmail}</strong>. You can verify it or enter a different
 				address.
 			</p>
 		{/if}
 		{#if sentTo}
 			<div
-				class="mt-5 rounded-lg border border-primary-200 bg-primary-50 p-4 text-sm text-surface-800"
+				class="mt-5 rounded-lg border border-primary-200 bg-primary-50 p-4 text-sm text-surface-800 dark:border-primary-800 dark:bg-primary-950/40 dark:text-surface-100"
 			>
 				<p>Link sent to <strong>{sentTo}</strong>.</p>
 				<p class="mt-1">
@@ -170,7 +181,9 @@
 			}}
 		>
 			<div>
-				<label for="contact-email" class="mb-1 block text-sm font-medium text-surface-800"
+				<label
+					for="contact-email"
+					class="mb-1 block text-sm font-medium text-surface-800 dark:text-surface-100"
 					>Email address</label
 				>
 				<input
@@ -179,12 +192,14 @@
 					bind:value={email}
 					autocomplete="email"
 					required
-					class="w-full rounded-lg border border-surface-300 px-3 py-2 focus:border-primary-500 focus:outline-none"
+					class="w-full rounded-lg border border-surface-300 px-3 py-2 focus:border-primary-500 focus:outline-none dark:border-surface-600"
 					placeholder="you@university.edu"
 				/>
 			</div>
 			<div>
-				<label for="confirm-contact-email" class="mb-1 block text-sm font-medium text-surface-800"
+				<label
+					for="confirm-contact-email"
+					class="mb-1 block text-sm font-medium text-surface-800 dark:text-surface-100"
 					>Confirm email address</label
 				>
 				<input
@@ -192,11 +207,13 @@
 					type="email"
 					bind:value={confirmEmail}
 					required
-					class="w-full rounded-lg border border-surface-300 px-3 py-2 focus:border-primary-500 focus:outline-none"
+					class="w-full rounded-lg border border-surface-300 px-3 py-2 focus:border-primary-500 focus:outline-none dark:border-surface-600"
 				/>
 			</div>
-			{#if error}<p role="alert" class="text-sm text-red-700">{error}</p>{/if}
-			{#if notice}<p role="status" class="text-sm text-primary-700">{notice}</p>{/if}
+			{#if error}<p role="alert" class="text-sm text-red-700 dark:text-red-300">{error}</p>{/if}
+			{#if notice}<p role="status" class="text-sm text-primary-700 dark:text-primary-300">
+					{notice}
+				</p>{/if}
 			<button
 				type="submit"
 				disabled={busy}
@@ -210,21 +227,25 @@
 					type="button"
 					disabled={busy || retryAfterSeconds > 0}
 					onclick={() => void submit('resend')}
-					class="font-medium text-primary-700 disabled:text-surface-400"
+					class="font-medium text-primary-700 disabled:text-surface-400 dark:text-primary-300"
 					>Send link to current address</button
 				>{/if}
 			{#if sentTo}<button
 					type="button"
 					disabled={busy || retryAfterSeconds > 0}
 					onclick={() => void submit('resend')}
-					class="font-medium text-primary-700 disabled:text-surface-400"
+					class="font-medium text-primary-700 disabled:text-surface-400 dark:text-primary-300"
 					>{retryAfterSeconds ? `Resend in ${retryAfterSeconds}s` : 'Resend link'}</button
 				>{/if}
-			<button type="button" onclick={() => void refresh()} class="font-medium text-primary-700"
-				>Check verification status</button
+			<button
+				type="button"
+				onclick={() => void refresh()}
+				class="font-medium text-primary-700 dark:text-primary-300">Check verification status</button
 			>
-			<button type="button" onclick={() => void logout()} class="font-medium text-surface-600"
-				>Sign out</button
+			<button
+				type="button"
+				onclick={() => void logout()}
+				class="font-medium text-surface-600 dark:text-surface-300">Sign out</button
 			>
 		</div>
 	</section>

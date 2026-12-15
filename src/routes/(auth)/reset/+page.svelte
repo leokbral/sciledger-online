@@ -85,7 +85,7 @@
 
 <div class="h-screen flex flex-col justify-center items-center bg-surface-100 dark:bg-surface-800">
 	<div
-		class="w-full flex justify-center md:max-w-xl md:bg-white md:rounded-3xl md:shadow-2xl md:shadow-surface-500/50"
+		class="w-full flex justify-center md:max-w-xl md:bg-white md:rounded-3xl md:shadow-2xl md:shadow-surface-500/50 md:dark:bg-surface-900 md:dark:shadow-black/40"
 	>
 		<div class="flex flex-col items-center justify-center w-2/5 max-w-lg p-8">
 			<!-- Logo -->
@@ -94,7 +94,14 @@
 				alt="SciLedger"
 				width="160"
 				height="47"
-				class="mb-6 h-auto w-40"
+				class="mb-6 h-auto w-40 dark:hidden"
+			/>
+			<img
+				src="/brand/logo/sciledger-logo-dark.svg"
+				alt="SciLedger"
+				width="160"
+				height="47"
+				class="hidden mb-6 h-auto w-40 dark:block"
 			/>
 
 			{#if checking}
@@ -124,7 +131,7 @@
 					</div>
 					<a
 						href="/login"
-						class="text-purple-600 hover:text-purple-800 underline dark:hover:text-purple-200"
+						class="text-purple-600 hover:text-purple-800 underline dark:text-purple-300 dark:hover:text-purple-200"
 					>
 						Back to login
 					</a>

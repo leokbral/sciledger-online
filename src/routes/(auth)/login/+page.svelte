@@ -43,7 +43,7 @@
 </div>
 <div class="h-screen flex flex-col items-center justify-center bg-surface-100 dark:bg-surface-800">
 	<div
-		class="w-full flex justify-center md:max-w-xl md:bg-white md:rounded-3xl md:shadow-2xl md:shadow-surface-500/50"
+		class="w-full flex justify-center md:max-w-xl md:bg-white md:rounded-3xl md:shadow-2xl md:shadow-surface-500/50 md:dark:bg-surface-900 md:dark:shadow-black/40"
 	>
 		<form class="flex flex-col w-4/5 md:w-full md:px-16 md:py-14" onsubmit={preventDefault(submit)}>
 			<img
@@ -51,7 +51,14 @@
 				alt="SciLedger"
 				width="160"
 				height="47"
-				class="self-start mb-4 h-auto w-40"
+				class="self-start mb-4 h-auto w-40 dark:hidden"
+			/>
+			<img
+				src="/brand/logo/sciledger-logo-dark.svg"
+				alt="SciLedger"
+				width="160"
+				height="47"
+				class="hidden self-start mb-4 h-auto w-40 dark:block"
 			/>
 
 			<span class="text-2xl font-semibold mb-4 text-center text-surface-900 dark:text-surface-50"

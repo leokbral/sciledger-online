@@ -149,7 +149,14 @@
 				alt="SciLedger"
 				width="160"
 				height="47"
-				class="mx-auto h-auto w-40"
+				class="mx-auto h-auto w-40 dark:hidden"
+			/>
+			<img
+				src="/brand/logo/sciledger-logo-dark.svg"
+				alt="SciLedger"
+				width="160"
+				height="47"
+				class="hidden mx-auto h-auto w-40 dark:block"
 			/>
 
 			<h3 class="text-2xl font-bold text-center text-surface-900 dark:text-surface-50">
@@ -242,7 +249,7 @@
 						id="state"
 						bind:value={regionState}
 						disabled={!states.length}
-						class="w-full p-2 border border-surface-500 rounded-md text-surface-900 disabled:bg-surface-100 disabled:cursor-not-allowed dark:text-surface-50"
+						class="w-full p-2 border border-surface-500 rounded-md text-surface-900 disabled:bg-surface-100 disabled:cursor-not-allowed dark:text-surface-50 dark:disabled:bg-surface-800 dark:disabled:text-surface-300"
 					>
 						<option value="">
 							{states.length ? 'State / Province (optional)' : 'Select a country first'}
@@ -279,7 +286,7 @@
 						placeholder="Email"
 						bind:value={email}
 						disabled={isInvite}
-						class="w-full p-2 border border-surface-500 rounded-md text-surface-900 disabled:bg-surface-100 disabled:cursor-not-allowed dark:text-surface-50"
+						class="w-full p-2 border border-surface-500 rounded-md text-surface-900 disabled:bg-surface-100 disabled:cursor-not-allowed dark:text-surface-50 dark:disabled:bg-surface-800 dark:disabled:text-surface-300"
 					/>
 				</fieldset>
 
