@@ -23,10 +23,6 @@
 	let currentNotifications = $state(notifications);
 	let currentUnreadCount = $state(unreadCount);
 
-	function syncUnreadCount(notificationList: Notification[]) {
-		currentUnreadCount = notificationList.filter((notification) => !notification.isRead).length;
-	}
-
 	// Atualizar estado quando props mudam
 	$effect(() => {
 		currentNotifications = notifications;
@@ -47,19 +43,23 @@
 		}
 	}
 
-	// Função para recarregar notificações
+	let loadingNotifications = $state(false);
+
 	async function reloadNotifications() {
+		loadingNotifications = true;
 		try {
 			const response = await fetch('/api/notifications');
 			if (response.ok) {
 				const data = await response.json();
 				currentNotifications = data.notifications || [];
-				syncUnreadCount(currentNotifications);
 			}
 		} catch (error) {
 			console.error('Error reloading notifications:', error);
-			updateUnreadCount();
+		} finally {
+			loadingNotifications = false;
 		}
+		// The loaded list is capped, so the badge always uses the server-side total.
+		await updateUnreadCount();
 	}
 	// Atualizar contador periodicamente
 	onMount(() => {
@@ -95,21 +95,19 @@
 			}}
 			positioning={{ placement: 'bottom-end' }}
 			triggerBase="relative"
-			contentBase="card p-4 shadow-2xl text-surface-50-950 w-[min(92vw,42rem)] max-h-[78vh] overflow-hidden rounded-3xl border border-surface-200 bg-white/95 backdrop-blur dark:bg-surface-950/95 dark:border-surface-700"
-			arrow
-			arrowBackground="!bg-surface-950 dark:!bg-surface-50"
+			contentBase="w-[min(94vw,26rem)] overflow-hidden rounded-2xl border border-surface-200 bg-white shadow-xl dark:border-surface-700 dark:bg-surface-900"
 		>
 			{#snippet trigger()}
 				<NotificationBadge unreadCount={currentUnreadCount} />
 			{/snippet}
 
 			{#snippet content()}
-				<div class="max-h-[70vh] overflow-y-auto pr-1">
-					<Notifications
-						notifications={currentNotifications}
-						on:notificationChange={handleNotificationChange}
-					/>
-				</div>
+				<Notifications
+					notifications={currentNotifications}
+					unreadCount={currentUnreadCount}
+					loading={loadingNotifications}
+					onChange={handleNotificationChange}
+				/>
 			{/snippet}
 		</Popover>
 
