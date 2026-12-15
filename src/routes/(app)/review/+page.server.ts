@@ -8,6 +8,7 @@ import { redirect } from '@sveltejs/kit';
 import { sanitizePaper } from '$lib/helpers/sanitizePaper';
 import { serializeReviewInvitations } from '$lib/server/reviewInvitations';
 import { getMinAcceptedReviewers } from '$lib/server/reviewers/reviewerRequirementsConfig';
+import { summarizeReviewerActivity } from '$lib/utils/reviewStats';
 import {
 	getEffectiveHubMemberForUser,
 	resolveEffectiveHubRoles
@@ -245,6 +246,24 @@ export async function load({ locals }) {
 			return await Reviews.find({ reviewer: reviewerId }).lean().exec();
 		};
 
+		// Personal Statistics come from peer_review.responses: Review documents are created at
+		// submission, so they carry no start date. One query and one pass give both figures.
+		const fetchReviewerActivity = async () => {
+			const reviewerIds = getIdAliases(user);
+			const papers = await Papers.find(
+				{
+					'peer_review.responses': {
+						$elemMatch: { reviewerId: { $in: reviewerIds }, status: 'completed' }
+					}
+				},
+				{ 'peer_review.responses': 1 }
+			)
+				.lean()
+				.exec();
+
+			return summarizeReviewerActivity(papers, reviewerIds);
+		};
+
 		const fetchReviewInvitation = async () => {
 			const reviewerAliases = getIdAliases(user);
 			const invitations = await PaperReviewInvitation.find({
@@ -293,6 +312,7 @@ export async function load({ locals }) {
 			users: sanitize(await fetchUsers()),
 			papers: sanitize(await fetchPapers()),
 			reviews: sanitize(await fetchReviews(user.id)),
+			reviewerActivity: await fetchReviewerActivity(),
 			user: sanitize(user),
 			reviewerInvitations: sanitize(await fetchReviewInvitation()),
 			reviewAssignments: sanitize(await fetchReviewerAssignments(user.id))

@@ -199,6 +199,7 @@
 		reviewerInvitations,
 		papersData,
 		reviews,
+		reviewerActivity: data.reviewerActivity,
 		user
 	};
 </script>

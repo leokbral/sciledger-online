@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ReviewDashboard from '$lib/ReviewDashboard.svelte';
+	import type { ReviewerActivity } from '$lib/utils/reviewStats';
 	import MyPapers from '$lib/MyPapers.svelte';
 	import { Tabs } from '@skeletonlabs/skeleton-svelte';
 	import Icon from '@iconify/svelte';
@@ -16,14 +17,14 @@
 	//export let papers;
 	let tabs = data.tabs;
 	let papers = data.papersData;
-	let reviews = data.reviews; // Recebendo as revisões
+	let reviewerActivity: ReviewerActivity | undefined = data.reviewerActivity;
 	let user = data.user;
 	let reviewAssignments = data.reviewAssignments;
 </script>
 
 <div class="container page p-4 m-auto">
 	<div>
-		<ReviewDashboard {reviews} {user}></ReviewDashboard>
+		<ReviewDashboard {user} {reviewerActivity}></ReviewDashboard>
 	</div>
 	<div class="text-xl font-bold mb-6">Your Activities</div>
 

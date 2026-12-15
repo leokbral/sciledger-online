@@ -1,32 +1,20 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte';
+	import type { ReviewerActivity } from '$lib/utils/reviewStats';
 
 	interface Props {
-		reviews?: any[];
 		user?: any;
+		/** Computed on the server from the reviewer's completed peer_review responses. */
+		reviewerActivity?: ReviewerActivity;
 	}
 
-	let { reviews = [], user = {} }: Props = $props();
-
-	let avgReviewTime = $state(0);
-	let totalReviewedArticles = 0;
+	let { user = {}, reviewerActivity }: Props = $props();
+	const totalReviewedArticles = $derived(reviewerActivity?.totalReviewed ?? 0);
+	// null when no completed review has valid dates; shown as an em dash
+	const averageReviewDays = $derived(reviewerActivity?.averageReviewDays ?? null);
 	let averageFeedback = $state('N/A');
 
 	if (user) {
-		// Calcular o tempo médio de revisão, caso exista o campo 'reviewDate'
-		if (reviews?.length) {
-			avgReviewTime =
-				reviews.reduce(
-					(
-						sum: number,
-						review: { reviewDate: string | number | Date; createdAt: string | number | Date }
-					) => sum + (new Date(review.reviewDate).getTime() - new Date(review.createdAt).getTime()),
-					0
-				) /
-				reviews.length /
-				(1000 * 3600 * 24); // converter para dias
-		}
-
 		// Calcular o feedback médio (exemplo simples)
 		if (user.feedback?.avgScore) {
 			averageFeedback = user.feedback.avgScore || 'N/A';
@@ -380,10 +368,18 @@
 				>
 				<div class="flex items-end justify-between">
 					<div class="flex items-baseline gap-1">
-						<span class="text-3xl font-light text-surface-900 dark:text-surface-50"
-							>{avgReviewTime.toFixed(1)}</span
-						>
-						<span class="text-sm text-surface-600 dark:text-surface-300">days</span>
+						{#if averageReviewDays === null}
+							<span
+								class="text-3xl font-light text-surface-900 dark:text-surface-50"
+								aria-hidden="true">—</span
+							>
+							<span class="sr-only">No completed reviews yet</span>
+						{:else}
+							<span class="text-3xl font-light text-surface-900 dark:text-surface-50"
+								>{averageReviewDays.toFixed(1)}</span
+							>
+							<span class="text-sm text-surface-600 dark:text-surface-300">days</span>
+						{/if}
 					</div>
 					<Icon icon="mdi-light:clock" class="text-blue-500" width="24" height="24" />
 				</div>
