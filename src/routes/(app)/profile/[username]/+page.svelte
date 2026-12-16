@@ -223,7 +223,10 @@
 
 <!-- Profile Section -->
 <section class="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-surface-800">
-	<div class="p-6 mx-32 bg-white rounded-sm shadow-lg max-w-3xl w-full dark:bg-surface-900">
+	<!-- Wide side margins only where there is room for them; phones keep 16px -->
+	<div
+		class="mx-4 my-6 min-w-0 p-4 sm:mx-8 sm:p-6 lg:mx-32 bg-white rounded-sm shadow-lg max-w-3xl w-full dark:bg-surface-900"
+	>
 		<!-- Edit Button -->
 		<div class="mt-4 flex justify-end items-center gap-2 flex-wrap">
 			{#if isEditing}
@@ -254,8 +257,9 @@
 		</div>
 
 		<!-- Profile Picture and Info -->
-		<div class="flex items-center gap-4 mt-6">
-			<div class="relative w-36 h-36 mr-4">
+		<!-- Photo above the name on phones, beside it from sm up -->
+		<div class="flex flex-col items-start gap-4 mt-6 sm:flex-row sm:items-center">
+			<div class="relative w-36 h-36 shrink-0 sm:mr-4">
 				{#if profilePictureUrl}
 					<div class="relative group cursor-pointer w-32 h-32">
 						<img
@@ -351,7 +355,7 @@
 				</div>
 			{/if}
 
-			<div>
+			<div class="min-w-0 [overflow-wrap:anywhere]">
 				<div class="text-2xl font-bold">{user?.firstName} {user?.lastName}</div>
 				<div class="text-base font-semibold">{user?.username}</div>
 				{#if isEditing}
@@ -407,7 +411,7 @@
 
 		<!-- Performance Reviews and Metrics -->
 		<div class="mt-6">
-			<div class="flex gap-2 items-center">
+			<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
 				<Icon class="size-5" icon="material-symbols-light:kid-star-outline-sharp" />
 				<div class="font-bold">Performance Reviews:</div>
 				{#if user?.performanceReviews?.recommendations}
@@ -421,13 +425,13 @@
 				{/if}
 			</div>
 
-			<div class="flex gap-2 items-center">
+			<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
 				<Icon class="size-5" icon="material-symbols-light:rate-review-outline" />
 				<div class="font-bold">Average Review (days):</div>
 				<div class="font-normal mt-0">{user?.performanceReviews?.averageReviewDays || 'N/A'}</div>
 			</div>
 
-			<div class="flex gap-2 items-center">
+			<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
 				<Icon class="size-6" icon="material-symbols-light:person-check-outline" />
 				<div class="font-bold">Recommendations:</div>
 				<div class="mt-0">
@@ -437,13 +441,13 @@
 				</div>
 			</div>
 
-			<div class="flex gap-2 items-center">
+			<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
 				<Icon class="size-5" icon="material-symbols-light:mark-unread-chat-alt-outline" />
 				<div class="font-bold">Response Time:</div>
 				<div class="font-normal mt-0">{user?.performanceReviews?.responseTime || 'N/A'} hours</div>
 			</div>
 
-			<div class="flex gap-2 items-center">
+			<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
 				<Icon class="size-5" icon="mdi:brain" />
 				<div class="font-bold">Expertise:</div>
 				{#if areaToShow.length > 0}
@@ -454,10 +458,12 @@
 					<div class="font-normal">No expertise listed</div>
 				{/if}
 			</div>
-			<div class="flex gap-2 items-center">
+			<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
 				<Icon class="size-5" icon="material-symbols-light:contact-mail-outline" />
 				<div class="font-bold">Contact Info:</div>
-				<div class="font-normal mt-0">{contactInfo || 'No contact info'}</div>
+				<div class="font-normal mt-0 min-w-0 [overflow-wrap:anywhere]">
+					{contactInfo || 'No contact info'}
+				</div>
 			</div>
 		</div>
 
