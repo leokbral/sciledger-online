@@ -94,6 +94,7 @@
 				}
 			}}
 			positioning={{ placement: 'bottom-end' }}
+			zIndex="50"
 			triggerBase="relative"
 			contentBase="w-[min(94vw,26rem)] overflow-hidden rounded-2xl border border-surface-200 bg-white shadow-xl dark:border-surface-700 dark:bg-surface-900"
 		>
@@ -116,6 +117,7 @@
 			open={openState}
 			onOpenChange={(e) => (openState = e.open)}
 			positioning={{ placement: 'top-end' }}
+			zIndex="50"
 			triggerBase=""
 			contentBase="card bg-surface-950-50 space-y-4 card p-4 w-72 shadow-xl text-surface-50-950"
 			arrow
@@ -182,6 +184,10 @@
 		</Popover>
 	</div>
 {:else}
-	<a href="/login" class="nav-link" class:active={pathname === '/login'}>Sign in</a>
-	<a href="/register" class="nav-link" class:active={pathname === '/register'}>Sign up</a>
+	<a href="/login" class="nav-link whitespace-nowrap" class:active={pathname === '/login'}
+		>Sign in</a
+	>
+	<a href="/register" class="nav-link whitespace-nowrap" class:active={pathname === '/register'}
+		>Sign up</a
+	>
 {/if}

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { AppBar } from '@skeletonlabs/skeleton-svelte';
+	import Icon from '@iconify/svelte';
 	import MainNav from '$lib/components/Navigation/MainNav.svelte';
 	import Nav from '$lib/Nav.svelte';
 	import type { PageData } from './$types';
@@ -28,12 +29,13 @@
 <div class="grid grid-rows-[auto_1fr_auto]">
 	<!-- Header -->
 	<header class="">
-		<AppBar background="">
+		<!-- Tighter trail spacing below sm so the logo never has to shrink on phones -->
+		<AppBar background="" trailSpaceX="space-x-1 sm:space-x-4 rtl:space-x-reverse">
 			{#snippet lead()}
 				<a
 					data-sveltekit-reload
 					href="/"
-					class="nav-link"
+					class="nav-link shrink-0"
 					class:active={page.url.pathname === '/login'}
 					aria-label="SciLedger home"
 				>
@@ -58,7 +60,20 @@
 						canManageRbac={data.canManageRbac}
 					/>
 				{:else}
-					<a href="/hub" class="btn preset-tonal-primary rounded-full px-4 text-sm">Explore Hubs</a>
+					<!-- Icon only on phones: the text does not fit next to Sign in / Sign up -->
+					<a
+						href="/hub"
+						class="btn-icon preset-tonal-primary rounded-full sm:hidden"
+						aria-label="Explore Hubs"
+						title="Explore Hubs"
+					>
+						<Icon icon="mdi:compass-outline" class="size-5" />
+					</a>
+					<a
+						href="/hub"
+						class="btn preset-tonal-primary hidden rounded-full px-4 text-sm sm:inline-flex"
+						>Explore Hubs</a
+					>
 				{/if}
 				<span class="z-10!">
 					<button
