@@ -30,7 +30,13 @@
 	<!-- Header -->
 	<header class="">
 		<!-- Tighter trail spacing below sm so the logo never has to shrink on phones -->
-		<AppBar background="" trailSpaceX="space-x-1 sm:space-x-4 rtl:space-x-reverse">
+		<AppBar
+			background=""
+			padding="px-3 py-4 sm:p-4"
+			toolbarGap="gap-2 sm:gap-4"
+			trailSpaceX="space-x-1 sm:space-x-4 rtl:space-x-reverse"
+			trailClasses="items-center"
+		>
 			{#snippet lead()}
 				<a
 					data-sveltekit-reload
@@ -42,12 +48,12 @@
 					<img
 						src="/brand/logo/sciledger-logo.svg"
 						alt="SciLedger"
-						class="h-8 w-auto dark:hidden"
+						class="h-7 w-auto sm:h-8 dark:hidden"
 					/>
 					<img
 						src="/brand/logo/sciledger-logo-dark.svg"
 						alt="SciLedger"
-						class="hidden h-8 w-auto dark:block"
+						class="hidden h-7 w-auto sm:h-8 dark:block"
 					/>
 				</a>
 			{/snippet}
