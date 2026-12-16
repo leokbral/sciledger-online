@@ -293,6 +293,8 @@ function buildPaperHtml(
 			.content table,
 			.abstract table {
 				width: 100%;
+				max-width: 100%;
+				table-layout: auto;
 				border-collapse: collapse;
 			}
 
@@ -302,6 +304,36 @@ function buildPaperHtml(
 			.abstract td {
 				border: 1px solid #cbd5e1;
 				padding: 6px;
+				vertical-align: top;
+				/* Words stay whole; only a word wider than its column wraps. */
+				overflow-wrap: break-word;
+			}
+
+			/* URLs and DOIs (set by the page script), or every cell of a table that still
+			   does not fit: break anywhere instead of widening the table past the margin. */
+			.content td.paper-cell-break,
+			.content th.paper-cell-break,
+			.abstract td.paper-cell-break,
+			.abstract th.paper-cell-break,
+			.content table.paper-table-break td,
+			.content table.paper-table-break th,
+			.abstract table.paper-table-break td,
+			.abstract table.paper-table-break th {
+				overflow-wrap: anywhere;
+			}
+
+			/* Many columns, or a table still wider than the text: smaller type (set by the page script). */
+			.content table.paper-table-dense,
+			.abstract table.paper-table-dense {
+				font-size: 8.5pt;
+				line-height: 1.3;
+			}
+
+			.content table.paper-table-dense th,
+			.content table.paper-table-dense td,
+			.abstract table.paper-table-dense th,
+			.abstract table.paper-table-dense td {
+				padding: 4px;
 			}
 
 			@page {
@@ -388,8 +420,9 @@ async function generatePaperPdfBuffer(
 			const MARKER_CLASS = 'paper-line-number-marker';
 			const HEIGHT_VAR = '--paper-line-number-height';
 			const TOLERANCE = 4;
-			// Figures take no line numbers: the count runs from the text above to the caption.
-			const MEDIA_SELECTOR = 'img, figure, picture, svg, canvas, video, iframe, object';
+			// Figures take no line numbers (the count runs from the text above to the caption),
+			// and tables are numbered by row only: no blank lines are filled in beside either.
+			const BLOCK_SELECTOR = 'img, figure, picture, svg, canvas, video, iframe, object, table';
 			const SKIP_TAGS = new Set([
 				'SCRIPT',
 				'STYLE',
@@ -428,7 +461,7 @@ async function generatePaperPdfBuffer(
 							return NodeFilter.FILTER_REJECT;
 						}
 
-						// A table row is numbered as one line (see collectTableRows), however its
+						// A table row is numbered as one line (see collectLineMeasurements), however its
 						// cells wrap or whatever markup they hold.
 						if (parent.closest('tr')) {
 							return NodeFilter.FILTER_REJECT;
@@ -543,9 +576,9 @@ async function generatePaperPdfBuffer(
 				return 24;
 			}
 
-			function collectMediaSpans(root: HTMLElement) {
+			function collectBlockSpans(root: HTMLElement) {
 				const rootRect = root.getBoundingClientRect();
-				return Array.from(root.querySelectorAll<HTMLElement>(MEDIA_SELECTOR))
+				return Array.from(root.querySelectorAll<HTMLElement>(BLOCK_SELECTOR))
 					.filter((element) => !element.closest(`.${EXEMPT_CLASS}`))
 					.map((element) => {
 						const rect = element.getBoundingClientRect();
@@ -567,21 +600,21 @@ async function generatePaperPdfBuffer(
 				lines: Array<{ top: number; height: number }>,
 				baseStep: number,
 				contentBottom: number,
-				mediaSpans: Array<{ top: number; bottom: number }>
+				blockSpans: Array<{ top: number; bottom: number }>
 			) {
 				const offsets: number[] = [];
 				if (lines.length === 0) {
 					return offsets;
 				}
 
-				// Blank space is numbered line by line, but not the space a figure fills,
-				// including the margin around it (half a line above and below).
+				// Blank space is numbered line by line, but not the space a figure or table
+				// fills, including the margin around it (half a line above and below).
 				const appendBlankLine = (top: number) => {
 					const margin = baseStep / 2;
-					const besideMedia = mediaSpans.some(
+					const besideBlock = blockSpans.some(
 						(span) => top < span.bottom + margin && top + baseStep > span.top - margin
 					);
-					if (!besideMedia) appendUniqueOffset(offsets, top);
+					if (!besideBlock) appendUniqueOffset(offsets, top);
 				};
 
 				const firstLineTop = lines[0].top;
@@ -663,12 +696,45 @@ async function generatePaperPdfBuffer(
 				layer.appendChild(markers);
 			}
 
+			// Before numbering, so the numbers are measured against the final table layout.
+			function fitTables() {
+				const DENSE_MIN_COLUMNS = 6;
+				// A run of this many characters without a space is a URL, DOI or similar.
+				const LONG_TOKEN = /\S{25,}/;
+				const overflows = (table: HTMLTableElement) => {
+					const container = table.parentElement;
+					return Boolean(container && table.scrollWidth > container.clientWidth + 1);
+				};
+
+				document
+					.querySelectorAll<HTMLTableElement>('.content table, .abstract table')
+					.forEach((table) => {
+						const rows = Array.from(table.rows);
+						rows
+							.flatMap((row) => Array.from(row.cells))
+							.filter((cell) => LONG_TOKEN.test(cell.textContent ?? ''))
+							.forEach((cell) => cell.classList.add('paper-cell-break'));
+
+						const columns = Math.max(
+							0,
+							...rows.map((row) =>
+								Array.from(row.cells).reduce((total, cell) => total + (cell.colSpan || 1), 0)
+							)
+						);
+						if (columns >= DENSE_MIN_COLUMNS || overflows(table)) {
+							table.classList.add('paper-table-dense');
+						}
+						if (overflows(table)) table.classList.add('paper-table-break');
+					});
+			}
+
+			fitTables();
 			Array.from(document.querySelectorAll<HTMLElement>(`.${ROOT_CLASS}`)).forEach((root) => {
 				wrapTextNodes(root);
 				const lines = collectLineMeasurements(root);
 				const baseStep = inferLineStep(root, lines);
 				const contentBottom = getLineBottom(lines, baseStep);
-				const offsets = buildLineOffsets(lines, baseStep, contentBottom, collectMediaSpans(root));
+				const offsets = buildLineOffsets(lines, baseStep, contentBottom, collectBlockSpans(root));
 				renderLineNumbers(root, offsets, contentBottom);
 			});
 		});

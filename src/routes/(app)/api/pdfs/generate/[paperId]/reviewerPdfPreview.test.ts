@@ -346,6 +346,118 @@ describe('GET reviewer PDF preview', () => {
 		expect(numberAt(afterTop)).toBe(before + 4);
 	}, 30_000);
 
+	it('keeps a wide six-column table inside the margin, using real Chromium', async () => {
+		mocks.findPaper.mockResolvedValue({
+			id: 'paper-1',
+			status: 'in review',
+			title: 'Test manuscript',
+			content: [
+				'<p id="before">Text above the table.</p>',
+				'<table id="table">',
+				'<tr><th>Species</th><th>Family</th><th>Accession</th><th>Site</th><th>Season</th><th>Source</th></tr>',
+				'<tr><td>Rhizophagus intraradices</td><td>Glomeraceae</td><td>MK123456.1</td>',
+				'<td>Parque Estadual Dunas de Natal</td><td>Rainy 2024</td>',
+				'<td>https://www.ncbi.nlm.nih.gov/nuccore/MK123456.1</td></tr>',
+				'<tr><td>Acaulospora scrobiculata</td><td>Acaulosporaceae</td><td>OQ987654.2</td>',
+				'<td>Mossoró</td><td>Dry 2025</td><td>doi:10.1007/s00572-025-01234-5</td></tr>',
+				'</table>',
+				'<p id="after">Text below the table.</p>'
+			].join('')
+		});
+
+		type Layout = {
+			tableRight: number;
+			textRight: number;
+			dense: boolean;
+			brokenAnywhere: string[];
+			tableBroken: boolean;
+			fontSize: number;
+			markers: Array<{ number: number; top: number }>;
+			table: { top: number; bottom: number };
+			rowTops: number[];
+			beforeTop: number;
+		};
+		let layout: Layout | null = null;
+		const { chromium } = await vi.importActual<typeof import('playwright')>('playwright');
+		mocks.launch.mockImplementation(async (options) => {
+			const browser = await chromium.launch(options);
+			const newPage = browser.newPage.bind(browser);
+			browser.newPage = (async (...args: Parameters<typeof newPage>) => {
+				const page = await newPage(...args);
+				const print = page.pdf.bind(page);
+				// Measured in print media, the layout the PDF is made from.
+				page.pdf = (async (...pdfArgs: Parameters<typeof print>) => {
+					layout = await page.evaluate(() => {
+						const table = document.getElementById('table') as HTMLTableElement;
+						const root = table.closest<HTMLElement>('.paper-line-numbered-root')!;
+						const rootTop = root.getBoundingClientRect().top;
+						const top = (element: Element) => element.getBoundingClientRect().top - rootTop;
+						const text = document.getElementById('before')!;
+						const tableRect = table.getBoundingClientRect();
+						return {
+							tableRight: tableRect.right,
+							textRight: text.getBoundingClientRect().right,
+							dense: table.classList.contains('paper-table-dense'),
+							brokenAnywhere: Array.from(table.querySelectorAll('.paper-cell-break')).map(
+								(cell) => cell.textContent ?? ''
+							),
+							tableBroken: table.classList.contains('paper-table-break'),
+							fontSize: Number.parseFloat(getComputedStyle(table).fontSize),
+							markers: Array.from(
+								root.querySelectorAll<HTMLElement>('.paper-line-number-marker')
+							).map((marker) => ({
+								number: Number(marker.textContent),
+								top: Number.parseFloat(marker.style.top)
+							})),
+							table: { top: tableRect.top - rootTop, bottom: tableRect.bottom - rootTop },
+							rowTops: Array.from(table.rows).map(top),
+							beforeTop: top(text.querySelector('.paper-line-fragment')!)
+						};
+					});
+					return print(...pdfArgs);
+				}) as typeof page.pdf;
+				return page;
+			}) as typeof browser.newPage;
+			return browser;
+		});
+
+		const { GET } = await import('./+server');
+		await GET(createEvent());
+
+		expect(layout).not.toBeNull();
+		const {
+			tableRight,
+			textRight,
+			dense,
+			brokenAnywhere,
+			tableBroken,
+			fontSize,
+			markers,
+			table,
+			rowTops,
+			beforeTop
+		} = layout!;
+		const numberAt = (top: number) =>
+			markers.find((marker) => Math.abs(marker.top - top) <= 4)?.number;
+		const before = numberAt(beforeTop)!;
+
+		expect(tableRight).toBeLessThanOrEqual(textRight + 1);
+		expect(dense).toBe(true);
+		// only the URL and the DOI may break mid-word; species and family names stay whole
+		expect(brokenAnywhere).toEqual([
+			'https://www.ncbi.nlm.nih.gov/nuccore/MK123456.1',
+			'doi:10.1007/s00572-025-01234-5'
+		]);
+		expect(tableBroken).toBe(false);
+		expect(fontSize).toBeLessThan(12);
+		expect(
+			markers
+				.filter((marker) => marker.top >= table.top - 1 && marker.top < table.bottom)
+				.map((marker) => marker.number)
+		).toEqual([before + 1, before + 2, before + 3]);
+		expect(rowTops.map(numberAt)).toEqual([before + 1, before + 2, before + 3]);
+	}, 30_000);
+
 	it('renders a valid PDF using real Chromium', async () => {
 		const { chromium } = await vi.importActual<typeof import('playwright')>('playwright');
 		mocks.launch.mockImplementation((options) => chromium.launch(options));
