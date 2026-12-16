@@ -355,17 +355,28 @@
 				<div class="text-2xl font-bold">{user?.firstName} {user?.lastName}</div>
 				<div class="text-base font-semibold">{user?.username}</div>
 				{#if isEditing}
-					<div class="text-xl mt-4">
-						<input
-							type="text"
-							bind:value={editedPosition}
-							class="mt-2 p-2 text-gray-900 border rounded-sm w-full dark:text-surface-50"
-						/>
-						<input
-							type="text"
-							bind:value={editedInstitution}
-							class="mt-2 p-2 text-gray-900 border rounded-sm w-full dark:text-surface-50"
-						/>
+					<!-- Same field pattern as Settings: a visible label wrapping its input -->
+					<div class="mt-4 space-y-3">
+						<label class="block space-y-1">
+							<span class="text-sm font-medium">Position</span>
+							<input
+								type="text"
+								class="input"
+								placeholder="e.g. Associate Professor"
+								autocomplete="organization-title"
+								bind:value={editedPosition}
+							/>
+						</label>
+						<label class="block space-y-1">
+							<span class="text-sm font-medium">Institution</span>
+							<input
+								type="text"
+								class="input"
+								placeholder="e.g. Federal University of Rio Grande do Norte"
+								autocomplete="organization"
+								bind:value={editedInstitution}
+							/>
+						</label>
 					</div>
 				{:else if formatAffiliation(user)}
 					<!-- Only what exists: "Position at Institution", one of them, or no line at all -->
