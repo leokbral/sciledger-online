@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Avatar, Popover } from '@skeletonlabs/skeleton-svelte';
+	import { formatAffiliation } from '$lib/helpers/userAffiliation';
 	import { post } from './utils';
 	import { invalidateAll } from '$app/navigation';
 	import type { User } from './types/User';
@@ -22,6 +23,8 @@
 	let showNotifications = $state(false); // popover das notificações
 	let currentNotifications = $state(notifications);
 	let currentUnreadCount = $state(unreadCount);
+
+	let affiliation = $derived(formatAffiliation(user));
 
 	// Atualizar estado quando props mudam
 	$effect(() => {
@@ -156,7 +159,9 @@
 							<p class="opacity-50">{user.username}</p>
 						</div>
 					</div>
-					<p>{user?.position || 'No position'} at {user?.institution || 'No institution'}</p>
+					{#if affiliation}
+						<p>{affiliation}</p>
+					{/if}
 					<div class="flex gap-4">
 						<small
 							><strong>{user?.following.length || 0}</strong>
@@ -187,7 +192,10 @@
 	<a href="/login" class="nav-link whitespace-nowrap" class:active={pathname === '/login'}
 		>Sign in</a
 	>
-	<a href="/register" class="nav-link whitespace-nowrap" class:active={pathname === '/register'}
-		>Sign up</a
+	<!-- A filled button so it reads apart from "Sign in" on narrow screens -->
+	<a
+		href="/register"
+		class="btn btn-sm preset-filled-primary-500 rounded-full px-3 whitespace-nowrap"
+		aria-current={pathname === '/register' ? 'page' : undefined}>Sign up</a
 	>
 {/if}

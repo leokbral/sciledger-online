@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Imports
 	import Icon from '@iconify/svelte';
+	import { formatAffiliation } from '$lib/helpers/userAffiliation';
 	import ProfilePage from '$lib/Pages/Profile/ProfilePage.svelte';
 	import type { Paper } from '$lib/types/Paper';
 	import { knowledgeAreas, type SubArea } from '../../KnowledgeAreas';
@@ -353,8 +354,8 @@
 			<div>
 				<div class="text-2xl font-bold">{user?.firstName} {user?.lastName}</div>
 				<div class="text-base font-semibold">{user?.username}</div>
-				<div class="text-xl mt-4">
-					{#if isEditing}
+				{#if isEditing}
+					<div class="text-xl mt-4">
 						<input
 							type="text"
 							bind:value={editedPosition}
@@ -365,10 +366,11 @@
 							bind:value={editedInstitution}
 							class="mt-2 p-2 text-gray-900 border rounded-sm w-full dark:text-surface-50"
 						/>
-					{:else}
-						{user?.position || 'No position'} at {user?.institution || 'No institution'}
-					{/if}
-				</div>
+					</div>
+				{:else if formatAffiliation(user)}
+					<!-- Only what exists: "Position at Institution", one of them, or no line at all -->
+					<div class="text-xl mt-4">{formatAffiliation(user)}</div>
+				{/if}
 			</div>
 		</div>
 
