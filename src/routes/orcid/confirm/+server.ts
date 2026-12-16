@@ -115,7 +115,7 @@ async function respondWithRedirect(
 	url: URL,
 	options: { completeProfile?: boolean } = {}
 ): Promise<Response> {
-	const response = await respondWithSession({ user }, { request, url });
+	const response = await respondWithSession({ user }, { request, url, method: 'orcid_signup' });
 	const returnTo = getAuthReturnTo(request);
 	clearAuthReturnTo(response, isSecureRequest(url, request));
 	const headers = new Headers(response.headers);

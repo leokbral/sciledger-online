@@ -2,8 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { REMEMBER_ME_DURATION, SESSION_DURATION } from './sessionConstants';
 import { respondWithSession } from './authResponse';
 
-const mocks = vi.hoisted(() => ({ updateOne: vi.fn(), aggregate: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+	updateOne: vi.fn(),
+	aggregate: vi.fn(),
+	createActivity: vi.fn()
+}));
 vi.mock('$lib/db/models/User', () => ({ default: { updateOne: mocks.updateOne } }));
+vi.mock('$lib/db/models/ActivityEvent', () => ({ default: { create: mocks.createActivity } }));
 vi.mock('$lib/db/models/UserSession', () => ({ default: { aggregate: mocks.aggregate } }));
 
 function createRequest() {
@@ -23,6 +28,7 @@ describe('authenticated response session cookie', () => {
 	beforeEach(() => {
 		mocks.updateOne.mockReset().mockResolvedValue({ modifiedCount: 1 });
 		mocks.aggregate.mockReset().mockResolvedValue([]);
+		mocks.createActivity.mockReset().mockResolvedValue({});
 	});
 
 	it('creates a normal login session with a 30 day cookie', async () => {
@@ -181,6 +187,68 @@ describe('authenticated response session cookie', () => {
 				{ $min: { firstLoginAt: expect.any(Date) }, $max: { lastLoginAt: expect.any(Date) } }
 			);
 			expect(getSessionCookie(response)).toContain('session=valid-session');
+		} finally {
+			log.mockRestore();
+		}
+	});
+
+	it('records a durable sign-in activity with the method, outliving the session', async () => {
+		const now = new Date('2026-12-16T09:00:00.000Z');
+		await respondWithSession(
+			{ user: { id: 'user-1' } },
+			{
+				request: createRequest(),
+				url: new URL('https://sciledger.online/orcid/callback'),
+				method: 'orcid'
+			},
+			vi.fn().mockResolvedValue({
+				sessionToken: 'orcid-session',
+				session: { createdAt: now, expiresAt: new Date('2027-01-01') }
+			})
+		);
+
+		expect(mocks.createActivity).toHaveBeenCalledWith({
+			type: 'auth.login',
+			actorId: 'user-1',
+			targetUserId: 'user-1',
+			entityType: 'user',
+			entityId: 'user-1',
+			metadata: { method: 'orcid', rememberMe: false },
+			createdAt: now
+		});
+		// No network details in the feed: the session already keeps them.
+		const recorded = JSON.stringify(mocks.createActivity.mock.calls[0][0]);
+		expect(recorded).not.toContain('127.0.0.1');
+		expect(recorded).not.toContain('Vitest');
+	});
+
+	it('keeps the login if recording the sign-in activity fails', async () => {
+		mocks.createActivity.mockRejectedValue(new Error('Write failed'));
+		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+		try {
+			const response = await respondWithSession(
+				{ user: { id: 'user-1' } },
+				{ request: createRequest(), url: new URL('https://sciledger.online/login') },
+				vi.fn().mockResolvedValue({
+					sessionToken: 'valid-session',
+					session: { createdAt: new Date(), expiresAt: new Date('2027-01-01') }
+				})
+			);
+			expect(getSessionCookie(response)).toContain('session=valid-session');
+		} finally {
+			log.mockRestore();
+		}
+	});
+
+	it('does not record a sign-in when no session was created', async () => {
+		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+		try {
+			await respondWithSession(
+				{ user: { id: 'user-1' } },
+				{ request: createRequest(), url: new URL('https://sciledger.online/login') },
+				vi.fn().mockRejectedValue(new Error('Session failed'))
+			);
+			expect(mocks.createActivity).not.toHaveBeenCalled();
 		} finally {
 			log.mockRestore();
 		}

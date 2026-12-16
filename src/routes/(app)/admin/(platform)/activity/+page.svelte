@@ -11,6 +11,19 @@
 	let { data }: Props = $props();
 
 	const columns = ['Action', 'Actor', 'Resource', 'Result', 'When'] as const;
+
+	const scopes = [
+		{ value: 'all', label: 'All activity', href: '/admin/activity' },
+		{ value: 'sign-ins', label: 'Sign-ins', href: '/admin/activity?scope=sign-ins' },
+		{ value: 'admin', label: 'Admin access', href: '/admin/activity?scope=admin' }
+	] as const;
+
+	const descriptions: Record<string, string> = {
+		all: 'Every activity event on the platform: sign-ins, editorial and payment events, and administrative access.',
+		'sign-ins': 'Who signed in and when, with the method used (password, ORCID or e-mail link).',
+		admin:
+			'Administrative access only. Each row records the acting administrator, the action and the resource.'
+	};
 </script>
 
 <svelte:head>
@@ -22,32 +35,23 @@
 		<div>
 			<h2 class="text-lg font-semibold text-slate-900 dark:text-surface-50">Activity and audit</h2>
 			<p class="mt-1 text-sm text-slate-600 dark:text-surface-300">
-				{#if data.adminOnly}
-					Administrative events only. Each row records the acting administrator, the action and the
-					resource.
-				{:else}
-					Every activity event on the platform, administrative and editorial.
-				{/if}
+				{descriptions[data.scope]}
 			</p>
 		</div>
 
-		<div class="flex gap-2">
-			<a
-				href="/admin/activity"
-				class="rounded-lg border px-3 py-2 text-sm font-medium transition {data.adminOnly
-					? 'border-primary-500 bg-primary-500 text-white'
-					: 'border-slate-200 bg-white text-slate-700 hover:border-primary-400 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-200'}"
-			>
-				Administrative
-			</a>
-			<a
-				href="/admin/activity?scope=all"
-				class="rounded-lg border px-3 py-2 text-sm font-medium transition {data.adminOnly
-					? 'border-slate-200 bg-white text-slate-700 hover:border-primary-400 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-200'
-					: 'border-primary-500 bg-primary-500 text-white'}"
-			>
-				All events
-			</a>
+		<div class="flex flex-wrap gap-2">
+			{#each scopes as scope (scope.value)}
+				<a
+					href={scope.href}
+					aria-current={data.scope === scope.value ? 'page' : undefined}
+					class="rounded-lg border px-3 py-2 text-sm font-medium transition {data.scope ===
+					scope.value
+						? 'border-primary-500 bg-primary-500 text-white'
+						: 'border-slate-200 bg-white text-slate-700 hover:border-primary-400 dark:border-surface-700 dark:bg-surface-900 dark:text-surface-200'}"
+				>
+					{scope.label}
+				</a>
+			{/each}
 		</div>
 	</div>
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatAdminLoginDate } from './adminFormat';
+import { formatAdminLoginDate, formatHandle } from './adminFormat';
 
 describe('admin login dates', () => {
 	it('formats the same Brasília date and time on the server and client', () => {
@@ -12,4 +12,21 @@ describe('admin login dates', () => {
 			expect(formatAdminLoginDate(value)).toBe('No login recorded');
 		}
 	);
+});
+
+describe('formatHandle', () => {
+	it('prefixes a single @', () => {
+		expect(formatHandle('jpmslima')).toBe('@jpmslima');
+	});
+
+	it('does not double an @ already stored in the username', () => {
+		expect(formatHandle('@jpmslima')).toBe('@jpmslima');
+		expect(formatHandle('@@jpmslima')).toBe('@jpmslima');
+	});
+
+	it('is empty for a missing username', () => {
+		expect(formatHandle('')).toBe('');
+		expect(formatHandle(null)).toBe('');
+		expect(formatHandle('@')).toBe('');
+	});
 });

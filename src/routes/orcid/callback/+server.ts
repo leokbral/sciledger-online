@@ -87,7 +87,7 @@ async function parkClaimAndAskForEmail(
  * Faz login e redireciona para a página correta
  */
 async function loginAndRedirect(user: any, request: Request, url: URL): Promise<Response> {
-	const response = await respondWithSession({ user }, { request, url });
+	const response = await respondWithSession({ user }, { request, url, method: 'orcid' });
 	const returnTo = getAuthReturnTo(request);
 	const redirectPath = !hasVerifiedContact(user)
 		? '/account/verify-email'

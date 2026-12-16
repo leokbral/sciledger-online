@@ -66,7 +66,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
 
 		const response = await respondWithSession(
 			{ user },
-			{ request, url, rememberMe: Boolean(rememberMe) }
+			{ request, url, rememberMe: Boolean(rememberMe), method: 'password' }
 		);
 		clearAuthReturnTo(response, isSecureRequest(url, request));
 		return response;

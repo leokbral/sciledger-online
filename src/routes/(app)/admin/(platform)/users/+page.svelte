@@ -2,7 +2,7 @@
 	import AdminFilters from '$lib/components/Admin/AdminFilters.svelte';
 	import AdminTable from '$lib/components/Admin/AdminTable.svelte';
 	import StatusBadge from '$lib/components/Admin/StatusBadge.svelte';
-	import { formatAdminDate, formatAdminLoginDate } from '$lib/helpers/adminFormat';
+	import { formatAdminDate, formatAdminLoginDate, formatHandle } from '$lib/helpers/adminFormat';
 	import type { PageData } from './$types';
 
 	interface Props {
@@ -60,7 +60,7 @@
 					{user.name}
 				</a>
 				{#if user.username}
-					<p class="text-xs text-slate-500 dark:text-surface-400">@{user.username}</p>
+					<p class="text-xs text-slate-500 dark:text-surface-400">{formatHandle(user.username)}</p>
 				{/if}
 			</td>
 			<td class="px-4 py-3">

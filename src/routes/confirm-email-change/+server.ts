@@ -138,7 +138,10 @@ async function linkOrcidToExistingAccount(
 	// The ORCID-only account can no longer be signed in to; end its sessions.
 	await revokeAllUserSessions(String(source.id || source._id), 'orcid_linked_to_existing_account');
 
-	const session = await respondWithSession({ user: target }, { request, url });
+	const session = await respondWithSession(
+		{ user: target },
+		{ request, url, method: 'email_link' }
+	);
 	const response = wantsHtml(request)
 		? new Response(null, {
 				status: 303,

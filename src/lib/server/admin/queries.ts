@@ -7,7 +7,11 @@ import ReviewModel from '$lib/db/models/Review';
 import UserRoleAssignment from '$lib/db/models/UserRoleAssignment';
 import Users from '$lib/db/models/User';
 import { start_mongo } from '$lib/db/mongooseConnection';
+import { LOGIN_ACTIVITY_TYPE } from '$lib/server/auth/loginActivity';
 import { getUserLoginHistory } from '$lib/server/auth/loginHistory';
+import { getInvitationInviterId } from '$lib/server/reviewInvitations';
+import { stripHtml } from '$lib/services/emailDesignSystem';
+import type { ActivityScope } from './activityScope';
 import { buildSearchFilter, paginate, type Paginated, type PaginationInput } from './pagination';
 
 /**
@@ -171,7 +175,8 @@ async function loadPaperLabels(ids: string[]) {
 	for (const row of rows) {
 		const label = {
 			id: normalizeId(row.id || row._id),
-			title: row.title,
+			// Titles are stored as rich text (<p>, <em>…); tables show the plain text.
+			title: stripHtml(row.title) || null,
 			status: row.status,
 			// Carried so screens that show a paper's status alongside something else
 			// (the reviews list) label a hub-declined paper the same way.
@@ -752,7 +757,9 @@ export async function listInvitations(
 
 	const [paperLabels, userLabels, hubLabels] = await Promise.all([
 		loadPaperLabels((rows as Lean[]).map((row) => row.paperId)),
-		loadUserLabels((rows as Lean[]).flatMap((row) => [row.reviewerId, row.invitedBy])),
+		loadUserLabels(
+			(rows as Lean[]).flatMap((row) => [row.reviewerId, getInvitationInviterId(row)])
+		),
 		loadHubLabels((rows as Lean[]).map((row) => row.hubId))
 	]);
 
@@ -766,7 +773,9 @@ export async function listInvitations(
 			paperTitle: paperLabels.get(paperId)?.title ?? null,
 			recipient: userLabels.get(normalizeId(row.reviewerId))?.name ?? null,
 			recipientEmail: userLabels.get(normalizeId(row.reviewerId))?.email ?? null,
-			sender: userLabels.get(normalizeId(row.invitedBy))?.name ?? null,
+			// invitedBy is { userId, role } (older rows: a plain id); read it the way the
+			// invitation flows do.
+			sender: userLabels.get(getInvitationInviterId(row))?.name ?? null,
 			hubId,
 			hubTitle: hubId ? (hubLabels.get(hubId)?.title ?? null) : null,
 			type: 'paper_review',
@@ -785,14 +794,21 @@ export async function listInvitations(
 /* Activity                                                                    */
 /* -------------------------------------------------------------------------- */
 
+function activityScopeCondition(scope: ActivityScope): Lean | null {
+	if (scope === 'sign-ins') return { type: LOGIN_ACTIVITY_TYPE };
+	if (scope === 'admin') return { type: { $regex: '^admin\\.' } };
+	return null;
+}
+
 export async function listActivity(
 	input: PaginationInput,
-	filters: { adminOnly?: boolean } = {}
+	filters: { scope?: ActivityScope } = {}
 ): Promise<Paginated<Lean>> {
 	await start_mongo();
 
 	const conditions: Lean[] = [];
-	if (filters.adminOnly !== false) conditions.push({ type: { $regex: '^admin\\.' } });
+	const scopeCondition = activityScopeCondition(filters.scope ?? 'all');
+	if (scopeCondition) conditions.push(scopeCondition);
 
 	const search = buildSearchFilter(input.search, ['type', 'entityType', 'entityId']);
 	if (search) conditions.push(search);
@@ -813,7 +829,8 @@ export async function listActivity(
 		actor: actorLabels.get(normalizeId(row.actorId))?.name ?? null,
 		resourceType: row.entityType,
 		resourceId: row.entityId,
-		result: row.metadata?.result ?? null,
+		// Sign-ins carry how the person signed in (password, ORCID, e-mail link).
+		result: row.metadata?.result ?? row.metadata?.method ?? null,
 		createdAt: row.createdAt ?? null
 	}));
 

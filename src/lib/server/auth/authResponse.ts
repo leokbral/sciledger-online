@@ -1,13 +1,19 @@
 import { error, json } from '@sveltejs/kit';
+import ActivityEvent from '$lib/db/models/ActivityEvent';
 import Users from '$lib/db/models/User';
+import { LOGIN_ACTIVITY_TYPE } from './loginActivity';
 import { getUserLoginHistory } from './loginHistory';
 import { createSession } from './SessionService';
 import { isSecureRequest, serializeSessionCookie } from './sessionCookie';
+
+/** How the person proved who they are; shown in the administration activity feed. */
+export type LoginMethod = 'password' | 'orcid' | 'orcid_signup' | 'email_link';
 
 type AuthResponseOptions = {
 	request: Request;
 	url: URL;
 	rememberMe?: boolean;
+	method?: LoginMethod;
 };
 
 type CreateSessionForAuth = (input: {
@@ -79,6 +85,25 @@ export async function respondWithSession(
 		} catch (error) {
 			// Login remains available if recording its timestamp fails.
 			console.error('Failed to record login dates:', error);
+		}
+
+		// Sessions are deleted when they expire, so a durable record of each sign-in
+		// lives in the activity feed. No IP or user agent here: the session keeps those.
+		try {
+			await ActivityEvent.create({
+				type: LOGIN_ACTIVITY_TYPE,
+				actorId: String(userId),
+				targetUserId: String(userId),
+				entityType: 'user',
+				entityId: String(userId),
+				metadata: {
+					method: options.method ?? 'unknown',
+					rememberMe: Boolean(options.rememberMe)
+				},
+				createdAt: session.createdAt
+			});
+		} catch (error) {
+			console.error('Failed to record the sign-in activity:', error);
 		}
 	} catch (error) {
 		console.error('Failed to create persistent user session:', error);

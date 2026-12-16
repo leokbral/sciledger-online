@@ -4,6 +4,7 @@
 		formatAdminDate,
 		formatAdminDateTime,
 		formatAdminLoginDate,
+		formatHandle,
 		truncate
 	} from '$lib/helpers/adminFormat';
 	import type { PageData } from './$types';
@@ -32,7 +33,7 @@
 		<p class="mt-1 text-sm text-slate-600 dark:text-surface-300">
 			{profile.email}
 			{#if profile.username}
-				<span class="text-slate-400">·</span> @{profile.username}
+				<span class="text-slate-400">·</span> {formatHandle(profile.username)}
 			{/if}
 		</p>
 	</div>

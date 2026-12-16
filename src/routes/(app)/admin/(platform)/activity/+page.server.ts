@@ -1,3 +1,4 @@
+import { parseActivityScope } from '$lib/server/admin/activityScope';
 import { listActivity } from '$lib/server/admin/queries';
 import { readPagination } from '$lib/server/admin/pagination';
 import { recordAdminAuditEvent } from '$lib/server/authorization/adminAudit';
@@ -8,10 +9,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	await requireSuperAdmin(locals.user);
 
 	const pagination = readPagination(url.searchParams);
-	// `scope=all` widens the feed from administrative events to every activity event.
-	const adminOnly = url.searchParams.get('scope') !== 'all';
+	// Opens on every event; `scope=sign-ins` or `scope=admin` narrow it.
+	const scope = parseActivityScope(url.searchParams.get('scope'));
 
-	const activity = await listActivity(pagination, { adminOnly });
+	const activity = await listActivity(pagination, { scope });
 
 	await recordAdminAuditEvent({
 		actor: locals.user,
@@ -20,11 +21,11 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		resourceId: 'list',
 		metadata: {
 			search: pagination.search || null,
-			scope: adminOnly ? 'admin' : 'all',
+			scope,
 			page: pagination.page,
 			returned: activity.items.length
 		}
 	});
 
-	return { activity, adminOnly };
+	return { activity, scope };
 };

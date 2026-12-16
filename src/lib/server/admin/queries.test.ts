@@ -617,23 +617,113 @@ describe('listInvitations', () => {
 
 		expect(models.invitations.__state.filter.$and).toEqual([{ status: 'expired' }]);
 	});
+
+	it('names the sender when invitedBy is stored as { userId, role }', async () => {
+		models.invitations.setRows([
+			{
+				id: 'inv-1',
+				paperId: 'p1',
+				reviewerId: 'user-1',
+				invitedBy: { userId: 'user-2', role: 'Author' },
+				status: 'pending',
+				invitedAt: new Date('2026-12-15')
+			}
+		]);
+		models.users.setRows([
+			{ id: 'user-1', firstName: 'Sergio', lastName: 'Reis', email: 'sergio@example.com' },
+			{ id: 'user-2', firstName: 'Leonardo', lastName: 'Cabral' }
+		]);
+		const { listInvitations } = await import('./queries');
+
+		const result = await listInvitations(pagination);
+
+		expect(result.items[0]).toMatchObject({ recipient: 'Sergio Reis', sender: 'Leonardo Cabral' });
+	});
+
+	it('still names the sender of older invitations stored with a plain id', async () => {
+		models.invitations.setRows([
+			{ id: 'inv-1', paperId: 'p1', reviewerId: 'user-1', invitedBy: 'user-2', status: 'pending' }
+		]);
+		models.users.setRows([{ id: 'user-2', firstName: 'Leonardo', lastName: 'Cabral' }]);
+		const { listInvitations } = await import('./queries');
+
+		const result = await listInvitations(pagination);
+
+		expect(result.items[0].sender).toBe('Leonardo Cabral');
+	});
+
+	it('shows paper titles stored as rich text as plain text', async () => {
+		models.invitations.setRows([
+			{ id: 'inv-1', paperId: 'p1', reviewerId: 'user-1', invitedBy: 'user-2', status: 'pending' }
+		]);
+		models.papers.setRows([
+			{ id: 'p1', title: '<p>Analysis of the <em>Impact</em> of Air Pollution</p>' }
+		]);
+		const { listInvitations } = await import('./queries');
+
+		const result = await listInvitations(pagination);
+
+		expect(result.items[0].paperTitle).toBe('Analysis of the Impact of Air Pollution');
+	});
 });
 
 describe('listActivity', () => {
-	it('restricts the feed to administrative events by default', async () => {
+	it("shows every event by default, not only the administrators' own access", async () => {
 		const { listActivity } = await import('./queries');
 
 		await listActivity(pagination);
 
+		expect(models.activity.__state.filter).toEqual({});
+	});
+
+	it('narrows to sign-ins', async () => {
+		const { listActivity } = await import('./queries');
+
+		await listActivity(pagination, { scope: 'sign-ins' });
+
+		expect(models.activity.__state.filter.$and).toEqual([{ type: 'auth.login' }]);
+	});
+
+	it('narrows to administrative access', async () => {
+		const { listActivity } = await import('./queries');
+
+		await listActivity(pagination, { scope: 'admin' });
+
 		expect(models.activity.__state.filter.$and).toEqual([{ type: { $regex: '^admin\\.' } }]);
 	});
 
-	it('widens to every event when adminOnly is false', async () => {
+	it('reads the scope from the URL, falling back to everything', async () => {
+		const { parseActivityScope } = await import('./activityScope');
+
+		expect(parseActivityScope('sign-ins')).toBe('sign-ins');
+		expect(parseActivityScope('admin')).toBe('admin');
+		expect(parseActivityScope('all')).toBe('all');
+		expect(parseActivityScope(null)).toBe('all');
+		expect(parseActivityScope('anything')).toBe('all');
+	});
+
+	it('shows how each person signed in', async () => {
+		models.activity.setRows([
+			{
+				_id: 'evt-1',
+				type: 'auth.login',
+				actorId: 'user-1',
+				entityType: 'user',
+				entityId: 'user-1',
+				metadata: { method: 'orcid', rememberMe: false },
+				createdAt: new Date('2026-12-16')
+			}
+		]);
+		models.users.setRows([{ id: 'user-1', firstName: 'Ada', lastName: 'Lovelace' }]);
 		const { listActivity } = await import('./queries');
 
-		await listActivity(pagination, { adminOnly: false });
+		const result = await listActivity(pagination, { scope: 'sign-ins' });
 
-		expect(models.activity.__state.filter).toEqual({});
+		expect(result.items[0]).toMatchObject({
+			action: 'auth.login',
+			actor: 'Ada Lovelace',
+			result: 'orcid'
+		});
 	});
 
 	it('reports the actor for each event', async () => {
