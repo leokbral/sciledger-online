@@ -11,7 +11,9 @@ const mocks = vi.hoisted(() => ({
 	setContent: vi.fn(),
 	evaluate: vi.fn(),
 	pdf: vi.fn(),
-	close: vi.fn()
+	close: vi.fn(),
+	findImage: vi.fn(),
+	downloadImage: vi.fn()
 }));
 
 vi.mock('$lib/db/mongo', () => ({
@@ -27,6 +29,8 @@ vi.mock('mongodb', async (importOriginal) => ({
 	...(await importOriginal<typeof import('mongodb')>()),
 	GridFSBucket: class {
 		openUploadStream = mocks.upload;
+		find = mocks.findImage;
+		openDownloadStream = mocks.downloadImage;
 	}
 }));
 vi.mock('$lib/server/authorization/superAdmin', () => ({ requireSuperAdmin: mocks.guard }));
@@ -93,6 +97,47 @@ describe('GET reviewer PDF preview', () => {
 			expect(mocks.pdf).not.toHaveBeenCalled();
 		}
 	);
+
+	it('embeds the article figures so they appear in the PDF', async () => {
+		mocks.findPaper.mockResolvedValue({
+			id: 'paper-1',
+			status: 'draft',
+			title: 'Test manuscript',
+			abstract: '<p><img src="/api/images/abstract-fig"></p>',
+			content: '<p>Figure 1</p><img src="/api/images/fig-1" alt="Figure 1">'
+		});
+		mocks.findImage.mockImplementation(({ 'metadata.id': id }: { 'metadata.id': string }) => ({
+			limit: () => ({
+				toArray: async () => [{ _id: id, length: 3, contentType: 'image/png' }]
+			})
+		}));
+		mocks.downloadImage.mockImplementation(async function* () {
+			yield Buffer.from('png');
+		});
+		const { GET } = await import('./+server');
+		await GET(createEvent());
+		const html = mocks.setContent.mock.calls[0][0] as string;
+		expect(html).not.toContain('/api/images/');
+		expect(html.match(/src="data:image\/png;base64,cG5n"/g)).toHaveLength(2);
+		expect(html).toContain('alt="Figure 1"');
+	});
+
+	it('keeps rendering when a figure is missing from storage', async () => {
+		mocks.findPaper.mockResolvedValue({
+			id: 'paper-1',
+			status: 'draft',
+			title: 'Test manuscript',
+			content: '<img src="/api/images/gone">'
+		});
+		mocks.findImage.mockReturnValue({ limit: () => ({ toArray: async () => [] }) });
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const { GET } = await import('./+server');
+		const response = await GET(createEvent());
+		expect(response.headers.get('Content-Type')).toBe('application/pdf');
+		expect(mocks.setContent.mock.calls[0][0]).toContain('/api/images/gone');
+		expect(warn).toHaveBeenCalledWith('[pdf] images not found for paper', 'paper-1', ['gone']);
+		warn.mockRestore();
+	});
 
 	it('returns 404 for a missing paper', async () => {
 		mocks.findPaper.mockResolvedValue(null);

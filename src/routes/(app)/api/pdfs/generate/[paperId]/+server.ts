@@ -4,6 +4,7 @@ import * as crypto from 'node:crypto';
 import { Readable } from 'node:stream';
 import { chromium } from 'playwright';
 import { db } from '$lib/db/mongo';
+import { inlineArticleImages } from '$lib/server/pdf/inlineArticleImages';
 import { fsFiles } from '$lib/db/fs';
 import { requireSuperAdmin } from '$lib/server/authorization/superAdmin';
 import { recordAdminAuditEvent } from '$lib/server/authorization/adminAudit';
@@ -553,6 +554,28 @@ function buildPaperHtml(
 </html>`;
 }
 
+/**
+ * The page is rendered from a string, so it starts at about:blank and a relative
+ * `/api/images/<id>` source never loads. Embed the figures as data: URIs read from
+ * GridFS, the same way the published-article PDF does.
+ */
+async function inlinePaperImages(paper: PaperRecord): Promise<PaperRecord> {
+	const [abstract, content] = await Promise.all([
+		typeof paper.abstract === 'string' ? inlineArticleImages(paper.abstract) : null,
+		typeof paper.content === 'string' ? inlineArticleImages(paper.content) : null
+	]);
+	const missing = [...(abstract?.missing ?? []), ...(content?.missing ?? [])];
+	if (missing.length) {
+		console.warn('[pdf] images not found for paper', paper.id ?? paper._id, missing);
+	}
+
+	return {
+		...paper,
+		...(abstract ? { abstract: abstract.html } : {}),
+		...(content ? { content: content.html } : {})
+	};
+}
+
 async function generatePaperPdfBuffer(
 	paper: PaperRecord,
 	baseUrl: string,
@@ -563,6 +586,7 @@ async function generatePaperPdfBuffer(
 	},
 	hubName: string | null
 ): Promise<Buffer> {
+	const renderablePaper = await inlinePaperImages(paper);
 	const browser = await chromium.launch({ headless: true });
 
 	try {
@@ -573,7 +597,7 @@ async function generatePaperPdfBuffer(
 			}
 		});
 
-		await page.setContent(buildPaperHtml(paper, baseUrl, authors, hubName), {
+		await page.setContent(buildPaperHtml(renderablePaper, baseUrl, authors, hubName), {
 			waitUntil: 'networkidle'
 		});
 
