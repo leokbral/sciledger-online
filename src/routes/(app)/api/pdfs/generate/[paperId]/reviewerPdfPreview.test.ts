@@ -139,12 +139,212 @@ describe('GET reviewer PDF preview', () => {
 		warn.mockRestore();
 	});
 
+	it('lists co-authors who only exist in the affiliation snapshot', async () => {
+		mocks.findPaper.mockResolvedValue({
+			id: 'paper-1',
+			status: 'draft',
+			title: 'Test manuscript',
+			content: '<p>Review content</p>',
+			authorAffiliations: [
+				{
+					userId: 'user-1',
+					name: 'Ada Lovelace',
+					isCorresponding: true,
+					affiliations: [{ organization: 'Universidade Federal do Rio Grande do Norte' }]
+				},
+				{
+					name: 'External Co-author',
+					isCorresponding: false,
+					affiliations: [{ organization: 'Instituto Metrópole Digital' }]
+				}
+			],
+			mainAuthor: 'user-1'
+		});
+		const { GET } = await import('./+server');
+		await GET(createEvent());
+		const html = mocks.setContent.mock.calls[0][0] as string;
+		expect(html).toContain('Ada Lovelace<sup>1</sup><sup>*</sup>');
+		expect(html).toContain('External Co-author<sup>2</sup>');
+		expect(html).toContain('Instituto Metrópole Digital');
+		expect(html).toContain('* Corresponding author');
+	});
+
 	it('returns 404 for a missing paper', async () => {
 		mocks.findPaper.mockResolvedValue(null);
 		const { GET } = await import('./+server');
 		expect((await GET(createEvent())).status).toBe(404);
 		expect(mocks.pdf).not.toHaveBeenCalled();
 	});
+
+	it.each([120, 200, 320])(
+		'numbers no lines beside a %ipx figure, using real Chromium',
+		async (height) => {
+			// An image with the requested proportions: the PDF styles images with height:auto.
+			const figureSrc = `data:image/svg+xml,${encodeURIComponent(
+				`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="${height}"><rect width="400" height="${height}" fill="#1d5bd0"/></svg>`
+			)}`;
+			mocks.findPaper.mockResolvedValue({
+				id: 'paper-1',
+				status: 'in review',
+				title: 'Test manuscript',
+				content: [
+					'<p id="before">Text above the figure, the last line before it.</p>',
+					`<p><img id="figure" src="${figureSrc}" width="400"></p>`,
+					'<p id="caption">Figure 1. The caption continues the count.</p>',
+					'<p>Text after the figure.</p>'
+				].join('')
+			});
+
+			type Layout = {
+				markers: Array<{ number: number; top: number }>;
+				figure: { top: number; bottom: number };
+				beforeTop: number;
+				captionTop: number;
+			};
+			let layout: Layout | null = null;
+			const { chromium } = await vi.importActual<typeof import('playwright')>('playwright');
+			mocks.launch.mockImplementation(async (options) => {
+				const browser = await chromium.launch(options);
+				const newPage = browser.newPage.bind(browser);
+				browser.newPage = (async (...args: Parameters<typeof newPage>) => {
+					const page = await newPage(...args);
+					const print = page.pdf.bind(page);
+					// Read the numbered layout the moment before the page is printed.
+					page.pdf = (async (...pdfArgs: Parameters<typeof print>) => {
+						layout = await page.evaluate(() => {
+							const figure = document.getElementById('figure')!;
+							const root = figure.closest<HTMLElement>('.paper-line-numbered-root')!;
+							const rootTop = root.getBoundingClientRect().top;
+							const top = (element: Element) => element.getBoundingClientRect().top - rootTop;
+							const fragments = (id: string) =>
+								Array.from(document.getElementById(id)!.querySelectorAll('.paper-line-fragment'));
+							const figureRect = figure.getBoundingClientRect();
+							return {
+								markers: Array.from(
+									root.querySelectorAll<HTMLElement>('.paper-line-number-marker')
+								).map((marker) => ({
+									number: Number(marker.textContent),
+									top: Number.parseFloat(marker.style.top)
+								})),
+								figure: { top: figureRect.top - rootTop, bottom: figureRect.bottom - rootTop },
+								beforeTop: top(fragments('before').at(-1)!),
+								captionTop: top(fragments('caption')[0])
+							};
+						});
+						return print(...pdfArgs);
+					}) as typeof page.pdf;
+					return page;
+				}) as typeof browser.newPage;
+				return browser;
+			});
+
+			const { GET } = await import('./+server');
+			await GET(createEvent());
+
+			expect(layout).not.toBeNull();
+			const { markers, figure, beforeTop, captionTop } = layout!;
+			const numberAt = (top: number) =>
+				markers.find((marker) => Math.abs(marker.top - top) <= 4)?.number;
+			const besideFigure = markers.filter(
+				(marker) => marker.top > figure.top && marker.top < figure.bottom
+			);
+
+			expect(figure.bottom - figure.top).toBeCloseTo(height, 0);
+			expect(besideFigure).toEqual([]);
+			expect(numberAt(beforeTop)).toBeDefined();
+			expect(numberAt(captionTop)).toBe(numberAt(beforeTop)! + 1);
+		},
+		30_000
+	);
+
+	it('numbers each table row once, using real Chromium', async () => {
+		mocks.findPaper.mockResolvedValue({
+			id: 'paper-1',
+			status: 'in review',
+			title: 'Test manuscript',
+			content: [
+				'<p id="before">Text above the table.</p>',
+				'<table id="table" style="width: 300px">',
+				'<tr><th>Species</th><th>Site</th></tr>',
+				'<tr><td><p>Glomus</p></td><td><p>A cell long enough to wrap onto a second line inside its own column of the table body.</p></td></tr>',
+				'<tr><td>Acaulospora</td><td>Natal</td></tr>',
+				'</table>',
+				'<p id="after">Text below the table.</p>'
+			].join('')
+		});
+
+		type Layout = {
+			markers: Array<{ number: number; top: number }>;
+			table: { top: number; bottom: number };
+			rowTops: number[];
+			wrappedRowHeight: number;
+			beforeTop: number;
+			afterTop: number;
+		};
+		let layout: Layout | null = null;
+		const { chromium } = await vi.importActual<typeof import('playwright')>('playwright');
+		mocks.launch.mockImplementation(async (options) => {
+			const browser = await chromium.launch(options);
+			const newPage = browser.newPage.bind(browser);
+			browser.newPage = (async (...args: Parameters<typeof newPage>) => {
+				const page = await newPage(...args);
+				const print = page.pdf.bind(page);
+				page.pdf = (async (...pdfArgs: Parameters<typeof print>) => {
+					layout = await page.evaluate(() => {
+						const table = document.getElementById('table')!;
+						const root = table.closest<HTMLElement>('.paper-line-numbered-root')!;
+						const rootTop = root.getBoundingClientRect().top;
+						const top = (element: Element) => element.getBoundingClientRect().top - rootTop;
+						const lastFragment = (id: string) =>
+							Array.from(document.getElementById(id)!.querySelectorAll('.paper-line-fragment')).at(
+								-1
+							)!;
+						const rows = Array.from(table.querySelectorAll('tr'));
+						const tableRect = table.getBoundingClientRect();
+						return {
+							markers: Array.from(
+								root.querySelectorAll<HTMLElement>('.paper-line-number-marker')
+							).map((marker) => ({
+								number: Number(marker.textContent),
+								top: Number.parseFloat(marker.style.top)
+							})),
+							table: { top: tableRect.top - rootTop, bottom: tableRect.bottom - rootTop },
+							rowTops: rows.map(top),
+							wrappedRowHeight: rows[1].getBoundingClientRect().height,
+							beforeTop: top(lastFragment('before')),
+							afterTop: top(lastFragment('after'))
+						};
+					});
+					return print(...pdfArgs);
+				}) as typeof page.pdf;
+				return page;
+			}) as typeof browser.newPage;
+			return browser;
+		});
+
+		const { GET } = await import('./+server');
+		await GET(createEvent());
+
+		expect(layout).not.toBeNull();
+		const { markers, table, rowTops, wrappedRowHeight, beforeTop, afterTop } = layout!;
+		const numberAt = (top: number) =>
+			markers.find((marker) => Math.abs(marker.top - top) <= 4)?.number;
+		const before = numberAt(beforeTop)!;
+		const insideTable = markers.filter(
+			(marker) => marker.top >= table.top - 1 && marker.top < table.bottom
+		);
+
+		// the long cell really wraps, and its row still gets a single number
+		expect(wrappedRowHeight).toBeGreaterThan(30);
+		expect(before).toBeDefined();
+		expect(insideTable.map((marker) => marker.number)).toEqual([
+			before + 1,
+			before + 2,
+			before + 3
+		]);
+		expect(rowTops.map(numberAt)).toEqual([before + 1, before + 2, before + 3]);
+		expect(numberAt(afterTop)).toBe(before + 4);
+	}, 30_000);
 
 	it('renders a valid PDF using real Chromium', async () => {
 		const { chromium } = await vi.importActual<typeof import('playwright')>('playwright');

@@ -95,7 +95,7 @@ async function findUser(reference: unknown): Promise<Record<string, unknown> | n
  * preencher buracos — nome, e-mail, ORCID, afiliação — em papers antigos, gravados
  * antes do snapshot existir. É por isso que artigos legados apareciam sem autor.
  */
-async function resolveAuthors(paper: any): Promise<PaperAuthorSnapshot[]> {
+export async function resolveAuthors(paper: any): Promise<PaperAuthorSnapshot[]> {
 	const snapshots = normalizeAuthorSnapshots(paper?.authorAffiliations);
 
 	const references = [
@@ -156,7 +156,7 @@ async function resolveAuthors(paper: any): Promise<PaperAuthorSnapshot[]> {
  * configuracao de marca d'agua nao veio junto -- um `populate` parcial deixaria
  * o PDF sem carimbo sem ninguem perceber.
  */
-async function resolveHub(
+export async function resolveHub(
 	reference: unknown
 ): Promise<{ name: string; record: Record<string, unknown> | null }> {
 	const populated =

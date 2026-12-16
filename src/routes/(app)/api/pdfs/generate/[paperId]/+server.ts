@@ -4,18 +4,16 @@ import * as crypto from 'node:crypto';
 import { Readable } from 'node:stream';
 import { chromium } from 'playwright';
 import { db } from '$lib/db/mongo';
-import { inlineArticleImages } from '$lib/server/pdf/inlineArticleImages';
 import { fsFiles } from '$lib/db/fs';
+import { inlineArticleImages } from '$lib/server/pdf/inlineArticleImages';
+import { resolveAuthors, resolveHub } from '$lib/server/pdf/resolveArticleData';
 import { requireSuperAdmin } from '$lib/server/authorization/superAdmin';
 import { recordAdminAuditEvent } from '$lib/server/authorization/adminAudit';
 import { PAPER_ACCESS_FIELDS, canViewPaper } from '$lib/server/papers/paperAccess';
 import {
-	authorSnapshotMatchesReference,
 	buildPaperAffiliationIndex,
 	formatAffiliationDisplayName,
 	formatAffiliationIndexes,
-	normalizeAuthorSnapshot,
-	normalizeAuthorSnapshots,
 	type PaperAuthorSnapshot
 } from '$lib/utils/paperAuthorAffiliations';
 
@@ -36,15 +34,8 @@ type PaperRecord = {
 	createdAt?: unknown;
 };
 
-type MongoRecord = Record<string, unknown> & {
-	_id: string | ObjectId;
-	id?: string;
-};
-
 const bucket = new GridFSBucket(db);
 const papers = db.collection<PaperRecord>('papers');
-const users = db.collection<MongoRecord>('users');
-const hubs = db.collection<MongoRecord>('hubs');
 
 function stripHtml(value: unknown): string {
 	const source = typeof value === 'string' ? value : '';
@@ -65,75 +56,6 @@ function escapeHtml(value: string): string {
 		.replace(/'/g, '&#39;');
 }
 
-function getReferenceId(value: unknown): string | null {
-	if (!value) {
-		return null;
-	}
-
-	if (typeof value === 'string') {
-		const trimmed = value.trim();
-		return trimmed || null;
-	}
-
-	if (typeof value === 'object') {
-		const record = value as Record<string, unknown>;
-		const candidate = record.id ?? record._id;
-		return candidate ? String(candidate) : null;
-	}
-
-	return null;
-}
-
-function normalizeName(author: Record<string, unknown> | null): string {
-	if (!author) {
-		return 'Unknown author';
-	}
-
-	const firstName = String(author.firstName ?? '').trim();
-	const lastName = String(author.lastName ?? '').trim();
-	const fullName = `${firstName} ${lastName}`.trim();
-	if (fullName) {
-		return fullName;
-	}
-
-	const username = String(author.username ?? '').trim();
-	if (username) {
-		return username;
-	}
-
-	const email = String(author.email ?? '').trim();
-	return email || 'Unknown author';
-}
-
-function getReferenceTitle(value: unknown): string | null {
-	if (!value) {
-		return null;
-	}
-
-	if (typeof value === 'string') {
-		const trimmed = value.trim();
-		return trimmed || null;
-	}
-
-	if (typeof value === 'object') {
-		const record = value as Record<string, unknown>;
-		const candidate = record.title ?? record.name;
-		return typeof candidate === 'string' && candidate.trim() ? candidate.trim() : null;
-	}
-
-	return null;
-}
-
-function getReferenceObjectId(value: unknown): string | null {
-	if (!value || typeof value !== 'object') {
-		return null;
-	}
-
-	const record = value as Record<string, unknown>;
-	const candidate = record.id ?? record._id;
-	return candidate ? String(candidate) : null;
-}
-
 function normalizePaperQuery(paperId: string) {
 	const orQuery: Array<Record<string, unknown>> = [{ id: paperId }, { _id: paperId }];
 	if (ObjectId.isValid(paperId)) {
@@ -142,156 +64,17 @@ function normalizePaperQuery(paperId: string) {
 	return { $or: orQuery };
 }
 
-async function resolveUserByReference(reference: unknown): Promise<Record<string, unknown> | null> {
-	const populated =
-		reference && typeof reference === 'object' ? (reference as Record<string, unknown>) : null;
-	if (
-		populated?.firstName ||
-		populated?.lastName ||
-		populated?.username ||
-		populated?.profilePictureUrl
-	) {
-		return populated;
-	}
+/** Authors come from the shared PDF pipeline, so external co-authors are included. */
+function buildAuthorSectionHtml(snapshots: PaperAuthorSnapshot[]): string {
+	if (snapshots.length === 0) return '';
 
-	const referenceId = getReferenceId(reference);
-	if (!referenceId) {
-		return populated;
-	}
-
-	return (await users.findOne(
-		{ $or: [{ id: referenceId }, { _id: referenceId }] },
-		{
-			projection: {
-				id: 1,
-				_id: 1,
-				firstName: 1,
-				lastName: 1,
-				username: 1,
-				email: 1,
-				position: 1,
-				institution: 1,
-				profilePictureUrl: 1
-			}
-		}
-	)) as Record<string, unknown> | null;
-}
-
-async function resolvePaperAuthors(paper: PaperRecord) {
-	const [mainAuthor, correspondingAuthor, coAuthors] = await Promise.all([
-		resolveUserByReference(paper.mainAuthor),
-		resolveUserByReference(paper.correspondingAuthor),
-		Promise.all(
-			(Array.isArray(paper.coAuthors) ? paper.coAuthors : []).map((author) =>
-				resolveUserByReference(author)
-			)
-		)
-	]);
-
-	return {
-		mainAuthor,
-		correspondingAuthor,
-		coAuthors: coAuthors.filter((author): author is Record<string, unknown> => Boolean(author))
-	};
-}
-
-async function resolveHubName(reference: unknown): Promise<string | null> {
-	if (reference && typeof reference === 'object') {
-		const embeddedTitle = getReferenceTitle(reference);
-		if (embeddedTitle) {
-			return embeddedTitle;
-		}
-	}
-
-	const hubId = typeof reference === 'string' ? reference.trim() : getReferenceObjectId(reference);
-	if (!hubId) {
-		return null;
-	}
-
-	const hub = (await hubs.findOne(
-		{ $or: [{ id: hubId }, { _id: hubId }] },
-		{ projection: { title: 1, name: 1 } }
-	)) as Record<string, unknown> | null;
-
-	const title = String(hub?.title ?? hub?.name ?? '').trim();
-	return title || null;
-}
-
-function getPaperAuthorItems(authors: {
-	mainAuthor: Record<string, unknown> | null;
-	correspondingAuthor: Record<string, unknown> | null;
-	coAuthors: Record<string, unknown>[];
-}): Array<Record<string, unknown>> {
-	const items: Array<Record<string, unknown>> = [];
-	if (authors.mainAuthor) {
-		items.push(authors.mainAuthor);
-	}
-
-	for (const author of authors.coAuthors) {
-		items.push(author);
-	}
-
-	if (authors.correspondingAuthor && authors.correspondingAuthor !== authors.mainAuthor) {
-		items.push(authors.correspondingAuthor);
-	}
-
-	return items.filter((item, index, self) => {
-		const key = String(item.id ?? item._id ?? item.username ?? index);
-		return (
-			self.findIndex(
-				(candidate) => String(candidate.id ?? candidate._id ?? candidate.username ?? '') === key
-			) === index
-		);
-	});
-}
-
-function getPaperAuthorSnapshot(
-	paper: PaperRecord,
-	author: Record<string, unknown>
-): PaperAuthorSnapshot {
-	const storedSnapshots = normalizeAuthorSnapshots(paper.authorAffiliations);
-	const matchedSnapshot = storedSnapshots.find((snapshot) =>
-		authorSnapshotMatchesReference(snapshot, author)
-	);
-	const profileSnapshot = normalizeAuthorSnapshot(author) ?? {
-		name: normalizeName(author),
-		affiliations: []
-	};
-	const isCorresponding =
-		Boolean(matchedSnapshot?.isCorresponding) ||
-		authorSnapshotMatchesReference(profileSnapshot, paper.correspondingAuthor);
-
-	return {
-		...profileSnapshot,
-		...matchedSnapshot,
-		name: matchedSnapshot?.name || profileSnapshot.name,
-		orcid: matchedSnapshot?.orcid || profileSnapshot.orcid,
-		affiliations: matchedSnapshot?.affiliations?.length
-			? matchedSnapshot.affiliations
-			: profileSnapshot.affiliations || [],
-		isCorresponding
-	};
-}
-
-function buildAuthorSectionHtml(
-	paper: PaperRecord,
-	authors: {
-		mainAuthor: Record<string, unknown> | null;
-		correspondingAuthor: Record<string, unknown> | null;
-		coAuthors: Record<string, unknown>[];
-	}
-): string {
-	const authorItems = getPaperAuthorItems(authors);
-	if (authorItems.length === 0) return '';
-
-	const snapshots = authorItems.map((author) => getPaperAuthorSnapshot(paper, author));
 	const affiliationIndex = buildPaperAffiliationIndex(snapshots);
 	const authorNames = snapshots.map((snapshot, index) => {
 		const affiliationMarks = formatAffiliationIndexes(
 			affiliationIndex.authorAffiliationIndexes[index] ?? []
 		);
 		return [
-			escapeHtml(snapshot.name || normalizeName(authorItems[index])),
+			escapeHtml(snapshot.name || 'Unknown author'),
 			affiliationMarks ? `<sup>${escapeHtml(affiliationMarks)}</sup>` : '',
 			snapshot.isCorresponding ? '<sup>*</sup>' : ''
 		].join('');
@@ -313,12 +96,7 @@ function buildAuthorSectionHtml(
 
 function buildPaperHtml(
 	paper: PaperRecord,
-	baseUrl: string,
-	authors: {
-		mainAuthor: Record<string, unknown> | null;
-		correspondingAuthor: Record<string, unknown> | null;
-		coAuthors: Record<string, unknown>[];
-	},
+	authors: PaperAuthorSnapshot[],
 	hubName: string | null
 ): string {
 	const plainTitle = stripHtml(paper.title) || 'Untitled Paper';
@@ -339,7 +117,7 @@ function buildPaperHtml(
 	const keywordsHtml = keywords.length
 		? `<div class="keywords"><strong>Keywords:</strong> ${keywords.join(', ')}</div>`
 		: '';
-	const authorSectionHtml = buildAuthorSectionHtml(paper, authors);
+	const authorSectionHtml = buildAuthorSectionHtml(authors);
 	const publishedDate = paper.createdAt ? new Date(String(paper.createdAt)).toDateString() : '';
 	const hubBadgeHtml = hubName
 		? `<div class="paper-hub-badge paper-line-number-exempt">${escapeHtml(hubName)}</div>`
@@ -576,14 +354,15 @@ async function inlinePaperImages(paper: PaperRecord): Promise<PaperRecord> {
 	};
 }
 
+/** Authors and hub name through the same resolvers as the published-article PDF. */
+async function resolveReviewPdfData(paper: PaperRecord) {
+	const [authors, hub] = await Promise.all([resolveAuthors(paper), resolveHub(paper.hubId)]);
+	return { authors, hubName: hub.name || null };
+}
+
 async function generatePaperPdfBuffer(
 	paper: PaperRecord,
-	baseUrl: string,
-	authors: {
-		mainAuthor: Record<string, unknown> | null;
-		correspondingAuthor: Record<string, unknown> | null;
-		coAuthors: Record<string, unknown>[];
-	},
+	authors: PaperAuthorSnapshot[],
 	hubName: string | null
 ): Promise<Buffer> {
 	const renderablePaper = await inlinePaperImages(paper);
@@ -597,7 +376,7 @@ async function generatePaperPdfBuffer(
 			}
 		});
 
-		await page.setContent(buildPaperHtml(renderablePaper, baseUrl, authors, hubName), {
+		await page.setContent(buildPaperHtml(renderablePaper, authors, hubName), {
 			waitUntil: 'networkidle'
 		});
 
@@ -609,6 +388,8 @@ async function generatePaperPdfBuffer(
 			const MARKER_CLASS = 'paper-line-number-marker';
 			const HEIGHT_VAR = '--paper-line-number-height';
 			const TOLERANCE = 4;
+			// Figures take no line numbers: the count runs from the text above to the caption.
+			const MEDIA_SELECTOR = 'img, figure, picture, svg, canvas, video, iframe, object';
 			const SKIP_TAGS = new Set([
 				'SCRIPT',
 				'STYLE',
@@ -644,6 +425,12 @@ async function generatePaperPdfBuffer(
 						}
 
 						if (parent.closest(`.${FRAGMENT_CLASS}`)) {
+							return NodeFilter.FILTER_REJECT;
+						}
+
+						// A table row is numbered as one line (see collectTableRows), however its
+						// cells wrap or whatever markup they hold.
+						if (parent.closest('tr')) {
 							return NodeFilter.FILTER_REJECT;
 						}
 
@@ -696,10 +483,14 @@ async function generatePaperPdfBuffer(
 
 			function collectLineMeasurements(root: HTMLElement) {
 				const fragments = Array.from(root.querySelectorAll<HTMLElement>(`.${FRAGMENT_CLASS}`));
+				// Each table row is one line, numbered at its top.
+				const tableRows = Array.from(root.querySelectorAll<HTMLElement>('tr')).filter(
+					(row) => !row.closest(`.${EXEMPT_CLASS}`)
+				);
 				const rootRect = root.getBoundingClientRect();
-				const measurements = fragments
-					.map((fragment) => {
-						const rect = fragment.getBoundingClientRect();
+				const measurements = [...fragments, ...tableRows]
+					.map((element) => {
+						const rect = element.getBoundingClientRect();
 						return {
 							top: rect.top - rootRect.top,
 							height: rect.height,
@@ -752,6 +543,17 @@ async function generatePaperPdfBuffer(
 				return 24;
 			}
 
+			function collectMediaSpans(root: HTMLElement) {
+				const rootRect = root.getBoundingClientRect();
+				return Array.from(root.querySelectorAll<HTMLElement>(MEDIA_SELECTOR))
+					.filter((element) => !element.closest(`.${EXEMPT_CLASS}`))
+					.map((element) => {
+						const rect = element.getBoundingClientRect();
+						return { top: rect.top - rootRect.top, bottom: rect.bottom - rootRect.top };
+					})
+					.filter((span) => span.bottom - span.top > 0);
+			}
+
 			function getLineBottom(lines: Array<{ top: number; height: number }>, baseStep: number) {
 				if (!lines.length) {
 					return 0;
@@ -764,12 +566,23 @@ async function generatePaperPdfBuffer(
 			function buildLineOffsets(
 				lines: Array<{ top: number; height: number }>,
 				baseStep: number,
-				contentBottom: number
+				contentBottom: number,
+				mediaSpans: Array<{ top: number; bottom: number }>
 			) {
 				const offsets: number[] = [];
 				if (lines.length === 0) {
 					return offsets;
 				}
+
+				// Blank space is numbered line by line, but not the space a figure fills,
+				// including the margin around it (half a line above and below).
+				const appendBlankLine = (top: number) => {
+					const margin = baseStep / 2;
+					const besideMedia = mediaSpans.some(
+						(span) => top < span.bottom + margin && top + baseStep > span.top - margin
+					);
+					if (!besideMedia) appendUniqueOffset(offsets, top);
+				};
 
 				const firstLineTop = lines[0].top;
 				if (firstLineTop > baseStep * 1.25) {
@@ -778,7 +591,7 @@ async function generatePaperPdfBuffer(
 						initialTop < firstLineTop - baseStep * 0.45;
 						initialTop += baseStep
 					) {
-						appendUniqueOffset(offsets, initialTop);
+						appendBlankLine(initialTop);
 					}
 				}
 
@@ -802,7 +615,7 @@ async function generatePaperPdfBuffer(
 						gapTop < nextLine.top - baseStep * 0.45;
 						gapTop += baseStep
 					) {
-						appendUniqueOffset(offsets, gapTop);
+						appendBlankLine(gapTop);
 					}
 				}
 
@@ -812,7 +625,7 @@ async function generatePaperPdfBuffer(
 					tailTop <= contentBottom - baseStep * 0.25;
 					tailTop += baseStep
 				) {
-					appendUniqueOffset(offsets, tailTop);
+					appendBlankLine(tailTop);
 				}
 
 				return offsets;
@@ -855,7 +668,7 @@ async function generatePaperPdfBuffer(
 				const lines = collectLineMeasurements(root);
 				const baseStep = inferLineStep(root, lines);
 				const contentBottom = getLineBottom(lines, baseStep);
-				const offsets = buildLineOffsets(lines, baseStep, contentBottom);
+				const offsets = buildLineOffsets(lines, baseStep, contentBottom, collectMediaSpans(root));
 				renderLineNumbers(root, offsets, contentBottom);
 			});
 		});
@@ -917,7 +730,7 @@ async function uploadPdfBuffer(
 }
 
 // Render the same manuscript as the reviewer sees without replacing the stored PDF.
-export const GET: RequestHandler = async ({ params, locals, url }) => {
+export const GET: RequestHandler = async ({ params, locals }) => {
 	await requireSuperAdmin(locals.user);
 	const paperId = String(params.paperId ?? '').trim();
 	if (!paperId) return new Response('paperId is required', { status: 400 });
@@ -925,9 +738,8 @@ export const GET: RequestHandler = async ({ params, locals, url }) => {
 	const paper = await papers.findOne(normalizePaperQuery(paperId));
 	if (!paper) return new Response('Paper not found', { status: 404 });
 
-	const authors = await resolvePaperAuthors(paper);
-	const hubName = await resolveHubName(paper.hubId);
-	const pdfBuffer = await generatePaperPdfBuffer(paper, url.origin, authors, hubName);
+	const { authors, hubName } = await resolveReviewPdfData(paper);
+	const pdfBuffer = await generatePaperPdfBuffer(paper, authors, hubName);
 	await recordAdminAuditEvent({
 		actor: locals.user,
 		action: 'admin.paper.view',
@@ -1019,14 +831,8 @@ export const POST: RequestHandler = async ({ params, request, locals }) => {
 			}
 		}
 
-		const authors = await resolvePaperAuthors(paper);
-		const hubName = await resolveHubName(paper.hubId);
-		const pdfBuffer = await generatePaperPdfBuffer(
-			paper,
-			new URL(request.url).origin,
-			authors,
-			hubName
-		);
+		const { authors, hubName } = await resolveReviewPdfData(paper);
+		const pdfBuffer = await generatePaperPdfBuffer(paper, authors, hubName);
 		const filename = `${paper.id || paperId}-submission.pdf`;
 		const generatedPdfId = await uploadPdfBuffer(paperId, filename, pdfBuffer);
 
