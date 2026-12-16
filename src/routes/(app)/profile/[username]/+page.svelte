@@ -66,12 +66,13 @@
 
 	let maxBioLength = 1000;
 
-	const actionButtonBase =
-		'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold tracking-wide transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2';
-	const editButtonClass = `${actionButtonBase} bg-gradient-to-r from-primary-600 to-primary-500 text-white shadow-[0_10px_25px_-12px_rgba(37,99,235,0.9)] hover:from-primary-500 hover:to-primary-400 hover:-translate-y-0.5 focus-visible:ring-primary-500`;
-	const saveButtonClass = `${actionButtonBase} btn preset-filled-primary-500 border-0 hover:-translate-y-0.5 focus-visible:ring-primary-500`;
-	const cancelButtonClass = `${actionButtonBase} bg-white text-surface-700 border border-surface-300 hover:bg-surface-100 hover:text-surface-900 hover:-translate-y-0.5 focus-visible:ring-surface-400`;
-	const dangerButtonClass = `${actionButtonBase} bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 hover:text-rose-800 focus-visible:ring-rose-400 disabled:opacity-60 disabled:cursor-not-allowed`;
+	// Theme presets in the pill shape used across the header (Explore Hubs, Sign up),
+	// so the buttons follow light and dark mode like the rest of the platform.
+	const actionButtonBase = 'btn btn-sm gap-2 rounded-full px-3 font-semibold';
+	const editButtonClass = `${actionButtonBase} preset-filled-primary-500`;
+	const saveButtonClass = `${actionButtonBase} preset-filled-primary-500`;
+	const cancelButtonClass = `${actionButtonBase} preset-tonal`;
+	const dangerButtonClass = `${actionButtonBase} preset-tonal-error disabled:cursor-not-allowed disabled:opacity-60`;
 
 	// Tabs configuration
 	let tabs = [
@@ -228,11 +229,12 @@
 		class="mx-4 my-6 min-w-0 p-4 sm:mx-8 sm:p-6 lg:mx-32 bg-white rounded-sm shadow-lg max-w-3xl w-full dark:bg-surface-900"
 	>
 		<!-- Edit Button -->
-		<div class="mt-4 flex justify-end items-center gap-2 flex-wrap">
+		<div class="mt-4 flex flex-wrap items-center justify-end gap-2">
 			{#if isEditing}
 				{#if profilePictureUrl}
+					<!-- Destructive action kept apart on the left; Cancel and Save stay together -->
 					<button
-						class={dangerButtonClass}
+						class="{dangerButtonClass} mr-auto"
 						onclick={removeProfilePicture}
 						disabled={isUploadingProfilePicture}
 					>
