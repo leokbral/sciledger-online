@@ -52,6 +52,15 @@ function sanitize(obj: unknown): unknown {
 	return obj;
 }
 
+/** Where an author of the paper works on it, by status. */
+const AUTHOR_ROUTES: Record<string, string> = {
+	draft: '/publish/edit',
+	'reviewer assignment': '/publish/reviewer-assignment',
+	'in review': '/publish/inreview',
+	'needing corrections': '/publish/corrections',
+	'under correction': '/publish/corrections'
+};
+
 export const load: PageServerLoad = async ({ locals, params }) => {
 	if (!locals.user) redirect(302, `/login`);
 
@@ -71,10 +80,9 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 				select: 'firstName lastName username email roles isAdmin'
 			}
 		})
-		.populate({
-			path: 'hubId',
-			match: { isLinkedToHub: true }
-		})
+		// `isLinkedToHub` is a field of the paper, not of the Hub: matching it on the Hub
+		// left `hubId` empty, so no Hub role was ever recognised on this page.
+		.populate('hubId')
 		.lean()
 		.exec();
 
@@ -107,6 +115,13 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		return authorId?.toString() === userId;
 	});
 	const isPaperAuthor = isMainAuthor || isCorrespondingAuthor || isSubmitter || isCoAuthor;
+
+	// Authorship comes first: an author who is also on the Hub's team still gets the
+	// author view, where the reviews and the corrections are.
+	const authorRoute = AUTHOR_ROUTES[paperStatus];
+	if (isPaperAuthor && authorRoute) {
+		redirect(302, `${authorRoute}/${paperDoc.id}`);
+	}
 
 	// Verificar se é dono do hub ou revisor do hub
 	const effectiveHubRoles =
@@ -143,17 +158,6 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	// Verificar permissões - apenas hub owner, hub reviewer ou revisor designado podem ver
 	if (!isHubOwner && !isHubVice && !isHubReviewer && !isReviewer && !isPlatformAdmin) {
 		// Autores devem ver suas próprias rotas
-		if (isPaperAuthor) {
-			if (paperStatus === 'draft') {
-				redirect(302, `/publish/edit/${paperDoc.id}`);
-			} else if (paperStatus === 'reviewer assignment') {
-				redirect(302, `/publish/reviewer-assignment/${paperDoc.id}`);
-			} else if (paperStatus === 'in review') {
-				redirect(302, `/publish/inreview/${paperDoc.id}`);
-			} else if (paperStatus === 'needing corrections') {
-				redirect(302, `/publish/corrections/${paperDoc.id}`);
-			}
-		}
 		throw error(403, 'You do not have permission to view this paper');
 	}
 

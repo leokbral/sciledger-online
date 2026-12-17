@@ -8,6 +8,8 @@ import {
 	getEffectiveHubMemberForUser,
 	resolveEffectiveHubRoles
 } from '$lib/server/authorization/effectiveHubRoles';
+import { getUserIdAliases } from '$lib/server/authorization/roleResolver';
+import { isPaperAuthor } from '$lib/server/papers/paperAccess';
 
 // Type for MongoDB ObjectId
 interface ObjectId {
@@ -131,28 +133,23 @@ export async function load({ locals, params }) {
 		);
 	});
 
-	const hubData = typeof paperDoc.hubId === 'object' ? paperDoc.hubId : null;
-	const effectiveHubRoles = hubData ? await resolveEffectiveHubRoles(hubData) : null;
-	const currentUserHubMember = getEffectiveHubMemberForUser(effectiveHubRoles, locals.user);
-	const isHubOwner = currentUserHubMember?.primaryRoleKey === 'HubOwner';
+	// Authorship comes first: an author who is also on the Hub's team (owner, editor,
+	// reviewer) keeps the author view, with the reviews and the corrections upload.
+	const isAuthor = isPaperAuthor(paperDoc, getUserIdAliases(locals.user));
 
-	if (isReviewerAccepted || isHubOwner) {
-		throw redirect(302, `/review/correction/${id}`);
-	}
-
-	// Verificar se é autor do paper (main author ou co-author)
-	const isMainAuthor =
-		paperDoc.mainAuthor?._id?.toString() === locals.user.id ||
-		paperDoc.mainAuthor?.id === locals.user.id;
-	const isCoAuthor =
-		paperDoc.coAuthors &&
-		paperDoc.coAuthors.some(
-			(author: any) => author._id?.toString() === locals.user.id || author.id === locals.user.id
-		);
-	const isAuthor = isMainAuthor || isCoAuthor;
-
-	// Only authors can view/edit correction papers
 	if (!isAuthor) {
+		const hubData = typeof paperDoc.hubId === 'object' ? paperDoc.hubId : null;
+		const effectiveHubRoles = hubData ? await resolveEffectiveHubRoles(hubData) : null;
+		const currentUserHubMember = getEffectiveHubMemberForUser(effectiveHubRoles, locals.user);
+		const isHubTeam =
+			currentUserHubMember?.primaryRoleKey === 'HubOwner' ||
+			currentUserHubMember?.canAssignReviewers === true ||
+			currentUserHubMember?.canReview === true;
+
+		if (isReviewerAccepted || isHubTeam) {
+			throw redirect(302, `/review/correction/${id}`);
+		}
+
 		throw error(403, 'You do not have permission to view this paper');
 	}
 

@@ -274,6 +274,19 @@ export async function authorize(
 	}
 
 	if (permission === 'review.submit') {
+		// Conflict of interest: an author never reviews their own paper, whatever
+		// Hub role or review assignment they also hold.
+		if (isAuthorOfPaper(context.paper, getUserIdAliases(user))) {
+			return {
+				allowed: false,
+				permission,
+				roleKeys: permittedRoleKeys,
+				assignments,
+				context,
+				reason: 'paper_author'
+			};
+		}
+
 		const canSubmitReview = await hasActiveReviewAssignment(user, context, options);
 		return {
 			allowed: canSubmitReview,

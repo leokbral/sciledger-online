@@ -8,6 +8,9 @@ import {
 	getEffectiveHubMemberForUser,
 	resolveEffectiveHubRoles
 } from '$lib/server/authorization/effectiveHubRoles';
+import { getUserIdAliases } from '$lib/server/authorization/roleResolver';
+import { isSuperAdmin } from '$lib/server/authorization/superAdmin';
+import { isPaperAuthor } from '$lib/server/papers/paperAccess';
 
 // Type for MongoDB ObjectId
 interface ObjectId {
@@ -113,17 +116,32 @@ export async function load({ locals, params }) {
 		);
 	});
 
-	const hubData = typeof paperDoc.hubId === 'object' ? paperDoc.hubId : null;
-	const effectiveHubRoles = hubData ? await resolveEffectiveHubRoles(hubData) : null;
-	const currentUserHubMember = getEffectiveHubMemberForUser(effectiveHubRoles, locals.user);
-	const isHubReviewer = currentUserHubMember?.canReview === true;
-	const isHubOwner = currentUserHubMember?.primaryRoleKey === 'HubOwner';
+	const inCorrections =
+		paperDoc.status === 'needing corrections' || paperDoc.status === 'under correction';
 
-	if (isReviewerAccepted || isHubReviewer || isHubOwner) {
-		throw redirect(302, `/review/inreview/${params.slug}`);
+	// This is the authors' page, and it shows the reviews received so far. Authorship
+	// comes first: an author who is also on the Hub's team keeps this view. Everyone
+	// else with a role on the paper goes to the review pages; nobody else gets in.
+	if (!isPaperAuthor(paperDoc, getUserIdAliases(locals.user))) {
+		const hubData = typeof paperDoc.hubId === 'object' ? paperDoc.hubId : null;
+		const effectiveHubRoles = hubData ? await resolveEffectiveHubRoles(hubData) : null;
+		const currentUserHubMember = getEffectiveHubMemberForUser(effectiveHubRoles, locals.user);
+		const isHubTeam =
+			currentUserHubMember?.primaryRoleKey === 'HubOwner' ||
+			currentUserHubMember?.canAssignReviewers === true ||
+			currentUserHubMember?.canReview === true;
+
+		if (isReviewerAccepted || isHubTeam || (await isSuperAdmin(locals.user))) {
+			throw redirect(
+				302,
+				inCorrections ? `/review/correction/${params.slug}` : `/review/inreview/${params.slug}`
+			);
+		}
+
+		throw error(403, 'You do not have permission to view this paper');
 	}
 
-	if (paperDoc.status === 'needing corrections' || paperDoc.status === 'under correction') {
+	if (inCorrections) {
 		throw redirect(302, `/publish/corrections/${params.slug}`);
 	}
 

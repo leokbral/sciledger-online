@@ -3,13 +3,15 @@ import { isSuperAdmin } from '$lib/server/authorization/superAdmin';
 import { recordAdminAuditEvent } from '$lib/server/authorization/adminAudit';
 import Users from '$lib/db/models/User';
 import { PUBLIC_USER_FIELDS } from '$lib/server/users/userProjection';
-import { error, redirect } from '@sveltejs/kit';
+import { error, isHttpError, isRedirect, redirect } from '@sveltejs/kit';
 import { start_mongo } from '$lib/db/mongo';
 import {
 	getEffectiveHubMemberForUser,
 	resolveEffectiveHubRoles
 } from '$lib/server/authorization/effectiveHubRoles';
 import { can } from '$lib/server/authorization/authorizationService';
+import { getUserIdAliases } from '$lib/server/authorization/roleResolver';
+import { isPaperAuthor } from '$lib/server/papers/paperAccess';
 
 // Type for MongoDB ObjectId
 interface ObjectId {
@@ -112,6 +114,13 @@ export async function load({ locals, params }) {
 
 		if (!paperRaw) {
 			throw error(404, 'Paper not found');
+		}
+
+		// An author never reviews their own paper, even when they are also on the Hub's
+		// team: they belong on the author view, which shows the reviews and takes the
+		// corrections.
+		if (isPaperAuthor(paperRaw, getUserIdAliases(locals.user))) {
+			throw redirect(302, `/publish/corrections/${params.slug}`);
 		}
 
 		// Verificar permissões: revisor aceito, revisor do hub ou dono do hub
@@ -220,6 +229,8 @@ export async function load({ locals, params }) {
 			canGeneratePdf: canViewSubmittedReviews
 		};
 	} catch (err) {
+		// Redirects, 403 and 404 are answers, not failures.
+		if (isRedirect(err) || isHttpError(err)) throw err;
 		console.error('Error loading paper:', err);
 		throw error(500, 'Internal Server Error');
 	}
